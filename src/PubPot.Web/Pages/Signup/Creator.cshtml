@@ -15,6 +15,21 @@
 </div>
 
 <div class="container prose">
+    @if (Model.Twitch is { } twitch)
+    {
+        <div class="card twitch-connect" role="status">
+            <p><strong>@L["Twitch.Connected", twitch.DisplayName]</strong> @L["Twitch.Connected.Text"]</p>
+            <p>@L["Twitch.NotYou"] <a asp-page="/Me/Index" asp-route-culture="@Lang.Code">@L["Twitch.NotYou.Link"]</a></p>
+        </div>
+    }
+    else if (Model.TwitchLoginEnabled)
+    {
+        <div class="card twitch-connect">
+            <p><strong>@L["Twitch.Connect.Title"]</strong> @L["Twitch.Connect.Text"]</p>
+            <a class="btn btn-secondary" href="@Model.TwitchLoginUrl">@L["Twitch.Connect.Button"]</a>
+        </div>
+    }
+
     <form method="post" class="form">
         @if (hasErrors)
         {
@@ -58,8 +73,11 @@
                     @foreach (var platform in CreatorModel.AllPlatforms)
                     {
                         <label class="choice">
+                            @* Mit Twitch-Login ist Twitch gesetzt und nicht abwählbar (gesperrte Felder schickt der Browser
+                               nicht mit, der Server ergänzt Twitch selbst). *@
                             <input type="checkbox" name="Input.Platforms" value="@platform" id="Platform-@platform"
-                                   checked="@Model.IsChecked(platform)" aria-invalid="@(platformsInvalid ? "true" : null)" />
+                                   checked="@Model.IsChecked(platform)" aria-invalid="@(platformsInvalid ? "true" : null)"
+                                   disabled="@(platform == CreatorPlatforms.Twitch && Model.Twitch is not null)" />
                             @platform
                         </label>
                     }
@@ -67,12 +85,23 @@
                 <field-error for="Input.Platforms" />
             </fieldset>
 
-            <div class="field">
-                <label asp-for="Input.Channel"></label>
-                <input asp-for="Input.Channel" type="text" inputmode="url" maxlength="200" required aria-describedby="Input_Channel-hint" />
-                <p id="Input_Channel-hint" class="field-hint">@S["Form.Channel.Hint"]</p>
-                <field-error for="Input.Channel" />
-            </div>
+            @if (Model.Twitch is { } verified)
+            {
+                <div class="field">
+                    <span class="field-label">@S["Form.Channel"]</span>
+                    <p class="field-static">twitch.tv/@verified.Login</p>
+                    <p class="field-hint">@L["Twitch.Channel.Hint"]</p>
+                </div>
+            }
+            else
+            {
+                <div class="field">
+                    <label asp-for="Input.Channel"></label>
+                    <input asp-for="Input.Channel" type="text" inputmode="url" maxlength="200" required aria-describedby="Input_Channel-hint" />
+                    <p id="Input_Channel-hint" class="field-hint">@S["Form.Channel.Hint"]</p>
+                    <field-error for="Input.Channel" />
+                </div>
+            }
 
             <fieldset class="choice-group">
                 <legend>@S["Form.Audience"]</legend>

@@ -36,15 +36,18 @@ Am Ende jeder Sitzung die Abschnitte **Stand** und **Nächste Aufgabe** aktualis
   - Dienst `backup` nachts mit `scripts/restore.sh` (E-056). Restore-Test im Smoke-Test (E-057).
   - Abnahme: jeder Alarm ausgelöst, Mails in Mailpit (E-058). Die README hat den Abschnitt „Monitoring, Alarme und Backups“.
   - 7.10: Eigene Zähler starten mit 0, damit `increase()` das erste Ereignis sieht. „Anmeldungen pro Tag“ als Tagesbalken (E-059).
-- 470 Tests, 15 Regel-Tests, Smoke-Test mit 25 Prüfungen, 5 Migrationen.
-- **Phase 8 läuft** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061). 8.1 fertig: Login mit Twitch für Creator (E-062). **VPS und CD sind jetzt Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
+- 479 Tests, 15 Regel-Tests, Smoke-Test mit 25 Prüfungen, 6 Migrationen.
+- **Phase 8 läuft** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061). 8.1 und 8.2 fertig: Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063). **VPS und CD sind jetzt Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
 - **Offene Rückfragen:** nur zurückgestellte für Phase 9 (F-022 bis F-025, F-027). Ideen für nach V1 stehen in `docs/IDEEN.md` (I-01 bis I-04).
 
 ## Nächste Aufgabe
-1. **Schritt 8.2 – Creator-Anmeldung mit Twitch** (Plan in `docs/ROADMAP.md`, Phase 8): „Mit Twitch verbinden“ im Creator-Formular, Twitch-ID speichern (Migration Nr. 6), Kennzeichen im Admin-Bereich.
-   - Der Login aus 8.1 steht in `src/PubPot.Web/Creators/` (E-062). Der angemeldete Creator kommt aus `CreatorIdentity.From(await HttpContext.AuthenticateAsync(CreatorAuth.Scheme))`.
+1. **Schritt 8.3 – „Mein Bereich“ für Creator** (Plan in `docs/ROADMAP.md`, Phase 8): eigene Anmeldung und Status sehen, Angaben ändern, Daten herunterladen, alles löschen.
+   - Seite `src/PubPot.Web/Pages/Me/Index.cshtml` gibt es schon (Login-Status und Abmelden, 8.1).
+   - Die Anmeldung findet sich über `CreatorSignup.TwitchUserId` (E-063).
+   - Löschen: `SignupDeletion` aus dem Admin-Bereich wiederverwenden.
+   - Tests mit `FakeTwitch.LoginAsync` (in `DatabaseWebFactory` eingebaut).
    - Zugangsdaten der Login-App „PubPot Dev“ stehen in `deploy/.env` (`TwitchLogin__…`). **Nur die Namen der Schlüssel lesen, nie die Werte.** Die Zugangsdaten der Studie nie benutzen (F-001).
-2. Danach 8.3 bis 8.7. Phase 9 (VPS) erst, wenn der Nutzer den Umzug startet, spätestens Anfang Januar 2027.
+2. Danach 8.4 bis 8.7. Phase 9 (VPS) erst, wenn der Nutzer den Umzug startet, spätestens Anfang Januar 2027.
 
 **Arbeitsweise seit Phase 6 (F-019, E-040):** Jeder Schritt in einem eigenen Branch (`x.y-kurzname`), PR, warten bis grün (`gh pr checks <nr> --watch`), dann `gh pr merge <nr> --squash --subject "x.y: …"`. Direkt auf `main` geht nicht mehr. Push und Merge sind in `C:\Timo\Docker\.claude\settings.local.json` freigegeben.
 

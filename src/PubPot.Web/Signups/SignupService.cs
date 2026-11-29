@@ -91,6 +91,7 @@ public sealed class SignupService(
             signup.ConsentVersion = ConsentText.Version;
             signup.ConsentGivenAt = now;
             signup.UpdatedAt = now;
+            await ReleaseTwitchAccountAsync(signup, ct);
         }
 
         if (sendMail)
@@ -145,10 +146,12 @@ public sealed class SignupService(
             return ConfirmationStatus.Expired;
         }
 
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
         var signup = confirmation.Signup;
         if (confirmation.PendingChanges is not null)
         {
             PendingChanges.Apply(signup, confirmation.PendingChanges);
+            await ReleaseTwitchAccountAsync(signup, ct);
         }
 
         var firstConfirmation = signup.ConfirmedAt is null;
@@ -164,6 +167,7 @@ public sealed class SignupService(
         }
 
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
         if (firstConfirmation)
         {
             notifier.QueueDiscord(signup);
@@ -173,6 +177,30 @@ public sealed class SignupService(
         log.LogInformation("Anmeldung {SignupId} bestätigt{Kind}.", signup.Id,
             firstConfirmation ? "" : " (Änderungen übernommen)");
         return ConfirmationStatus.Valid;
+    }
+
+    /// <summary>
+    /// Ein Twitch-Konto gehört zu höchstens einer Creator-Anmeldung (E-063). Meldet sich jemand mit demselben Konto
+    /// unter einer anderen E-Mail-Adresse an, wandert der Nachweis zur neuen Anmeldung. Wer sich bei Twitch anmelden
+    /// kann, dem gehört der Kanal. Die alte Anmeldung bleibt, ihr Kanal gilt aber nicht mehr als nachgewiesen.
+    /// </summary>
+    private async Task ReleaseTwitchAccountAsync(Signup signup, CancellationToken ct)
+    {
+        if (signup is not CreatorSignup { TwitchUserId: { } twitchId })
+        {
+            return;
+        }
+
+        var moved = await db.Signups.OfType<CreatorSignup>()
+            .Where(c => c.TwitchUserId == twitchId && c.Id != signup.Id)
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(c => c.TwitchUserId, (string?)null)
+                .SetProperty(c => c.TwitchLogin, (string?)null)
+                .SetProperty(c => c.TwitchVerifiedAt, (DateTimeOffset?)null), ct);
+        if (moved > 0)
+        {
+            log.LogInformation("Twitch-Nachweis zur Anmeldung {SignupId} verschoben.", signup.Id);
+        }
     }
 
     private async Task<SignupConfirmation?> FindAsync(string? token, CancellationToken ct)

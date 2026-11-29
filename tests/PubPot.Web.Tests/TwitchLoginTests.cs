@@ -333,7 +333,7 @@ public sealed class TwitchLoginDisabledTests(PubPotWebFactory factory) : IClassF
 }
 
 /// <summary>Minimaler Cookie-Speicher für Tests, die Weiterleitungen einzeln verfolgen.</summary>
-internal sealed class CookieJar
+public sealed class CookieJar
 {
     private readonly Dictionary<string, string> _cookies = new(StringComparer.Ordinal);
 

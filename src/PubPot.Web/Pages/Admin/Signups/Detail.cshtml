@@ -104,9 +104,22 @@
                 {
                     <dt>Plattformen</dt>
                     <dd>@AdminText.Label(creator.Platforms)</dd>
-                    @* Bewusst kein Link: Der Kanal ist freier Text der Person. *@
                     <dt>Kanal</dt>
-                    <dd>@creator.Channel</dd>
+                    @if (creator.TwitchLogin is { } login)
+                    {
+                        @* Nachgewiesen über den Twitch-Login: Den Link bauen wir selbst, er ist kein freier Text. *@
+                        <dd>
+                            <a href="@CreatorSignup.TwitchChannelUrl(login)" rel="noopener noreferrer">twitch.tv/@login</a>
+                            <span class="status status--verified">Twitch verifiziert</span>
+                        </dd>
+                        <dt>Twitch-Nachweis</dt>
+                        <dd>ID @creator.TwitchUserId, am @AdminText.DateTime(creator.TwitchVerifiedAt!.Value)</dd>
+                    }
+                    else
+                    {
+                        @* Bewusst kein Link: Der Kanal ist freier Text der Person. *@
+                        <dd>@creator.Channel <span class="admin-muted">(nicht nachgewiesen)</span></dd>
+                    }
                     <dt>Zuschauer</dt>
                     <dd>@AdminText.Label(creator.AudienceSize)</dd>
                     <dt>Genres</dt>

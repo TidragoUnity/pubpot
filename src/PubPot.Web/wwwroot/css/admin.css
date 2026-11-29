@@ -124,6 +124,15 @@
   background: var(--accent-soft);
 }
 
+.admin-muted {
+  color: var(--text-muted);
+}
+
+/* Kanal über den Twitch-Login nachgewiesen (Schritt 8.2) */
+.status--verified {
+  background: var(--accent-soft);
+}
+
 .status--declined {
   color: var(--text-muted);
 }

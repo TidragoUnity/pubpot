@@ -1,8 +1,10 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
+using PubPot.Web.Creators;
 using PubPot.Web.Data;
 using PubPot.Web.Forms;
 using PubPot.Web.Localization;
@@ -20,6 +22,8 @@ public sealed class CreatorModel(
     CurrentLanguage language,
     IStringLocalizer<SharedResource> text,
     PubPotMetrics metrics,
+    IOptions<TwitchLoginOptions> twitchLogin,
+    TimeProvider time,
     ILogger<CreatorModel> logger) : SignupFormPageModel(timing, spam, language, text, metrics, logger)
 {
     /// <summary>Reihenfolge der Plattformen im Formular.</summary>
@@ -31,13 +35,40 @@ public sealed class CreatorModel(
     [BindProperty]
     public CreatorInput Input { get; set; } = new();
 
-    public void OnGet() => IssueFormToken();
+    /// <summary>Mit Twitch angemeldet? Dann ist der Kanal nachgewiesen und im Formular gesperrt (E-063).</summary>
+    public CreatorIdentity? Twitch { get; private set; }
+
+    public bool TwitchLoginEnabled => twitchLogin.Value.IsEnabled;
+
+    /// <summary>Login starten und danach zurück zu diesem Formular.</summary>
+    public string TwitchLoginUrl => $"/{Language.Code}/login/twitch?returnUrl={Uri.EscapeDataString($"/{Language.Code}/signup/creator")}";
+
+    public async Task OnGetAsync()
+    {
+        IssueFormToken();
+        Twitch = await CurrentTwitchAsync();
+        if (Twitch is not null)
+        {
+            // Vorschläge aus dem Twitch-Konto, beide änderbar.
+            Input.Name ??= Twitch.DisplayName;
+            Input.Email ??= Twitch.Email;
+        }
+    }
 
     public async Task<IActionResult> OnPostAsync(CancellationToken ct)
     {
         if (RejectSpam() is { } spamResult)
         {
             return spamResult;
+        }
+
+        // Der Kanal kommt dann aus dem Login, nicht aus dem Formular. Ein mitgeschicktes Feld zählt nicht.
+        Twitch = await CurrentTwitchAsync();
+        if (Twitch is not null)
+        {
+            ModelState.Remove($"{nameof(Input)}.{nameof(Input.Channel)}");
+            Input.Channel = CreatorSignup.TwitchChannelUrl(Twitch.Login);
+            Input.Platforms.Add(CreatorPlatforms.Twitch);
         }
 
         var platforms = Input.Platforms
@@ -70,12 +101,17 @@ public sealed class CreatorModel(
             AudienceSize = Input.AudienceSize!.Value,
             Genres = Input.Genres!,
             ConfirmedAdult = Input.Adult,
+            Twitch = Twitch is null ? null : new VerifiedTwitch(Twitch.TwitchId, Twitch.Login, time.GetUtcNow()),
         }, ct);
 
         return RedirectToThanks();
     }
 
-    public bool IsChecked(CreatorPlatforms platform) => Input.Platforms.Contains(platform);
+    public bool IsChecked(CreatorPlatforms platform) =>
+        Input.Platforms.Contains(platform) || (platform == CreatorPlatforms.Twitch && Twitch is not null);
+
+    private async Task<CreatorIdentity?> CurrentTwitchAsync() =>
+        TwitchLoginEnabled ? CreatorIdentity.From((await HttpContext.AuthenticateAsync(CreatorAuth.Scheme)).Principal) : null;
 
     public bool HasError(string field) =>
         ModelState.TryGetValue($"{nameof(Input)}.{field}", out var entry) && entry.Errors.Count > 0;

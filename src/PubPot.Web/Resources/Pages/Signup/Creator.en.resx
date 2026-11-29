@@ -33,4 +33,28 @@
   <data name="Group.More" xml:space="preserve">
     <value>Interests and message</value>
   </data>
+  <data name="Twitch.Connect.Title" xml:space="preserve">
+    <value>Do you stream on Twitch?</value>
+  </data>
+  <data name="Twitch.Connect.Text" xml:space="preserve">
+    <value>Connect your Twitch account. That shows the channel really belongs to you, and your name and email address are filled in already.</value>
+  </data>
+  <data name="Twitch.Connect.Button" xml:space="preserve">
+    <value>Connect with Twitch</value>
+  </data>
+  <data name="Twitch.Connected" xml:space="preserve">
+    <value>Connected with Twitch as {0}.</value>
+  </data>
+  <data name="Twitch.Connected.Text" xml:space="preserve">
+    <value>Your channel is verified. You can still change your name and email address.</value>
+  </data>
+  <data name="Twitch.NotYou" xml:space="preserve">
+    <value>Not your account, or rather without Twitch?</value>
+  </data>
+  <data name="Twitch.NotYou.Link" xml:space="preserve">
+    <value>Sign out of Twitch</value>
+  </data>
+  <data name="Twitch.Channel.Hint" xml:space="preserve">
+    <value>From your Twitch login. You can mention other channels (e.g. YouTube) below in the message.</value>
+  </data>
 </root>

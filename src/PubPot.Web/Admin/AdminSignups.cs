@@ -29,7 +29,8 @@ public sealed record SignupRow(
     DateOnly? NextStepOn,
     string? Studio,
     string? GameTitle,
-    string? Channel);
+    string? Channel,
+    bool TwitchVerified);
 
 public sealed record SignupPage(IReadOnlyList<SignupRow> Rows, int Total, int PageNumber, int PageCount);
 
@@ -110,7 +111,8 @@ public sealed class AdminSignups(AppDbContext db, SignupDeletion deletion, TimeP
                 s.NextStepOn,
                 s is DeveloperSignup ? ((DeveloperSignup)s).Studio : null,
                 s is DeveloperSignup ? ((DeveloperSignup)s).GameTitle : null,
-                s is CreatorSignup ? ((CreatorSignup)s).Channel : null))
+                s is CreatorSignup ? ((CreatorSignup)s).Channel : null,
+                s is CreatorSignup && ((CreatorSignup)s).TwitchUserId != null))
             .ToListAsync(ct);
 
         return new SignupPage(rows, total, pageNumber, pageCount);

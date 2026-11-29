@@ -157,4 +157,21 @@ public sealed class CreatorSignup : Signup
 
     /// <summary>"Ich bin mindestens 18 Jahre alt" wurde bestätigt.</summary>
     public bool ConfirmedAdult { get; set; }
+
+    // --- Kanal über den Twitch-Login nachgewiesen (Schritt 8.2, E-063) ---
+
+    /// <summary>
+    /// Feste ID des Twitch-Kontos, nur wenn sich die Person beim Absenden mit Twitch angemeldet hatte.
+    /// Ein Twitch-Konto gehört zu höchstens einer Creator-Anmeldung (eindeutiger Index).
+    /// </summary>
+    public string? TwitchUserId { get; set; }
+
+    /// <summary>Login-Name bei Twitch zum Zeitpunkt des Nachweises (Teil von twitch.tv/…).</summary>
+    public string? TwitchLogin { get; set; }
+
+    public DateTimeOffset? TwitchVerifiedAt { get; set; }
+
+    public bool IsTwitchVerified => TwitchUserId is not null;
+
+    public static string TwitchChannelUrl(string login) => $"https://www.twitch.tv/{login}";
 }
