@@ -379,6 +379,24 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-070 · Test-Creator zuschalten, Worker-Daten lesend kopieren (10.1)
+**Entscheidungen:**
+- **Tabelle `catalog_test_creators`** (Migration 8): Schlüssel aus Spiel und Twitch-ID, damit ein Kanal höchstens einmal pro Spiel dabei ist. Wird ein Spiel gelöscht, verschwinden seine Test-Creator mit (Fremdschlüssel mit `ON DELETE CASCADE`).
+- **Nur Kanäle aus den Daten:** Beim Zuschalten prüft die Seite, ob der Worker den Kanal in der Twitch-Kategorie des Spiels gesehen hat. Den Kanalnamen nimmt sie aus den Daten, nicht aus dem Formular. Ein manipuliertes Formular kann also keine erfundenen Namen speichern.
+- **Höchstens 50 Test-Creator pro Spiel,** damit Seite und Abfragen klein bleiben.
+- **Suche im Namen mit `LIKE`,** Platzhalter (`%`, `_`) werden maskiert. Gesucht wird mit `HAVING`, nicht mit `WHERE`: Hat ein Kanal seinen Namen geändert, zählen trotzdem alle seine Proben.
+- **Nach jeder Aktion zurück zur Seite** (Post/Redirect/Get). Die Adresse besteht nur aus der App-ID und einem festen Code wie `added`. Ein Neuladen schickt das Formular nicht noch einmal, und es gibt keine Weiterleitung auf eine Adresse aus der Eingabe (vgl. CodeQL in 8.3).
+- **Schnell genug:** Mit 2,5 Mio. Proben braucht die Abfrage für „Counter-Strike“ (636 Kanäle) rund 60 ms, über den Index auf `game_id` aus 8.6.
+
+**`scripts/copy-worker-data.sh`** (Ablauf wie in F-035):
+- Die Quelle wird nur gelesen (`default_transaction_read_only=on`), `psql` läuft in ihrem Container. Zugangsdaten braucht es keine.
+- Kopiert werden nur vollständige Runden, und nur bis zur höchsten Nummer beim Start. So ist keine Runde dabei, die der Worker gerade schreibt.
+- **Alles in einer Transaktion:** Ein einziger `psql` im Ziel liest nacheinander Befehle und Daten (`COPY … FROM STDIN`). Schlägt das Lesen in der Quelle fehl, schickt das Skript absichtlich einen Fehler hinterher (`SELECT 1/0`). `psql` bricht ab, die Transaktion wird verworfen, und das Ziel bleibt wie vorher. Getestet: Eine Tabelle aus einer so abgebrochenen Transaktion gibt es danach nicht.
+- Die lokalen Daten werden **ersetzt**, nicht ergänzt: Runden aus demselben Zeitraum zählten sonst doppelt.
+- Läuft der lokale Worker, bricht das Skript ab: Er würde gleichzeitig schreiben.
+
+**Datenschutz:** Kanalnamen echter Streamer stehen jetzt auch in der Hauptdatenbank und damit im Backup. Das ist öffentliche Information von Twitch, nur im Admin-Bereich und nur lokal. **Für Phase 9:** Test-Creator gehören nicht auf Production. Vor dem ersten Deploy klären, ob die Tabelle dort leer bleibt oder die Funktion ganz aus ist.
+
 ## E-069 · Phase 10 geplant: Test-Creator im Katalog, Abnahmekurve, Daten aus der Studie (F-032 bis F-035)
 **Entschieden:**
 - **Phase 10 vor Phase 9:** Der VPS wartet weiter auf den Start durch den Nutzer (E-060). Die Nummer 10 bleibt, damit „Phase 9 = VPS“ überall stimmt.

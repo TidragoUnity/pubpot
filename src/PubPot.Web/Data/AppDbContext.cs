@@ -34,6 +34,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     public DbSet<SteamGameImage> SteamGameImages => Set<SteamGameImage>();
 
+    public DbSet<CatalogTestCreator> CatalogTestCreators => Set<CatalogTestCreator>();
+
     /// <summary>
     /// Schlüssel von ASP.NET Data Protection (Antiforgery, Formular-Zeitstempel, später Admin-Login).
     /// In der Datenbank statt im Container, damit sie Neustarts und Deploys überleben.
@@ -137,6 +139,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.Property(i => i.Kind).HasConversion<string>().HasMaxLength(20);
             e.Property(i => i.ContentType).HasMaxLength(50);
             e.HasIndex(i => new { i.AppId, i.Kind, i.Position }).IsUnique();
+        });
+
+        // Test-Creator im Katalog-Entwurf (Schritt 10.1, E-070). Ein Kanal höchstens einmal pro Spiel.
+        modelBuilder.Entity<CatalogTestCreator>(e =>
+        {
+            e.ToTable("catalog_test_creators");
+            e.HasKey(c => new { c.AppId, c.TwitchUserId });
+            e.Property(c => c.TwitchUserId).HasMaxLength(32);
+            e.Property(c => c.TwitchLogin).HasMaxLength(50);
+            e.HasOne<SteamGame>().WithMany().HasForeignKey(c => c.AppId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

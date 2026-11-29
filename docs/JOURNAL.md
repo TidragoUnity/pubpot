@@ -5,6 +5,16 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-29 · Schritt 10.1 – Test-Creator zuschalten
+- **Spieleseite im Admin-Katalog → „Test-Creator“** (E-070):
+  - Vorschläge aus der Twitch-Kategorie des Spiels, die meisten Zuschauerstunden zuerst, mit Suche nach Kanalname.
+  - Zuschalten, Entfernen und „Alle entfernen“. Zugeschaltete Kanäle zeigen Stunden live und Zuschauerstunden in dieser Kategorie.
+  - Die Kachel im Katalog zeigt „Test-Creator: N“ statt der ausgedachten Zahl.
+- **Migration 8:** Tabelle `catalog_test_creators` (Spiel, Twitch-ID, Kanalname, zugeschaltet am).
+- **`scripts/copy-worker-data.sh`:** kopiert Daten lesend aus einer anderen Worker-Datenbank, in einer Transaktion. Mit der Studie ausprobiert: 452 Runden, 2.504.282 Proben, 54.825 Kanäle in 54 Sekunden. Den Abbruch habe ich von Hand geprüft.
+- **Geprüft:** Screenshots der Spieleseite (Desktop und Handy) und der Kacheln. Die Abfragen brauchen mit den echten Daten 30 bis 65 ms.
+- **Tests:** 18 neue, unter anderem nur Kanäle aus der Kategorie, Suche mit `_` im Namen, Grenze von 50 und Löschen mit dem Spiel. **Stand:** 565 Tests.
+
 ## 2026-11-29 · Phase 10 geplant: Test-Creator im Katalog und Abnahmekurve
 - **Wunsch des Nutzers aus der Abnahme:** im Admin-Katalog Twitch-Kanäle aus den Worker-Daten einem Spiel zuschalten und ihren Beitrag sehen. Dazu die Abnahmekurve (I-06) als Vergleich mit zwei Kurven (F-032 bis F-034, E-069).
 - **Daten aus der Studie** (F-035): lesend kopiert in die lokale Worker-Datenbank, 448 vollständige Runden vom 26. bis 29.11., 2.474.760 Proben, 54.517 Kanäle, Dauer unter einer Minute. Die Studie lief dabei unverändert weiter.

@@ -45,6 +45,33 @@ namespace PubPot.Web.Data.Migrations
                     b.ToTable("data_protection_keys", (string)null);
                 });
 
+            modelBuilder.Entity("PubPot.Web.Data.CatalogTestCreator", b =>
+                {
+                    b.Property<long>("AppId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("app_id");
+
+                    b.Property<string>("TwitchUserId")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("twitch_user_id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.Property<string>("TwitchLogin")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("twitch_login");
+
+                    b.HasKey("AppId", "TwitchUserId")
+                        .HasName("pk_catalog_test_creators");
+
+                    b.ToTable("catalog_test_creators", (string)null);
+                });
+
             modelBuilder.Entity("PubPot.Web.Data.OutboxEmail", b =>
                 {
                     b.Property<Guid>("Id")
@@ -497,6 +524,16 @@ namespace PubPot.Web.Data.Migrations
                     b.ToTable("signups", (string)null);
 
                     b.HasDiscriminator().HasValue("Developer");
+                });
+
+            modelBuilder.Entity("PubPot.Web.Data.CatalogTestCreator", b =>
+                {
+                    b.HasOne("PubPot.Web.Data.SteamGame", null)
+                        .WithMany()
+                        .HasForeignKey("AppId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_catalog_test_creators_steam_games_app_id");
                 });
 
             modelBuilder.Entity("PubPot.Web.Data.SignupConfirmation", b =>

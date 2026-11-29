@@ -433,3 +433,8 @@
   background: color-mix(in srgb, var(--danger) 85%, var(--text));
   color: var(--on-primary);
 }
+
+/* ---------- Test-Creator im Katalog (Schritt 10.1) ---------- */
+.test-creators__clear {
+  margin: 0.75rem 0 1.5rem;
+}

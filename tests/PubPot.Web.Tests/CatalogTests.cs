@@ -73,7 +73,7 @@ public sealed class CatalogTests(DatabaseWebFactory factory) : IAsyncLifetime
         Assert.Contains("13,99 €", html, StringComparison.Ordinal);
         Assert.Contains("Action, Kostenlos spielbar", html, StringComparison.Ordinal);
         Assert.Contains("Twitch: Counter-Strike 2", html, StringComparison.Ordinal);
-        Assert.Contains("(Beispiel)", html, StringComparison.Ordinal);
+        Assert.Contains("Test-Creator: 0", html, StringComparison.Ordinal);
         Assert.Equal(1, System.Text.RegularExpressions.Regex.Count(html, "Entwickler angemeldet"));
     }
 
