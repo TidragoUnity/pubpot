@@ -22,7 +22,8 @@ public sealed class IndexModel(AppDbContext db) : PageModel
         string? Description,
         string? TwitchCategoryName,
         Guid? HeaderImageId,
-        int DeveloperSignups);
+        int DeveloperSignups,
+        int TestCreators);
 
     public IReadOnlyList<Tile> Tiles { get; private set; } = [];
 
@@ -33,6 +34,7 @@ public sealed class IndexModel(AppDbContext db) : PageModel
                 g.AppId, g.Name, g.GenresDe, g.ReleaseDate, g.ComingSoon, g.IsFree, g.PriceCents, g.Currency,
                 g.ShortDescriptionDe, g.TwitchCategoryName,
                 g.Images.Where(i => i.Kind == SteamImageKind.Header).Select(i => (Guid?)i.Id).FirstOrDefault(),
-                db.Signups.OfType<DeveloperSignup>().Count(d => d.SteamAppId == g.AppId)))
+                db.Signups.OfType<DeveloperSignup>().Count(d => d.SteamAppId == g.AppId),
+                db.CatalogTestCreators.Count(c => c.AppId == g.AppId)))
             .ToListAsync(ct);
 }

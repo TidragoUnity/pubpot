@@ -1,5 +1,7 @@
 @page "/admin/catalog/{appId:long}"
 @model PubPot.Web.Pages.Admin.Catalog.GameModel
+@using PubPot.Web.Admin
+@using PubPot.Web.Creators
 @using PubPot.Web.Games
 @{
     var game = Model.Game;
@@ -134,4 +136,126 @@
             </section>
         }
     </div>
+
+    <section id="test-creators" class="admin-section" aria-labelledby="test-creators-heading">
+        <h2 id="test-creators-heading">Test-Creator <span class="example-badge">Test</span></h2>
+        <p class="admin-muted">
+            Echte Twitch-Kanäle aus den Worker-Daten, zum Ausprobieren der Verteilung. Es zählen nur Streams in der
+            Twitch-Kategorie des Spiels. Die Kanäle wissen davon nichts und machen bei PubPot nicht mit.
+        </p>
+
+        @if (Model.ResultMessage is { } message)
+        {
+            <p class="admin-notice@(Model.ResultIsError ? " admin-notice--warn" : "")" role="status">@message</p>
+        }
+
+        @if (!Model.StatsEnabled)
+        {
+            <p class="admin-notice admin-notice--warn">Keine Verbindung zur Worker-Datenbank eingerichtet (<code>ConnectionStrings__Twitch</code>).</p>
+        }
+        else if (game.TwitchCategoryId is null)
+        {
+            <p class="admin-notice admin-notice--warn">Ohne Twitch-Kategorie gibt es keine Kanäle. Unter <a href="/admin/games">Spiele</a> setzen.</p>
+        }
+
+        @if (Model.TestCreators.Count == 0)
+        {
+            <p>Noch keine Test-Creator zugeschaltet.</p>
+        }
+        else
+        {
+            <div class="table-scroll">
+                <table class="admin-table">
+                    <caption class="visually-hidden">Zugeschaltete Test-Creator</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Kanal</th>
+                            <th scope="col">Stunden live</th>
+                            <th scope="col">Zuschauerstunden</th>
+                            <th scope="col">Zugeschaltet</th>
+                            <th scope="col"><span class="visually-hidden">Aktion</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var creator in Model.TestCreators)
+                        {
+                            <tr>
+                                <td><a href="/admin/creators?login=@Uri.EscapeDataString(creator.Login)">@creator.Login</a></td>
+                                @if (creator.Stats is { } numbers)
+                                {
+                                    <td>@StatsFormat.Number(numbers.HoursLive, 1, german)</td>
+                                    <td>@StatsFormat.Number(numbers.ViewerHours, 0, german)</td>
+                                }
+                                else
+                                {
+                                    <td colspan="2" class="admin-muted">keine Daten in dieser Kategorie</td>
+                                }
+                                <td>@AdminText.Date(creator.AddedAt)</td>
+                                <td>
+                                    <form method="post" asp-page-handler="Remove">
+                                        <input type="hidden" name="UserId" value="@creator.UserId" />
+                                        <button type="submit" class="btn btn-secondary btn-small">Entfernen<span class="visually-hidden"> @creator.Login</span></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <form method="post" asp-page-handler="RemoveAll" class="test-creators__clear">
+                <button type="submit" class="btn btn-danger btn-small">Alle entfernen</button>
+            </form>
+        }
+
+        @if (Model.StatsEnabled && game.TwitchCategoryId is not null)
+        {
+            <h3>Kanäle aus „@game.TwitchCategoryName“ zuschalten</h3>
+            <form method="get" action="/admin/catalog/@game.AppId#test-creators" class="admin-filter" aria-label="Kanäle suchen">
+                <div class="field admin-filter__search">
+                    <label asp-for="Q">Kanalname enthält</label>
+                    <input asp-for="Q" maxlength="50" autocomplete="off" />
+                </div>
+                <div class="admin-filter__actions">
+                    <button type="submit" class="btn btn-secondary">Suchen</button>
+                </div>
+            </form>
+
+            @if (Model.Suggestions.Count == 0)
+            {
+                <p>@(string.IsNullOrWhiteSpace(Model.Q) ? "Der Worker hat in dieser Kategorie noch keine weiteren Kanäle gesehen." : $"Kein weiterer Kanal mit „{Model.Q}“ in dieser Kategorie.")</p>
+            }
+            else
+            {
+                <div class="table-scroll">
+                    <table class="admin-table">
+                        <caption class="visually-hidden">Vorschläge, die meisten Zuschauerstunden zuerst</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Kanal</th>
+                                <th scope="col">Stunden live</th>
+                                <th scope="col">Zuschauerstunden</th>
+                                <th scope="col"><span class="visually-hidden">Aktion</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var channel in Model.Suggestions)
+                            {
+                                <tr>
+                                    <td>@channel.Login</td>
+                                    <td>@StatsFormat.Number(channel.HoursLive, 1, german)</td>
+                                    <td>@StatsFormat.Number(channel.ViewerHours, 0, german)</td>
+                                    <td>
+                                        <form method="post" asp-page-handler="Add">
+                                            <input type="hidden" name="UserId" value="@channel.UserId" />
+                                            <button type="submit" class="btn btn-primary btn-small">Zuschalten<span class="visually-hidden"> @channel.Login</span></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+    </section>
 </div>

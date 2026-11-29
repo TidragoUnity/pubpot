@@ -33,6 +33,9 @@ public sealed record ChannelStats(string UserId, string Login, IReadOnlyList<Gam
     public double ViewerHours => Games.Sum(g => g.ViewerHours);
 }
 
+/// <summary>Ein Kanal in einer Twitch-Kategorie (Spiel): Stunden live und Zuschauerstunden nur in dieser Kategorie.</summary>
+public sealed record GameChannel(string UserId, string Login, double HoursLive, double ViewerHours);
+
 public enum StatsStatus
 {
     Found,
@@ -142,7 +145,82 @@ public sealed class CreatorStats : IDisposable
         return totals ?? new Dictionary<string, double>();
     }
 
+    /// <summary>
+    /// Kanäle, die in einer Twitch-Kategorie gestreamt haben, die meisten Zuschauerstunden zuerst (Vorschläge für
+    /// Test-Creator, Schritt 10.1). Mit <paramref name="search"/> nur Kanäle, deren Name den Text enthält.
+    /// </summary>
+    public async Task<IReadOnlyList<GameChannel>> TopChannelsInGameAsync(string gameId, string? search, int count, CancellationToken ct)
+    {
+        var pattern = LikePattern(search);
+        var (_, rows) = await QueryAsync(ct, connection => GameChannelsAsync(connection,
+            pattern is null ? "" : "HAVING bool_or(user_login LIKE $2)",
+            ct, gameId, pattern, count));
+        return rows ?? [];
+    }
+
+    /// <summary>Zahlen bestimmter Kanäle in einer Twitch-Kategorie (zugeschaltete Test-Creator). Kanäle ohne Proben fehlen.</summary>
+    public async Task<IReadOnlyList<GameChannel>> ChannelsInGameAsync(string gameId, IReadOnlyCollection<string> userIds, CancellationToken ct)
+    {
+        if (userIds.Count == 0)
+        {
+            return [];
+        }
+
+        var (_, rows) = await QueryAsync(ct, connection => GameChannelsAsync(connection,
+            "HAVING user_id = ANY($2)", ct, gameId, userIds.ToArray(), userIds.Count));
+        return rows ?? [];
+    }
+
     public void Dispose() => _source?.Dispose();
+
+    /// <summary>Suchtext als Muster für <c>LIKE</c>: klein geschrieben, ohne @, Platzhalter maskiert. Leer = keine Suche.</summary>
+    public static string? LikePattern(string? search)
+    {
+        var text = search?.Trim().TrimStart('@').ToLowerInvariant();
+        if (string.IsNullOrEmpty(text))
+        {
+            return null;
+        }
+
+        var escaped = text.Replace(@"\", @"\\", StringComparison.Ordinal)
+            .Replace("%", @"\%", StringComparison.Ordinal)
+            .Replace("_", @"\_", StringComparison.Ordinal);
+        return $"%{escaped}%";
+    }
+
+    /// <remarks>
+    /// <paramref name="having"/> ist immer ein fester Text aus dieser Klasse, nie eine Eingabe. Werte gehen nur als
+    /// Parameter an die Datenbank. Der Kanalname ist der zuletzt gesehene, falls er sich geändert hat.
+    /// </remarks>
+    private async Task<List<GameChannel>?> GameChannelsAsync(
+        NpgsqlConnection connection, string having, CancellationToken ct, string gameId, object? filter, int count)
+    {
+        await using var command = new NpgsqlCommand(
+            $"""
+            SELECT user_id, (array_agg(user_login ORDER BY taken_at DESC))[1], count(*), sum(viewer_count)
+            FROM stream_samples
+            WHERE game_id = $1
+            GROUP BY user_id
+            {having}
+            ORDER BY sum(viewer_count) DESC, user_id
+            LIMIT {(filter is null ? "$2" : "$3")}
+            """, connection);
+        command.Parameters.AddWithValue(gameId);
+        if (filter is not null)
+        {
+            command.Parameters.AddWithValue(filter);
+        }
+
+        command.Parameters.AddWithValue(count);
+        var list = new List<GameChannel>();
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+        {
+            list.Add(new GameChannel(reader.GetString(0), reader.GetString(1), reader.GetInt64(2) * _sampleHours, reader.GetInt64(3) * _sampleHours));
+        }
+
+        return list;
+    }
 
     private async Task<List<GameStats>> GamesAsync(NpgsqlConnection connection, string userId, CancellationToken ct)
     {

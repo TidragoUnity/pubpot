@@ -374,6 +374,19 @@ dotnet user-secrets set "ConnectionStrings:Twitch" "Host=localhost;Port=5432;Dat
 Ohne Worker bleiben die Tabellen leer („noch nicht live gesehen“). Zum Ausprobieren den Worker eine Weile laufen lassen,
 mit einer eigenen Twitch-App, **nie mit den Zugangsdaten einer laufenden Studie** (F-001).
 
+Oder vorhandene Daten aus einer anderen Worker-Datenbank kopieren. Die Quelle wird nur gelesen, die lokalen Daten werden
+ersetzt (E-070):
+
+```bash
+./scripts/copy-worker-data.sh twitch-worker-db-1     # Name des PostgreSQL-Containers der Quelle
+```
+
+### Test-Creator im Katalog (nur Admin)
+
+Auf der Spieleseite im Katalog (`/admin/catalog/<App-ID>`) lassen sich Kanäle aus den Worker-Daten als Test-Creator
+zuschalten, nur Kanäle aus der Twitch-Kategorie des Spiels (E-070). So lässt sich die Verteilung des Pots mit echten
+Zuschauerzahlen ausprobieren. Die Kanäle wissen davon nichts.
+
 ### Hinweise auf neue Anmeldungen (optional)
 
 | Einstellung | Umgebungsvariable | Bedeutung |

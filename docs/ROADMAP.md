@@ -189,7 +189,7 @@ Ziel: Creator melden sich mit ihrem Twitch-Konto an. Der Kanal ist damit **nachw
 - Neue Zähler starten mit 0 (E-059). Neue Texte stehen in `.resx`, Deutsch und Englisch.
 - Vor 8.1 legst du die Twitch-App für den Login an (Checkliste, etwa 2 Minuten). Lokal darf auch der Worker sie benutzen, die Studie bleibt unberührt (F-001).
 
-## Phase 10 – Test-Creator im Katalog und Abnahmekurve 🗺️
+## Phase 10 – Test-Creator im Katalog und Abnahmekurve 🔄
 **Kommt vor Phase 9.** Die Nummer 10 bleibt, damit alle Verweise auf „Phase 9 = VPS“ stimmen (E-069).
 
 Ziel: Im Admin-Katalog schaltest du einem Spiel echte Twitch-Kanäle aus den Worker-Daten als **Test-Creator** zu. Du siehst, wie viel jeder beiträgt und was er aus dem Beispiel-Pot bekäme, ohne und mit **Abnahmekurve** (I-06). So prüfst du das Verteilungsmodell mit echten Zuschauerzahlen, bevor es Kampagnen gibt. Alles bleibt im Admin-Bereich und ist als Beispiel markiert.
@@ -205,7 +205,7 @@ Ziel: Im Admin-Katalog schaltest du einem Spiel echte Twitch-Kanäle aus den Wor
 
 | # | Schritt | Status |
 |---|---|---|
-| 10.1 | **Test-Creator zuschalten:** Neue Tabelle für Test-Creator pro Spiel (Twitch-ID, Kanalname, hinzugefügt am), Migration Nr. 8. Löschen eines Spiels löscht seine Test-Creator mit. Auf der Spieleseite im Katalog: Vorschläge aus der Kategorie des Spiels (die meisten Zuschauerstunden zuerst), Suche nach Kanalname, hinzuschalten, entfernen, alle entfernen. Die Kachel zeigt die Anzahl. Dazu `scripts/copy-worker-data.sh`: kopiert vollständige Runden lesend aus einer anderen Worker-Datenbank (z. B. der Studie) in die lokale | ⬜ |
+| 10.1 | **Test-Creator zuschalten:** Neue Tabelle für Test-Creator pro Spiel (Twitch-ID, Kanalname, hinzugefügt am), Migration Nr. 8. Löschen eines Spiels löscht seine Test-Creator mit. Auf der Spieleseite im Katalog: Vorschläge aus der Kategorie des Spiels (die meisten Zuschauerstunden zuerst), Suche nach Kanalname, hinzuschalten, entfernen, alle entfernen. Die Kachel zeigt die Anzahl. Dazu `scripts/copy-worker-data.sh`: kopiert vollständige Runden lesend aus einer anderen Worker-Datenbank (z. B. der Studie) in die lokale | ✅ |
 | 10.2 | **Beitrag pro Creator:** Tabelle mit Streams, Stunden live, Ø-Zuschauer, Zuschauerstunden, Anteil und Beispiel-Einnahmen, dazu eine Summenzeile. Der Beispiel-Pot ist auf der Seite änderbar (Vorgabe aus Preis × 1.000 Kopien wie in 8.5; bei kostenlosen Spielen ein fester Betrag zum Ausprobieren). Der Ring „Creator dabei“ zeigt die echte Zahl | ⬜ |
 | 10.3 | **Abnahmekurve (I-06):** Kurven A und B aus der Konfiguration, auf der Seite umschaltbar. Neben „ohne Kurve“ stehen gewichtete Zuschauerstunden, Anteil und Einnahmen mit Kurve, dazu die Veränderung in Prozent. Die Kurve selbst als kleines Diagramm (SVG, ohne Inline-Style). Tests mit genauen Zahlen, z. B. 20 Stunden mit Kurve A zählen wie 12,85 Stunden | ⬜ |
 | 10.4 | **Abnahme:** mit der Kopie der Studie für einige Spiele Test-Creator zuschalten, ohne und mit beiden Kurven vergleichen. Screenshots. In `IDEEN.md` (I-06) notieren, welche Kurve wie wirkt | ⬜ |
