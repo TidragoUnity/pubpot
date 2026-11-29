@@ -1,0 +1,63 @@
+@page
+@model PubPot.Web.Pages.Admin.Catalog.IndexModel
+@using PubPot.Web.Games
+@{
+    ViewData["Title"] = "Katalog (Entwurf)";
+    var german = System.Globalization.CultureInfo.GetCultureInfo("de");
+}
+
+<div class="container admin-page">
+    <h1>Katalog <span class="example-badge">Entwurf</span></h1>
+    <p class="admin-muted">
+        So könnten die Spieleseiten aussehen (I-04). Nur hier im Admin-Bereich sichtbar: Diese Spiele machen bei PubPot
+        nicht mit. Spiele lädst du unter <a href="/admin/games">Spiele</a>.
+    </p>
+
+    @if (Model.Tiles.Count == 0)
+    {
+        <p>Noch keine Spiele. Unter <a href="/admin/games">Spiele</a> zum Beispiel <code>730 413150 367520</code> laden.</p>
+    }
+    else
+    {
+        <ul class="catalog-grid" role="list">
+            @foreach (var tile in Model.Tiles)
+            {
+                <li class="catalog-card">
+                    <a class="catalog-card__link" href="/admin/catalog/@tile.AppId">
+                        @if (tile.HeaderImageId is { } imageId)
+                        {
+                            <img class="catalog-card__image" src="@GameImageEndpoint.Url(imageId)" alt="" width="460" height="215" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="catalog-card__image catalog-card__image--empty" aria-hidden="true"></span>
+                        }
+                        <span class="catalog-card__body">
+                            <span class="catalog-card__title">@tile.Name</span>
+                            <span class="catalog-card__meta">
+                                @(tile.ComingSoon ? "Demnächst" : tile.ReleaseDate) ·
+                                @(tile.IsFree ? "kostenlos" : SteamImporter.FormatPrice(tile.PriceCents, tile.Currency, german) ?? "ohne Preis")
+                            </span>
+                            @if (tile.Genres is { } genres)
+                            {
+                                <span class="catalog-card__genres">@genres</span>
+                            }
+                            @if (tile.Description is { } description)
+                            {
+                                <span class="catalog-card__text">@description</span>
+                            }
+                        </span>
+                    </a>
+                    <div class="catalog-card__footer">
+                        <span class="status">@(tile.TwitchCategoryName is { } category ? $"Twitch: {category}" : "Twitch: –")</span>
+                        @if (tile.DeveloperSignups > 0)
+                        {
+                            <span class="status status--verified">Entwickler angemeldet</span>
+                        }
+                        <span class="status status--example">Creator dabei: @ParticipationExample.Default.Taken von @ParticipationExample.Default.Slots (Beispiel)</span>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</div>

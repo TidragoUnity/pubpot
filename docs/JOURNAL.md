@@ -5,6 +5,17 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-29 · Schritt 8.5 – Katalog-Vorschau im Admin-Bereich
+- **Katalog** (`/admin/catalog`): Kacheln wie im Steam-Shop (E-066).
+- **Spieleseite** (`/admin/catalog/<App-ID>`): Titelbild, Screenshots, Fakten, englischer Text, Entwickler-Anmeldungen zum Spiel.
+- **Platzhalter, als Beispiel markiert:**
+  - Pot als Beispielrechnung (1.000 Exemplare, netto ohne USt. und Steam-Anteil, davon 25 %).
+  - „Creator dabei“ als Ring in SVG ohne Inline-Style.
+- **Entwickler-Anmeldungen** zeigen ihr Spiel mit Link in den Katalog, oder einen Knopf „Von Steam laden“.
+- **Tests:** 16 neue, darunter die Pot-Rechnung auf den Cent und keine Inline-Styles auf der Spieleseite.
+- **Screenshots** mit echten Steam-Bildern (Desktop und Handy). Der Ring begann bei 9 Uhr, behoben.
+- **Stand:** 538 Tests.
+
 ## 2026-11-29 · Schritt 8.4 – Spiele von Steam laden
 - **Import über die Store-Schnittstelle von Steam** (E-065):
   - Texte auf Deutsch und Englisch, Genres, Release, Preis, Entwickler, Bewertungen.

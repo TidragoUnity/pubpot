@@ -1,0 +1,137 @@
+@page "/admin/catalog/{appId:long}"
+@model PubPot.Web.Pages.Admin.Catalog.GameModel
+@using PubPot.Web.Games
+@{
+    var game = Model.Game;
+    ViewData["Title"] = game.Name;
+    var german = System.Globalization.CultureInfo.GetCultureInfo("de");
+    string Euro(decimal value) => value.ToString("#,##0.00", german) + " €";
+    var price = game.IsFree ? "kostenlos" : SteamImporter.FormatPrice(game.PriceCents, game.Currency, german) ?? "ohne Preis";
+}
+
+<div class="container admin-page catalog-game">
+    <p><a href="/admin/catalog">← Zum Katalog</a></p>
+
+    <div class="catalog-game__head">
+        @if (Model.HeaderImageId is { } header)
+        {
+            <img class="catalog-game__header" src="@GameImageEndpoint.Url(header)" alt="" width="460" height="215" />
+        }
+        <div>
+            <h1>@game.Name <span class="example-badge">Entwurf</span></h1>
+            @if (game.ShortDescriptionDe is { } description)
+            {
+                <p class="lead">@description</p>
+            }
+            <p class="catalog-game__price">@price</p>
+        </div>
+    </div>
+
+    @if (Model.Screenshots.Count > 0)
+    {
+        <section aria-labelledby="shots-heading" class="admin-section">
+            <h2 id="shots-heading">Screenshots</h2>
+            <ul class="catalog-shots" role="list">
+                @foreach (var (shot, index) in Model.Screenshots.Select((s, i) => (s, i)))
+                {
+                    <li>
+                        <a href="@GameImageEndpoint.Url(shot)">
+                            <img src="@GameImageEndpoint.Url(shot)" alt="Screenshot @(index + 1) von @game.Name" width="600" height="338" loading="lazy" />
+                        </a>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    <div class="admin-detail__grid">
+        <section class="admin-section catalog-example" aria-labelledby="pot-heading">
+            <h2 id="pot-heading">Pot <span class="example-badge">Beispiel</span></h2>
+            @if (Model.Pot is { } pot)
+            {
+                <p>Ausgedachte Zahlen, damit sich die Gestaltung beurteilen lässt:</p>
+                <dl class="admin-facts">
+                    <dt>Verkauft</dt>
+                    <dd>@pot.CopiesSold.ToString("#,##0", german) × @price = @Euro(pot.GrossRevenue)</dd>
+                    <dt>Netto</dt>
+                    <dd>@Euro(pot.NetRevenue) (ohne 19 % Umsatzsteuer, abzüglich 30 % für Steam)</dd>
+                    <dt>Pot</dt>
+                    <dd><strong>@Euro(pot.Pot)</strong> (@((int)(pot.PoolShare * 100)) % für 3 Monate)</dd>
+                </dl>
+            }
+            else
+            {
+                <p>Kostenlos oder ohne Preis: Ein Pot aus Verkäufen entsteht so nicht. Denkbar wären In-Game-Käufe oder ein fester Betrag des Entwicklers.</p>
+            }
+        </section>
+
+        <section class="admin-section catalog-example" aria-labelledby="creators-heading">
+            <h2 id="creators-heading">Creator dabei <span class="example-badge">Beispiel</span></h2>
+            <div class="catalog-ring">
+                @* Ring über stroke-dasharray (Attribut, kein Inline-Style, CSP). Umfang 100 = Prozent. *@
+                <svg viewBox="0 0 42 42" width="120" height="120" role="img" aria-label="@Model.Participation.Taken von @Model.Participation.Slots Plätzen belegt">
+                    <circle class="catalog-ring__track" cx="21" cy="21" r="@ParticipationExample.Radius.ToString(System.Globalization.CultureInfo.InvariantCulture)" fill="none" stroke-width="5" />
+                    <circle class="catalog-ring__value" cx="21" cy="21" r="@ParticipationExample.Radius.ToString(System.Globalization.CultureInfo.InvariantCulture)" fill="none" stroke-width="5"
+                            stroke-dasharray="@Model.Participation.DashArray" />
+                </svg>
+                <p><strong>@Model.Participation.Taken von @Model.Participation.Slots</strong> Plätzen belegt (@Model.Participation.Percent %)</p>
+            </div>
+            <p class="field-hint">Später: die Kanäle, die das Spiel bewerben (I-01), und echte Zuschauerzahlen aus dem Worker (8.6).</p>
+        </section>
+
+        <section class="admin-section" aria-labelledby="facts-heading">
+            <h2 id="facts-heading">Fakten</h2>
+            <dl class="admin-facts">
+                <dt>Entwickler</dt>
+                <dd>@(game.Developers ?? "–")</dd>
+                <dt>Publisher</dt>
+                <dd>@(game.Publishers ?? "–")</dd>
+                <dt>Release</dt>
+                <dd>@(game.ComingSoon ? $"Demnächst ({game.ReleaseDate})" : game.ReleaseDate ?? "–")</dd>
+                <dt>Genres</dt>
+                <dd>@(game.GenresDe ?? "–")</dd>
+                <dt>Bewertungen bei Steam</dt>
+                <dd>@(game.Recommendations is { } count ? count.ToString("#,##0", german) : "–")</dd>
+                <dt>Twitch-Kategorie</dt>
+                <dd>@(game.TwitchCategoryName is { } category ? $"{category} (ID {game.TwitchCategoryId})" : "– (unter Spiele setzen)")</dd>
+                <dt>Links</dt>
+                <dd>
+                    <a href="@game.StoreUrl" rel="noopener noreferrer">Steam-Shop</a>
+                    @if (game.Website is { } website)
+                    {
+                        @(" · ")<a href="@website" rel="noopener noreferrer">Website</a>
+                    }
+                </dd>
+            </dl>
+        </section>
+
+        <section class="admin-section" aria-labelledby="dev-heading">
+            <h2 id="dev-heading">Entwickler-Anmeldungen</h2>
+            @if (Model.Developers.Count == 0)
+            {
+                <p>Für dieses Spiel hat sich noch kein Entwickler angemeldet.</p>
+            }
+            else
+            {
+                <ul>
+                    @foreach (var dev in Model.Developers)
+                    {
+                        <li><a href="/admin/signups/@dev.Id">@dev.Studio: @dev.GameTitle</a>@(dev.Confirmed ? "" : " (unbestätigt)")</li>
+                    }
+                </ul>
+            }
+        </section>
+
+        @if (game.ShortDescriptionEn is { } english)
+        {
+            <section class="admin-section" aria-labelledby="en-heading">
+                <h2 id="en-heading">Englisch</h2>
+                <p lang="en">@english</p>
+                @if (game.GenresEn is { } genresEn)
+                {
+                    <p lang="en" class="field-hint">@genresEn</p>
+                }
+            </section>
+        }
+    </div>
+</div>
