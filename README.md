@@ -186,7 +186,7 @@ Läuft im Compose-Profil `monitoring` neben der Website. Die ganze Konfiguration
 | Alertmanager: aktive Alarme, stummschalten | http://localhost:9093 | ohne Login |
 | Mailpit: Alarm-Mails (lokal) | http://localhost:8025 | – |
 
-Alle Ports hängen nur an `127.0.0.1`, auch auf dem Server. Dort geht der Zugang per SSH-Tunnel (Phase 8), z. B.
+Alle Ports hängen nur an `127.0.0.1`, auch auf dem Server. Dort geht der Zugang per SSH-Tunnel (Phase 9), z. B.
 `ssh -L 3000:127.0.0.1:3000 <server>`.
 
 **Was überwacht wird**
@@ -237,7 +237,7 @@ Alle Ports hängen nur an `127.0.0.1`, auch auf dem Server. Dort geht der Zugang
   `docker compose restart grafana`, sonst bemerkt Grafana die geänderte Datei nicht.
 - **Worker ganz weg:** Ist der Worker-Container ganz entfernt, meldet kein Alarm etwas. Prometheus findet ihn per DNS
   nicht mehr, absichtlich, damit es ohne Profil `worker` kein rotes Ziel gibt. Solche Fälle und einen Ausfall des
-  ganzen Servers fängt in Phase 8 ein externer Dienst über `Worker__PushUrl` ab.
+  ganzen Servers fängt in Phase 9 ein externer Dienst über `Worker__PushUrl` ab.
 - **Zeiten:** Alarm-Mails zeigen sie in UTC, Backup-Dateinamen in deutscher Zeit.
 
 ### Backups und Wiederherstellung

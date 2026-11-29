@@ -26,7 +26,7 @@ Am Ende jeder Sitzung die Abschnitte **Stand** und **Nächste Aufgabe** aktualis
 - **CSP:** kein `style="…"` und kein Inline-`<script>`. Styles kommen nach `wwwroot/css/site.css`, Skripte als Datei nach `wwwroot/js`.
 - **Texte** stehen immer in `.resx`, Deutsch und Englisch (`*.en.resx`). Der Paritätstest meldet fehlende Übersetzungen.
 
-## Stand (2026-11-27)
+## Stand (2026-11-29)
 - **Phasen 0–7 fertig:** Website DE/EN mit Anmeldung, Double-Opt-in, Spam-Schutz, Admin-Bereich, Aufbewahrungsfrist. Docker-Stack hinter Caddy (`https://localhost`).
 - **Phase 6 (CI):** Jeder PR durchläuft „Build und Tests“ (`check.sh`), „Images und Smoke-Test“ (`smoke-test.sh`, Trivy) und CodeQL. Merges auf `main` legen die Images öffentlich in GHCR ab (`ghcr.io/tidragounity/pubpot-{web,migrate,worker}:<sha>`). Dependabot läuft wöchentlich. `main` ist geschützt: nur PRs, nur Squash, nur mit grüner CI (E-040 bis E-048).
 - **Phase 7 (Monitoring, lokal):**
@@ -36,18 +36,16 @@ Am Ende jeder Sitzung die Abschnitte **Stand** und **Nächste Aufgabe** aktualis
   - Dienst `backup` nachts mit `scripts/restore.sh` (E-056). Restore-Test im Smoke-Test (E-057).
   - Abnahme: jeder Alarm ausgelöst, Mails in Mailpit (E-058). Die README hat den Abschnitt „Monitoring, Alarme und Backups“.
   - 7.10: Eigene Zähler starten mit 0, damit `increase()` das erste Ereignis sieht. „Anmeldungen pro Tag“ als Tagesbalken (E-059).
-- 547 Tests, 15 Regel-Tests, Smoke-Test mit 27 Prüfungen, 7 Migrationen (Web) und 2 (Worker).
-- **Phase 8 läuft** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061). 8.1 bis 8.6 fertig: Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063), „Mein Bereich“ (E-064), Spiele von Steam (E-065), Katalog-Vorschau (E-066), „Deine Spiele“ mit Zuschauerzahlen aus dem Worker (E-067). **VPS und CD sind jetzt Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
-- **Offene Rückfragen:** nur zurückgestellte für Phase 9 (F-022 bis F-025, F-027). Ideen für nach V1 stehen in `docs/IDEEN.md` (I-01 bis I-04).
+- 547 Tests, 15 Regel-Tests, Smoke-Test mit 28 Prüfungen, 7 Migrationen (Web) und 2 (Worker).
+- **Phase 8 fertig** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061, Abnahme E-068): Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063), „Mein Bereich“ (E-064), Spiele von Steam (E-065), Katalog-Vorschau (E-066), „Deine Spiele“ mit Zuschauerzahlen aus dem Worker (E-067). **VPS und CD sind jetzt Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
+- **Offene Rückfragen:** nur zurückgestellte für Phase 9 (F-022 bis F-025, F-027). Ideen für nach V1 stehen in `docs/IDEEN.md` (I-01 bis I-06).
 
 ## Nächste Aufgabe
-1. **Schritt 8.7 – Abnahme Phase 8** (Plan in `docs/ROADMAP.md`):
-   - Echter Twitch-Login, Anmeldung mit Bestätigung über Mailpit, „Mein Bereich“, Löschen. Den Login macht der Nutzer selbst.
-   - Katalog mit den 5 Spielen ansehen (sind lokal importiert).
-   - Creator-Vorschau mit den Worker-Daten. Lokal liegen 6 Runden vom 29.11. in der Datenbank `twitch`.
-   - Smoke-Test ergänzen, falls nötig, und in `docs/IDEEN.md` notieren, was wir für I-04 gelernt haben.
-   - Zugangsdaten stehen in `deploy/.env`. **Nur die Namen der Schlüssel lesen, nie die Werte.** Der Worker darf lokal nur mit der Login-App laufen (Compose-Datei im Scratchpad wie in 8.6), **nie mit den Zugangsdaten der Studie** (F-001).
-2. Danach ist Phase 8 fertig. Phase 9 (VPS) erst, wenn der Nutzer den Umzug startet, spätestens Anfang Januar 2027.
+1. **Neue Phase planen: Test-Creator im Katalog** (Wunsch des Nutzers aus der Abnahme, E-068):
+   - Im Admin-Bereich Twitch-Kanäle aus den Worker-Daten einem Spiel zuordnen und ihren Beitrag sehen (nur Streams in der Twitch-Kategorie des Spiels).
+   - Plan in `docs/ROADMAP.md` schreiben, dem Nutzer vorlegen, auf sein OK warten. Eventuell zusammen mit I-06 (Abnahmekurve) als Vergleichsrechnung.
+2. Phase 9 (VPS) erst, wenn der Nutzer den Umzug startet, spätestens Anfang Januar 2027.
+3. Der Worker darf lokal nur mit der Login-App laufen (Compose-Datei im Scratchpad wie in 8.6), **nie mit den Zugangsdaten der Studie** (F-001). Aus `deploy/.env` **nur die Namen der Schlüssel lesen, nie die Werte.**
 
 **Arbeitsweise seit Phase 6 (F-019, E-040):** Jeder Schritt in einem eigenen Branch (`x.y-kurzname`), PR, warten bis grün (`gh pr checks <nr> --watch`), dann `gh pr merge <nr> --squash --subject "x.y: …"`. Direkt auf `main` geht nicht mehr. Push und Merge sind in `C:\Timo\Docker\.claude\settings.local.json` freigegeben.
 

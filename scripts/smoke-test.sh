@@ -234,10 +234,20 @@ check "HTTP leitet auf HTTPS um (308)" sh -c '[ "$(curl -s -o /dev/null -w "%{ht
 check "kein Server-Header" sh -c '! curl -sk -D - -o /dev/null https://localhost/de | grep -qi "^server:"'
 check "Web-Log: jede Zeile JSON mit UTC-Zeit" web_log_is_json
 # Metriken (E-051): von außen nicht erreichbar, auch nicht mit gefälschtem Host-Header, im Docker-Netz schon.
+# Ohne Zugangsdaten gibt es weder Twitch-Login noch Admin-Bereich, auch nicht die neuen Seiten aus Phase 8 (E-062, E-065).
+features_off() {
+  for path in /de/me /de/login/twitch /signin-twitch /admin/games /admin/catalog /admin/creators \
+    /admin/games/images/00000000-0000-0000-0000-000000000000; do
+    code=$(curl -sk -o /dev/null -w '%{http_code}' "https://localhost$path")
+    [ "$code" = 404 ] || { echo "    $path: $code"; return 1; }
+  done
+}
+
 check "/metrics von außen nicht erreichbar" sh -c '! curl -sk https://localhost/metrics | grep -q "# TYPE"'
 check "/metrics auch nicht mit Host-Header :9464" sh -c '! curl -sk -H "Host: localhost:9464" https://localhost/metrics | grep -q "# TYPE"'
 check "/metrics im Docker-Netz (web:9464) mit Anfragen-Metrik" metrics_inside
 check "Eigene Zähler ab dem Start mit 0 in /metrics" counters_from_start
+check "Ohne Zugangsdaten: Twitch-Login und Admin-Seiten aus (404)" features_off
 check "Worker: /metrics im Container (ohne Netz, ohne Twitch), Runden ab Start mit 0" worker_metrics
 check "Prometheus erreicht web, node-exporter, cAdvisor, Blackbox, Alertmanager und sich selbst" prometheus_targets_up
 check "Alarmregeln geladen, Alertmanager verbunden, kein Alarm aktiv" alerting_ready
