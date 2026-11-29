@@ -379,6 +379,19 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-068 · Abnahme Phase 8 (8.7)
+**Geprüft vom Nutzer (29.11., lokal über `https://localhost`):**
+- Echter Twitch-Login mit der Login-App, Creator-Anmeldung mit nachgewiesenem Kanal, Bestätigung über Mailpit.
+- „Mein Bereich“: Status, „Deine Spiele“, Daten herunterladen, Angaben ändern, alles löschen.
+- Admin-Bereich: Kennzeichen „Twitch verifiziert“, Katalog mit 5 Spielen von Steam, Twitch-Kategorie korrigieren, Creator-Vorschau mit echten Worker-Daten.
+- Ergebnis: „Sieht so aus als passt alles.“ Keine Fehler.
+
+**Dazu im Smoke-Test:** Der Stack der CI hat keine Twitch-Zugangsdaten. Die Prüfung „Ohne Zugangsdaten aus“ stellt sicher, dass dann alle neuen Seiten 404 liefern: Login, Rücksprung, „Mein Bereich“, Spiele, Katalog, Creator-Vorschau und Bilder. Eine Fehlkonfiguration öffnet so nichts halb.
+
+**Warum keine Twitch- und Steam-Aufrufe in der CI:** Die Tests laufen mit nachgebautem Twitch und Steam (8.1, 8.4). Echte Aufrufe bräuchten Secrets in der CI und wären von fremden Diensten abhängig. Den echten Weg prüft die Abnahme von Hand.
+
+**Neue Ideen aus der Abnahme:** I-05 (Entwickler finden Mitstreiter) und I-06 (Abnahmekurve für viel Werbung von einer Person) in `IDEEN.md`. Der Wunsch, Test-Creator aus den Worker-Daten einem Spiel zuzuordnen, wird als eigene Phase geplant.
+
 ## E-067 · „Deine Spiele“: echte Zuschauerzahlen aus der Worker-Datenbank, nur lesend (8.6)
 **Entscheidungen:**
 - **Die Web-App liest die Worker-Datenbank** mit ihrem eigenen Benutzer `pubpot`, ohne neues Passwort. Rechte (Migration `002_web_read.sql` des Workers):

@@ -18,10 +18,12 @@ Wenn eine Idee dran ist, so vorgehen:
 
 | Nr | Idee | Status |
 |---|---|---|
-| I-01 | Creator sehen, wer ein Spiel noch bewirbt, und bilden Gruppen | 💡 |
+| I-01 | Creator sehen, wer ein Spiel noch bewirbt, und bilden Gruppen | 💡 (Daten dafür gibt es, siehe I-04) |
 | I-02 | Entwickler legen ihre Pools zu einem Bündel zusammen | 💡 |
 | I-03 | Steam-Keys direkt an Creator ausgeben | 💡 |
-| I-04 | Spielekatalog wie eine Steam-Seite, mit Teilnehmern und Pot-Größe | 💡 |
+| I-04 | Spielekatalog wie eine Steam-Seite, mit Teilnehmern und Pot-Größe | 📝 Entwurf im Admin-Bereich (Phase 8) |
+| I-05 | Entwickler finden Mitstreiter: „Open to Contribute“ und Gesuche | 💡 |
+| I-06 | Abnahmekurve: Viel Werbung von einer Person zählt weniger | 💡 |
 
 **Mögliche Reihenfolge:** I-04 zuerst, denn ohne Spieleseiten gibt es nichts, worauf sich die anderen Ideen beziehen. Danach I-01 und I-03. I-02 ist rechtlich und beim Abrechnen am aufwendigsten, deshalb zuletzt.
 
@@ -94,7 +96,7 @@ Wenn eine Idee dran ist, so vorgehen:
 
 ---
 
-## I-04 · Spielekatalog mit Teilnehmern und Pot 💡
+## I-04 · Spielekatalog mit Teilnehmern und Pot 📝
 
 **Idee:** Eine Übersicht wie eine Steam-Seite zeigt alle aktuellen Spiele, für die man werben kann. Zu jedem Spiel gibt es ein kleines Kreisdiagramm, wie viele Creator schon dabei sind, und die Größe des Pots.
 
@@ -117,6 +119,86 @@ Wenn eine Idee dran ist, so vorgehen:
 - Gibt es ein Limit an Creatorn pro Spiel? Je mehr Creator dabei sind, desto kleiner wird der Anteil für jeden.
 
 **Hängt ab von:** Entwickler-Konten, Freigabe von Spielen durch den Admin.
+
+**Gelernt aus dem Entwurf in Phase 8** (Katalog, Spieleseite und Creator-Vorschau im Admin-Bereich, E-065 bis E-067):
+- **Steam liefert fast alles, was eine Spieleseite braucht:**
+  - Name, Kurztext (Deutsch und Englisch), Genres, Release, Preis, Entwickler, Bewertungen, Titelbild und Screenshots.
+  - Das alles kommt ohne Schlüssel und ohne Zutun des Entwicklers. Eine Entwickler-Anmeldung braucht also nur die Steam-App-ID.
+  - Grenzen: Die Schnittstelle ist nicht offiziell dokumentiert und hat ein Limit. Steam liefert den formatierten Preis teils kaputt, deshalb rechnen wir aus den Cent-Werten.
+- **Bilder gehören auf den eigenen Server.**
+  - Das schützt die Besucher (keine IP-Adresse an Valve) und hält die CSP streng.
+  - Pro Spiel sind das etwa 300 bis 550 KB (Titelbild und 4 Vorschaubilder).
+  - Öffentlich nur mit Zustimmung des Entwicklers: Die Bilder sind sein Material.
+- **Spiel und Twitch passen nicht immer über den Namen zusammen.** CS2 heißt bei Twitch „Counter-Strike“.
+  - Für die echte Plattform braucht es eine bestätigte Zuordnung, durch den Admin oder den Entwickler.
+  - Twitch kennt zu Kategorien auch eine IGDB-ID. Das wäre ein Weg ohne Namen, noch zu prüfen.
+- **Zuschauerzahlen pro Spiel und Kanal sind echt verfügbar** (Worker). Damit lässt sich sagen:
+  - wer ein Spiel wirklich streamt (Grundlage für I-01),
+  - wie groß der Anteil eines Creators an einem Spiel ist (Grundlage für die Verteilung des Pots).
+  - Offen: Der Worker sieht nur, was er abfragt (Sprachen, Abstand). Für eine Abrechnung müssten Streams lückenloser erfasst werden, oder die Abrechnung nimmt die Proben bewusst als Maß.
+- **Verteilung nach Zuschauerstunden ist leicht zu erklären und zu rechnen.** Für den Entwurf: Pot × Anteil der Zuschauerstunden. Offen ist, ob kleine Kanäle damit fair wegkommen, etwa mit einem Mindestbetrag oder einer Deckelung großer Kanäle. Das ist eine Frage des Geschäftsmodells.
+- **Beispielzahlen müssen auch auf Screenshots als Beispiel erkennbar sein:** Abzeichen „Beispiel“ und gestrichelter Rahmen haben sich bewährt.
+- **Kreisdiagramm als SVG mit `stroke-dasharray`** funktioniert ohne Bibliothek und ohne Inline-Style (CSP). Die Zahl steht als Text daneben.
+- **Nächste Fragen vor dem öffentlichen Katalog:**
+  - Wer gibt ein Spiel frei?
+  - Welche Zahlen will der Entwickler zeigen (Pot genau oder als Spanne)?
+  - Gibt es ein Limit an Creatorn?
+  - Rechtstexte, und ob Steam-Daten öffentlich gezeigt werden dürfen (Steam-Nutzungsbedingungen anwaltlich prüfen lassen).
+
+---
+
+## I-05 · Entwickler finden Mitstreiter 💡
+
+**Idee:** Eine eigene Spalte „Freelance“. Entwickler melden sich als **„Open to Contribute“** an und geben an, was sie können. Teams sagen aktiv: **„Wir suchen XYZ.“**
+- Profil: Fähigkeiten (Programmierung, Design, Grafik, Sound, Leveldesign …), bekannte Engines (Unity, Unreal, Godot …), Erfahrung.
+- Gesuch eines Teams: welche Rolle, für welches Spiel, wie viel Zeit.
+- Eventuell ein **eigener Pool** für Mitwirkende, ähnlich wie der Pot für Creator.
+
+**Wozu:** Entwickler finden sich und bauen zusammen ein cooles Spiel. PubPot wird damit mehr als ein Werbekanal.
+
+**Erste Gedanken zur Umsetzung**
+- Entwickler brauchen dafür ein Konto. Bisher gibt es Login nur für Creator (Twitch). Möglich wären Login über GitHub, Steam oder Discord.
+- Profile und Gesuche als Karten wie im Katalog, mit Filtern (Rolle, Engine, Sprache).
+- Kontakt erst nach Zustimmung beider Seiten, ohne dass E-Mail-Adressen öffentlich sind.
+
+**Offen / zu prüfen**
+- Wie funktioniert ein Pool für Mitwirkende? Anteil am Umsatz braucht Verträge (Rechte am Code und an Grafiken, Steuern). Anwaltlich prüfen lassen.
+- Wer prüft Profile und Gesuche (Spam, unseriöse Angebote)?
+- Datenschutz: Profile sind personenbezogene Daten, öffentlich nur mit Zustimmung.
+
+**Hängt ab von:** Entwickler-Konten.
+
+---
+
+## I-06 · Abnahmekurve: Viel Werbung von einer Person zählt weniger 💡
+
+**Idee:** Gemessen wird wie bisher Stream-Stunden × Ø-Zuschauer (Zuschauerstunden). Aber nicht jede Stunde zählt gleich viel. Ein Creator, der ein Spiel sehr lange bewirbt, bekommt für die späten Stunden weniger. So lohnt es sich, dass **viele verschiedene** Creator ein Spiel zeigen, und das Spiel erreicht mehr Leute.
+
+**Die Kurve (Vorschlag des Nutzers, 29.11.):**
+
+| Stunde des Creators für dieses Spiel | Wert |
+|---|---|
+| 1 bis 5 (Einstieg) | 75 % |
+| 6 bis 10 | 100 % |
+| ab 11 | sinkt pro Stunde, z. B. 80 %, 70 %, 60 % … oder 5 % pro Stunde |
+
+Beispiel, 20 Stunden mit gleich vielen Zuschauern:
+- Ohne Kurve zählen 20 Stunden.
+- Mit −10 % pro Stunde ab Stunde 11 und mindestens 20 %: 3,75 + 5 + 3,3 (Stunden 11 bis 16) + 0,8 (Stunden 17 bis 20) = **12,85 Stunden** (64 %).
+- Mit −5 % pro Stunde ab Stunde 11: 3,75 + 5 + 7,25 = **16 Stunden** (80 %).
+
+**Erste Gedanken zur Umsetzung**
+- Mit den Proben des Workers (alle 5 Minuten) lässt sich das genau rechnen: Jede Probe bekommt den Wert der Stunde, in der der Creator gerade ist (seine bisherige Zeit mit diesem Spiel zählt mit).
+- Die Kurve als Tabelle in der Konfiguration, nicht im Code. So lässt sie sich ändern und vergleichen.
+- Im Admin-Bereich beide Rechnungen nebeneinander zeigen (mit und ohne Kurve), um die Wirkung zu sehen.
+
+**Offen / zu prüfen**
+- Wie tief fällt die Kurve? Ohne Untergrenze zählt ab einer Stelle nichts mehr.
+- Läuft die Zählung über die ganze Kampagne, oder fängt sie jede Woche neu an?
+- Bremst der Einstieg mit 75 % kleine Creator, die ein Spiel nur einmal kurz zeigen? Gewollt ist wohl eher, dass „einmal kurz reinschauen“ weniger zählt als ein richtiger Stream.
+- Die Kurve muss für Creator vorher klar und einfach erklärt sein, sonst wirkt die Abrechnung willkürlich.
+
+**Hängt ab von:** Kampagnen mit echtem Pot (I-04). Testen lässt es sich vorher mit den Worker-Daten im Admin-Bereich.
 
 ---
 

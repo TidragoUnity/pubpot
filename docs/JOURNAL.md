@@ -5,6 +5,13 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-29 · Schritt 8.7 – Abnahme Phase 8
+- **Abnahme durch den Nutzer** (E-068): echter Twitch-Login, Anmeldung mit Bestätigung, „Mein Bereich“ mit Download, Ändern und Löschen, Katalog, Twitch-Kategorie für CS2, Creator-Vorschau. Alles passt, keine Fehler.
+- **Smoke-Test:** neue Prüfung, dass ohne Twitch-Zugangsdaten alle neuen Seiten 404 liefern (jetzt 28 Prüfungen).
+- **`IDEEN.md`:** I-04 ist jetzt ein Entwurf, mit allem, was wir aus Phase 8 gelernt haben. Neu: I-05 (Entwickler finden Mitstreiter, „Open to Contribute“) und I-06 (Abnahmekurve: viel Werbung von einer Person zählt weniger).
+- **README:** zwei alte Verweise auf „Phase 8“ meinen den VPS, jetzt „Phase 9“.
+- **Phase 8 ist fertig.** Nächster Wunsch des Nutzers: Im Katalog Twitch-Kanäle aus den Worker-Daten als Test-Creator einem Spiel zuordnen und ihren Beitrag sehen.
+
 ## 2026-11-29 · Schritt 8.6 – Creator-Übersicht „Deine Spiele“
 - **„Mein Bereich“ → „Deine Spiele“** (E-067): pro Spiel Streams, Stunden live, Ø- und Spitzen-Zuschauer, Zuschauerstunden und letzter Stream, aus den Daten des Workers über die eigene Twitch-ID. Bei Einnahmen steht „noch keine“.
 - **Admin `/admin/creators`:** dieselbe Übersicht für jeden Kanal aus den Daten, die 20 Kanäle mit den meisten Zuschauerstunden zum Anklicken und Beispiel-Einnahmen (Pot × Anteil an den Zuschauerstunden des Spiels).
