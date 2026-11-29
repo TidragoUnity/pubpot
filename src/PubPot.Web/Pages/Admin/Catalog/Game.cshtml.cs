@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +12,8 @@ namespace PubPot.Web.Pages.Admin.Catalog;
 /// Spieleseite im Katalog-Entwurf (Schritt 8.5, E-066): Titelbild, Texte, Screenshots, Fakten, dazu Platzhalter für
 /// „Creator dabei“ (I-01) und den Pot (I-04) mit ausgedachten Zahlen, deutlich als Beispiel markiert.
 /// Seit Schritt 10.1 (E-070): Test-Creator aus den Worker-Daten zuschalten, nur Kanäle aus der Twitch-Kategorie des Spiels.
+/// Seit Schritt 10.2 (E-071): Beitrag jedes Test-Creators und seine Einnahmen aus einem Beispiel-Pot, verteilt nur
+/// unter den Zugeschalteten nach Zuschauerstunden (F-032).
 /// </summary>
 public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider time) : PageModel
 {
@@ -19,8 +22,29 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
 
     public const int SuggestionCount = 20;
 
-    /// <summary>Zugeschalteter Kanal. <see cref="Stats"/> fehlt, wenn er in der Kategorie (nicht mehr) vorkommt.</summary>
-    public sealed record TestCreatorRow(string UserId, string Login, DateTimeOffset AddedAt, GameChannel? Stats);
+    /// <summary>Annahme für Spiele ohne Preis (kostenlos oder unveröffentlicht), damit sich die Verteilung ausprobieren lässt.</summary>
+    public const decimal FreeGamePot = 1_000m;
+
+    public const decimal MaxPot = 10_000_000m;
+
+    /// <summary>Woher der verteilte Pot kommt.</summary>
+    public enum PotSource
+    {
+        /// <summary>Beispielrechnung aus dem Preis (1.000 Exemplare, wie im Abschnitt „Pot“).</summary>
+        Example,
+
+        /// <summary>Feste Annahme für Spiele ohne Preis.</summary>
+        Assumed,
+
+        /// <summary>Auf der Seite eingegeben.</summary>
+        Entered,
+    }
+
+    /// <summary>
+    /// Zugeschalteter Kanal mit Anteil und Beispiel-Einnahmen. <see cref="Stats"/> fehlt, wenn er in der Kategorie
+    /// (nicht mehr) vorkommt. Dann ist sein Anteil 0.
+    /// </summary>
+    public sealed record TestCreatorRow(string UserId, string Login, DateTimeOffset AddedAt, GameChannel? Stats, double Share, decimal Earnings);
 
     public sealed record ImageRef(Guid Id, SteamImageKind Kind, int Position);
 
@@ -40,7 +64,34 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
 
     public PotExample? Pot { get; private set; }
 
-    public ParticipationExample Participation => ParticipationExample.Default;
+    /// <summary>Ring „Creator dabei“: die echte Zahl der Test-Creator von den möglichen Plätzen.</summary>
+    public ParticipationExample Participation => new(TestCreators.Count, MaxTestCreators);
+
+    /// <summary>Beispiel-Pot aus dem Formular in Euro (Feld <c>pot</c>), z. B. „2500“ oder „1.234,50“. Leer = Vorgabe.</summary>
+    [BindProperty(Name = "pot", SupportsGet = true)]
+    public string? PotInput { get; set; }
+
+    /// <summary>Der Pot, der unter den Test-Creatorn verteilt wird.</summary>
+    public decimal DistributedPot { get; private set; }
+
+    public PotSource DistributedPotSource { get; private set; }
+
+    /// <summary>Eingegebener Pot für Formulare und Links (mit Punkt), sonst <c>null</c>.</summary>
+    public string? PotQueryValue => DistributedPotSource == PotSource.Entered
+        ? DistributedPot.ToString("0.##", CultureInfo.InvariantCulture)
+        : null;
+
+    /// <summary>Eingabe für den Pot war da, aber kein gültiger Betrag.</summary>
+    public bool PotInputInvalid { get; private set; }
+
+    /// <summary>Summen über alle zugeschalteten Test-Creator mit Daten.</summary>
+    public int TotalStreams => TestCreators.Sum(c => c.Stats?.Streams ?? 0);
+
+    public double TotalHoursLive => TestCreators.Sum(c => c.Stats?.HoursLive ?? 0);
+
+    public double TotalViewerHours => TestCreators.Sum(c => c.Stats?.ViewerHours ?? 0);
+
+    public decimal TotalEarnings => TestCreators.Sum(c => c.Earnings);
 
     /// <summary>Suche nach Kanalname in den Vorschlägen.</summary>
     [BindProperty(SupportsGet = true)]
@@ -96,6 +147,11 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
             .Select(d => new DeveloperRef(d.Id, d.Studio, d.GameTitle, d.ConfirmedAt != null))
             .ToListAsync(ct);
         Pot = game.IsFree ? null : PotExample.For(game.PriceCents);
+        var entered = ParsePot(PotInput);
+        PotInputInvalid = !string.IsNullOrWhiteSpace(PotInput) && entered is null;
+        (DistributedPot, DistributedPotSource) = entered is { } amount ? (amount, PotSource.Entered)
+            : Pot is { } example ? (example.Pot, PotSource.Example)
+            : (FreeGamePot, PotSource.Assumed);
         await LoadTestCreatorsAsync(game.TwitchCategoryId, ct);
         return Page();
     }
@@ -167,8 +223,39 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
         return game is null ? null : game.TwitchCategoryId ?? "";
     }
 
-    /// <summary>Zurück zur Spieleseite (Post/Redirect/Get). Die Adresse besteht nur aus Zahl und festem Code.</summary>
-    private RedirectResult Back(string result) => Redirect($"/admin/catalog/{AppId}?result={result}#test-creators");
+    /// <summary>
+    /// Betrag in Euro aus dem Formular: deutsch („1.234,50“) oder mit Punkt („1234.50“), mehr als 0 und höchstens
+    /// <see cref="MaxPot"/>, auf Cent gerundet. Sonst <c>null</c>.
+    /// </summary>
+    public static decimal? ParsePot(string? input)
+    {
+        var text = input?.Trim().TrimEnd('€').Trim().Replace(" ", "", StringComparison.Ordinal);
+        if (string.IsNullOrEmpty(text) || text.Length > 20)
+        {
+            return null;
+        }
+
+        // Mit Komma: deutsche Schreibweise, Punkte sind Tausendertrennzeichen.
+        if (text.Contains(',', StringComparison.Ordinal))
+        {
+            text = text.Replace(".", "", StringComparison.Ordinal).Replace(',', '.');
+        }
+
+        return decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value)
+            && value > 0 && value <= MaxPot
+            ? Math.Round(value, 2, MidpointRounding.AwayFromZero)
+            : null;
+    }
+
+    /// <summary>
+    /// Zurück zur Spieleseite (Post/Redirect/Get). Die Adresse besteht nur aus Zahlen und einem festen Code. Ein
+    /// eingegebener Pot bleibt erhalten, als Zahl neu geschrieben, nie als Text aus dem Formular.
+    /// </summary>
+    private RedirectResult Back(string result)
+    {
+        var pot = ParsePot(PotInput) is { } amount ? "&pot=" + amount.ToString("0.##", CultureInfo.InvariantCulture) : "";
+        return Redirect($"/admin/catalog/{AppId}?result={result}{pot}#test-creators");
+    }
 
     private async Task LoadTestCreatorsAsync(string? category, CancellationToken ct)
     {
@@ -177,13 +264,22 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
             .ToListAsync(ct);
         if (category is null)
         {
-            TestCreators = [.. saved.Select(c => new TestCreatorRow(c.TwitchUserId, c.TwitchLogin, c.AddedAt, null))];
+            TestCreators = [.. saved.Select(c => new TestCreatorRow(c.TwitchUserId, c.TwitchLogin, c.AddedAt, null, 0, 0))];
             return;
         }
 
         var numbers = (await stats.ChannelsInGameAsync(category, [.. saved.Select(c => c.TwitchUserId)], ct))
             .ToDictionary(c => c.UserId, StringComparer.Ordinal);
-        TestCreators = [.. saved.Select(c => new TestCreatorRow(c.TwitchUserId, c.TwitchLogin, c.AddedAt, numbers.GetValueOrDefault(c.TwitchUserId)))];
+
+        // Größter Beitrag zuerst. Verteilt wird nur unter den Zugeschalteten, nach Zuschauerstunden (F-032).
+        var ordered = saved.Select(c => (Saved: c, Stats: numbers.GetValueOrDefault(c.TwitchUserId)))
+            .OrderByDescending(c => c.Stats?.ViewerHours ?? -1).ThenBy(c => c.Saved.TwitchLogin, StringComparer.Ordinal)
+            .ToList();
+        var weights = ordered.Select(c => c.Stats?.ViewerHours ?? 0).ToList();
+        var shares = PotSplit.Shares(weights);
+        var earnings = PotSplit.Split(DistributedPot, weights);
+        TestCreators = [.. ordered.Select((c, i) =>
+            new TestCreatorRow(c.Saved.TwitchUserId, c.Saved.TwitchLogin, c.Saved.AddedAt, c.Stats, shares[i], earnings[i]))];
 
         var search = Q?.Trim();
         if (search?.Length > 50)

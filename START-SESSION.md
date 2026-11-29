@@ -36,14 +36,16 @@ Am Ende jeder Sitzung die Abschnitte **Stand** und **Nächste Aufgabe** aktualis
   - Dienst `backup` nachts mit `scripts/restore.sh` (E-056). Restore-Test im Smoke-Test (E-057).
   - Abnahme: jeder Alarm ausgelöst, Mails in Mailpit (E-058). Die README hat den Abschnitt „Monitoring, Alarme und Backups“.
   - 7.10: Eigene Zähler starten mit 0, damit `increase()` das erste Ereignis sieht. „Anmeldungen pro Tag“ als Tagesbalken (E-059).
-- 565 Tests, 15 Regel-Tests, Smoke-Test mit 28 Prüfungen, 8 Migrationen (Web) und 2 (Worker).
-- **Phase 8 fertig** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061, Abnahme E-068): Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063), „Mein Bereich“ (E-064), Spiele von Steam (E-065), Katalog-Vorschau (E-066), „Deine Spiele“ mit Zuschauerzahlen aus dem Worker (E-067). **Phase 10 läuft** (Test-Creator im Katalog, Abnahmekurve, E-069), kommt vor Phase 9. 10.1 fertig: Test-Creator zuschalten (E-070). **VPS und CD sind Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
+- 587 Tests, 15 Regel-Tests, Smoke-Test mit 28 Prüfungen, 8 Migrationen (Web) und 2 (Worker).
+- **Phase 8 fertig** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061, Abnahme E-068): Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063), „Mein Bereich“ (E-064), Spiele von Steam (E-065), Katalog-Vorschau (E-066), „Deine Spiele“ mit Zuschauerzahlen aus dem Worker (E-067). **Phase 10 läuft** (Test-Creator im Katalog, Abnahmekurve, E-069), kommt vor Phase 9. 10.1 und 10.2 fertig: Test-Creator zuschalten (E-070), Beitrag und Beispiel-Einnahmen (E-071). **VPS und CD sind Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
 - **Offene Rückfragen:** nur zurückgestellte für Phase 9 (F-022 bis F-025, F-027). Ideen für nach V1 stehen in `docs/IDEEN.md` (I-01 bis I-06).
 
 ## Nächste Aufgabe
-1. **Schritt 10.2 – Beitrag pro Creator** (Plan in `docs/ROADMAP.md`, Phase 10):
-   - Für die zugeschalteten Test-Creator: Streams, Stunden live, Ø-Zuschauer, Zuschauerstunden, Anteil unter den Zugeschalteten und Beispiel-Einnahmen, mit Summenzeile.
-   - Beispiel-Pot auf der Seite änderbar, auch für kostenlose Spiele. Der Ring „Creator dabei“ zeigt die echte Zahl.
+1. **Schritt 10.3 – Abnahmekurve (I-06)** (Plan in `docs/ROADMAP.md`, Phase 10):
+   - Kurven A und B als Tabelle in der Konfiguration, auf der Spieleseite umschaltbar (F-034).
+   - Pro 5-Minuten-Probe gewichten, nach der bisherigen Zeit des Creators mit diesem Spiel.
+   - Neben „ohne Kurve“: gewichtete Zuschauerstunden, Anteil, Einnahmen und die Veränderung in Prozent. Die Kurve als kleines SVG-Diagramm.
+   - Aufteilung wie in 10.2 mit `PotSplit`, nur mit den gewichteten Zuschauerstunden.
    - Lokale Daten: Kopie der Studie (`./scripts/copy-worker-data.sh twitch-worker-db-1`, nur lesend, E-070).
 2. Phase 9 (VPS) erst, wenn der Nutzer den Umzug startet, spätestens Anfang Januar 2027.
 3. Der Worker von PubPot darf lokal nur mit der Login-App laufen (Compose-Datei im Scratchpad wie in 8.6), **nie mit den Zugangsdaten der Studie** (F-001). Aus `deploy/.env` **nur die Namen der Schlüssel lesen, nie die Werte.**

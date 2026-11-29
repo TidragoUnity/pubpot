@@ -105,7 +105,7 @@ public sealed class CatalogTests(DatabaseWebFactory factory) : IAsyncLifetime
         Assert.Contains("13.990,00 €", html, StringComparison.Ordinal);
         Assert.Contains("8.229,41 €", html, StringComparison.Ordinal);
         Assert.Contains("2.057,35 €", html, StringComparison.Ordinal);
-        Assert.Contains("stroke-dasharray=\"40 60\"", html, StringComparison.Ordinal);
+        Assert.Contains("stroke-dasharray=\"0 100\"", html, StringComparison.Ordinal); // noch keine Test-Creator
         Assert.DoesNotContain("style=", html, StringComparison.Ordinal); // CSP: keine Inline-Styles
     }
 
