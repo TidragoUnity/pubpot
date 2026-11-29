@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 using PubPot.Web.Data;
 using PubPot.Web.Email;
 using Testcontainers.PostgreSql;
@@ -22,6 +23,16 @@ public sealed class DatabaseWebFactory : WebApplicationFactory<Program>, IAsyncL
 
     public string ConnectionString => _postgres.GetConnectionString();
 
+    /// <summary>Worker-Datenbank „twitch“, als Superuser (zum Anlegen und Befüllen in Tests).</summary>
+    public string TwitchAdminConnectionString =>
+        new NpgsqlConnectionStringBuilder(ConnectionString) { Database = "twitch" }.ConnectionString;
+
+    /// <summary>Wie in Compose: die Web-App liest die Worker-Daten als Benutzer „pubpot“, nur mit SELECT (E-067).</summary>
+    public string TwitchReaderConnectionString =>
+        new NpgsqlConnectionStringBuilder(ConnectionString) { Database = "twitch", Username = "pubpot", Password = TwitchReaderPassword }.ConnectionString;
+
+    private const string TwitchReaderPassword = "pubpot-test";
+
     public FakeEmailTransport Mail { get; } = new();
 
     /// <summary>Nachgebautes Twitch: Der Login für Creator ist in diesen Tests an (Schritt 8.2).</summary>
@@ -36,6 +47,7 @@ public sealed class DatabaseWebFactory : WebApplicationFactory<Program>, IAsyncL
     public async ValueTask InitializeAsync()
     {
         await _postgres.StartAsync();
+        await CreateTwitchDatabaseAsync();
 
         // Schema wie in Produktion über die EF-Migrationen anlegen (nicht EnsureCreated),
         // damit die Tests auch die Migrationen selbst prüfen.
@@ -46,6 +58,7 @@ public sealed class DatabaseWebFactory : WebApplicationFactory<Program>, IAsyncL
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Default", ConnectionString);
+        builder.UseSetting("ConnectionStrings:Twitch", TwitchReaderConnectionString);
         TestSettings.Apply(builder);
         Twitch.UseIn(builder);
         Steam.UseIn(builder);
@@ -66,6 +79,74 @@ public sealed class DatabaseWebFactory : WebApplicationFactory<Program>, IAsyncL
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await db.Database.ExecuteSqlRawAsync("TRUNCATE signups, signup_confirmations, outbox_emails, steam_games, steam_game_images CASCADE");
+        await using var twitch = new NpgsqlConnection(TwitchAdminConnectionString);
+        await twitch.OpenAsync();
+        await ExecAsync(twitch, "TRUNCATE stream_samples, snapshots");
+    }
+
+    /// <summary>
+    /// Worker-Datenbank wie in Compose: Benutzer „pubpot“ (sonst legt ihn das Init-Skript an), Datenbank „twitch“,
+    /// dann genau die SQL-Dateien aus deploy/db/twitch, die auch migrate-twitch einspielt.
+    /// </summary>
+    private async Task CreateTwitchDatabaseAsync()
+    {
+        await using (var server = new NpgsqlConnection(ConnectionString))
+        {
+            await server.OpenAsync();
+            await ExecAsync(server, $"CREATE ROLE pubpot LOGIN PASSWORD '{TwitchReaderPassword}'");
+            await ExecAsync(server, "CREATE DATABASE twitch");
+            await ExecAsync(server, "REVOKE ALL ON DATABASE twitch FROM PUBLIC");
+        }
+
+        await using var twitch = new NpgsqlConnection(TwitchAdminConnectionString);
+        await twitch.OpenAsync();
+        // Legt sonst migrate.sh an, das hier nicht läuft (die SQL-Dateien selbst sind dieselben).
+        await ExecAsync(twitch, "CREATE TABLE schema_migrations (version text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())");
+        foreach (var file in Directory.GetFiles(Path.Combine(TestSupport.RepoRoot, "deploy", "db", "twitch"), "*.sql").Order(StringComparer.Ordinal))
+        {
+            await ExecAsync(twitch, await File.ReadAllTextAsync(file));
+        }
+    }
+
+    private static async Task ExecAsync(NpgsqlConnection connection, string sql)
+    {
+        await using var command = new NpgsqlCommand(sql, connection);
+        await command.ExecuteNonQueryAsync();
+    }
+
+    /// <summary>Eine Probe des Workers: Kanal mit Spiel und Zuschauerzahl zu einem Zeitpunkt.</summary>
+    public sealed record StreamSample(DateTimeOffset At, string UserId, string Login, string GameId, string GameName, int Viewers, string StreamId = "s1");
+
+    /// <summary>Proben in die Worker-Datenbank schreiben, eine Runde (snapshot) pro Zeitpunkt.</summary>
+    public async Task AddStreamSamplesAsync(params StreamSample[] samples)
+    {
+        await using var twitch = new NpgsqlConnection(TwitchAdminConnectionString);
+        await twitch.OpenAsync();
+        foreach (var round in samples.GroupBy(s => s.At))
+        {
+            await using var snapshot = new NpgsqlCommand(
+                "INSERT INTO snapshots (taken_at, stream_count, viewer_sum, pages, duration_ms, complete, filter) VALUES ($1, $2, $3, 1, 100, true, 'test') RETURNING id",
+                twitch);
+            snapshot.Parameters.AddWithValue(round.Key);
+            snapshot.Parameters.AddWithValue(round.Count());
+            snapshot.Parameters.AddWithValue((long)round.Sum(s => s.Viewers));
+            var id = (long)(await snapshot.ExecuteScalarAsync())!;
+            foreach (var s in round)
+            {
+                await using var insert = new NpgsqlCommand(
+                    "INSERT INTO stream_samples VALUES ($1, $2, $3, $4, $5, $6, $7, 'de', $8, $9)", twitch);
+                insert.Parameters.AddWithValue(id);
+                insert.Parameters.AddWithValue(s.At);
+                insert.Parameters.AddWithValue(s.StreamId);
+                insert.Parameters.AddWithValue(s.UserId);
+                insert.Parameters.AddWithValue(s.Login);
+                insert.Parameters.AddWithValue(s.GameId);
+                insert.Parameters.AddWithValue(s.GameName);
+                insert.Parameters.AddWithValue(s.Viewers);
+                insert.Parameters.AddWithValue(s.At.AddHours(-1));
+                await insert.ExecuteNonQueryAsync();
+            }
+        }
     }
 
     /// <summary>Führt Code mit einem frischen DbContext aus, z. B. um in Tests die Datenbank zu prüfen.</summary>

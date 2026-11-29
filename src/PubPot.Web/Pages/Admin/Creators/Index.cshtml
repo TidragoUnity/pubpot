@@ -1,0 +1,131 @@
+@page
+@model PubPot.Web.Pages.Admin.Creators.IndexModel
+@using PubPot.Web.Admin
+@using PubPot.Web.Creators
+@{
+    ViewData["Title"] = "Creator-Vorschau";
+    var german = System.Globalization.CultureInfo.GetCultureInfo("de");
+    string Euro(decimal value) => value.ToString("#,##0.00", german) + " €";
+}
+
+<div class="container admin-page">
+    <h1>Creator-Vorschau <span class="example-badge">Entwurf</span></h1>
+    <p class="admin-muted">
+        So sieht ein Creator in „Mein Bereich“ seine Spiele, mit echten Zuschauerzahlen aus dem Twitch-Worker. Dazu
+        eine Beispielrechnung für Einnahmen, die es im echten Bereich noch nicht gibt.
+    </p>
+
+    @if (!Model.Enabled)
+    {
+        <p class="admin-notice admin-notice--warn">Keine Verbindung zur Worker-Datenbank eingerichtet (<code>ConnectionStrings__Twitch</code>).</p>
+    }
+
+    <form method="get" class="admin-filter" aria-label="Kanal wählen">
+        <div class="field admin-filter__search">
+            <label asp-for="Login">Twitch-Kanal (Login-Name)</label>
+            <input asp-for="Login" maxlength="50" autocomplete="off" aria-describedby="login-hint" />
+            <p id="login-hint" class="field-hint">Wie in twitch.tv/…, z. B. aus der Liste unten.</p>
+        </div>
+        <div class="admin-filter__actions">
+            <button type="submit" class="btn btn-primary">Anzeigen</button>
+        </div>
+    </form>
+
+    @if (Model.Channel is { } channel)
+    {
+        <section class="admin-section" aria-labelledby="channel-heading">
+            <h2 id="channel-heading">twitch.tv/@channel.Login</h2>
+            <p>
+                @StatsFormat.Number(channel.HoursLive, 1, german) Stunden live gesehen, @StatsFormat.Number(channel.ViewerHours, 0, german) Zuschauerstunden.
+                @if (Model.Signup is { } signup)
+                {
+                    <a href="/admin/signups/@signup.Id">Angemeldet als @signup.Name</a>
+                    <span class="status status--verified">Twitch verifiziert</span>
+                }
+                else
+                {
+                    <span class="admin-muted">Nicht bei PubPot angemeldet.</span>
+                }
+            </p>
+
+            <div class="table-scroll">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Spiel</th>
+                            <th scope="col">Streams</th>
+                            <th scope="col">Stunden live</th>
+                            <th scope="col">Ø Zuschauer</th>
+                            <th scope="col">Spitze</th>
+                            <th scope="col">Zuschauerstunden</th>
+                            <th scope="col">Anteil am Spiel</th>
+                            <th scope="col">Einnahmen <span class="example-badge">Beispiel</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Games)
+                        {
+                            var game = row.Stats;
+                            <tr>
+                                <td>
+                                    @if (row.CatalogAppId is { } appId)
+                                    {
+                                        <a href="/admin/catalog/@appId">@game.GameName</a>
+                                    }
+                                    else
+                                    {
+                                        @game.GameName
+                                    }
+                                    <span class="admin-table__email">Zuletzt @AdminText.Date(game.LastSeen)</span>
+                                </td>
+                                <td>@game.Streams.ToString("N0", german)</td>
+                                <td>@StatsFormat.Number(game.HoursLive, 1, german)</td>
+                                <td>@StatsFormat.Number(game.AverageViewers, 1, german)</td>
+                                <td>@game.PeakViewers.ToString("N0", german)</td>
+                                <td>@StatsFormat.Number(game.ViewerHours, 0, german)</td>
+                                <td>@((row.ShareOfGame * 100).ToString("0.0", german)) %</td>
+                                <td>@(row.ExampleEarnings is { } earnings ? Euro(earnings) : row.CatalogAppId is null ? "nicht im Katalog" : "kostenlos")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="catalog-example">
+                <p><strong>Beispiel-Einnahmen zusammen: @Euro(Model.ExampleTotal)</strong></p>
+                <p class="field-hint">
+                    Ausgedachte Verkäufe: Jedes Spiel aus dem Katalog mit Preis verkauft 1.000 Exemplare, davon gehen 25 % des
+                    Nettoerlöses in den Pot (wie auf der Spieleseite). Der Kanal bekommt seinen Anteil an den Zuschauerstunden
+                    aller Kanäle, die der Worker bei diesem Spiel gesehen hat. In Wirklichkeit teilen sich nur angemeldete
+                    Creator den Pot, der Anteil wäre also größer. Spiele ohne Eintrag im Katalog oder ohne Twitch-Kategorie
+                    zählen nicht.
+                </p>
+            </div>
+        </section>
+    }
+    else if (!string.IsNullOrWhiteSpace(Model.Login) && Model.Status == StatsStatus.NoData)
+    {
+        <p class="admin-notice">Zu „@Model.Login“ gibt es keine Daten des Workers.</p>
+    }
+    else if (Model.Status == StatsStatus.Unavailable && Model.Enabled && !string.IsNullOrWhiteSpace(Model.Login))
+    {
+        <p class="admin-notice admin-notice--warn">Die Worker-Datenbank ist gerade nicht erreichbar.</p>
+    }
+
+    <section class="admin-section" aria-labelledby="top-heading">
+        <h2 id="top-heading">Kanäle mit den meisten Zuschauerstunden</h2>
+        @if (Model.TopChannels.Count == 0)
+        {
+            <p>Noch keine Daten. Der Worker füllt sie, sobald er läuft (Profil <code>worker</code>).</p>
+        }
+        else
+        {
+            <ol class="admin-top">
+                @foreach (var (login, hours) in Model.TopChannels)
+                {
+                    <li><a href="/admin/creators?login=@Uri.EscapeDataString(login)">@login</a> <span class="admin-muted">@StatsFormat.Number(hours, 0, german) Zuschauerstunden</span></li>
+                }
+            </ol>
+        }
+    </section>
+</div>

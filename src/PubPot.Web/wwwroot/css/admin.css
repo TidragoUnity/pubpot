@@ -327,6 +327,15 @@
 }
 
 
+.admin-top {
+  columns: 2 16rem;
+  padding-left: 1.5rem;
+}
+
+.admin-top li {
+  margin-bottom: 0.25rem;
+}
+
 .admin-muted {
   color: var(--text-muted);
 }

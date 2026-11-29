@@ -162,6 +162,9 @@ builder.Services.AddScoped<AdminSignups>();
 builder.Services.AddCreatorAuthentication(builder.Configuration);
 // „Mein Bereich“: eigene Anmeldung ansehen, herunterladen, löschen (Schritt 8.3, E-064).
 builder.Services.AddScoped<CreatorAccount>();
+// Zuschauerzahlen pro Spiel aus der Worker-Datenbank, nur lesend (Schritt 8.6, E-067). Ohne ConnectionStrings:Twitch aus.
+builder.Services.AddOptions<CreatorStatsOptions>().Bind(builder.Configuration.GetSection(CreatorStatsOptions.SectionName));
+builder.Services.AddSingleton<CreatorStats>();
 
 // --- Spiele von Steam, Katalog-Entwurf im Admin-Bereich (Schritt 8.4, E-065) ---
 builder.Services.AddOptions<SteamOptions>().Bind(builder.Configuration.GetSection(SteamOptions.SectionName));

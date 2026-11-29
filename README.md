@@ -358,6 +358,22 @@ cd deploy && docker compose exec web dotnet PubPot.Web.dll import-steam 730 570 
 | `Steam:DelayBetweenApps` | `Steam__DelayBetweenApps` | Pause zwischen zwei Spielen, Standard `00:00:01.5` (Limit von Steam) |
 | `Steam:MaxScreenshots` / `Steam:MaxImageBytes` | `Steam__MaxScreenshots` / `Steam__MaxImageBytes` | Standard 4 Screenshots, höchstens 2 MB pro Bild |
 
+### „Deine Spiele“ und Creator-Vorschau (Zuschauerzahlen aus dem Worker)
+
+Angemeldete Creator sehen in „Mein Bereich“ pro Spiel Stunden live, Ø- und Spitzen-Zuschauer und Zuschauerstunden,
+aus den Daten des Twitch-Workers (E-067). Unter `/admin/creators` zeigt die Vorschau dasselbe für jeden Kanal aus den
+Daten, mit Beispiel-Einnahmen für Spiele aus dem Katalog.
+
+Die Web-App liest die Datenbank `twitch` mit ihrem eigenen Benutzer `pubpot`, nur lesend und nur zwei Tabellen. Im
+Docker-Stack setzt Compose `ConnectionStrings__Twitch` selbst. Für `dotnet run` optional:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:Twitch" "Host=localhost;Port=5432;Database=twitch;Username=pubpot;Password=<PUBPOT_DB_PASSWORD>" --project src/PubPot.Web
+```
+
+Ohne Worker bleiben die Tabellen leer („noch nicht live gesehen“). Zum Ausprobieren den Worker eine Weile laufen lassen,
+mit einer eigenen Twitch-App, **nie mit den Zugangsdaten einer laufenden Studie** (F-001).
+
 ### Hinweise auf neue Anmeldungen (optional)
 
 | Einstellung | Umgebungsvariable | Bedeutung |

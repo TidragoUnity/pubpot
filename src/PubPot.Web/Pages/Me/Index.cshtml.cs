@@ -18,6 +18,7 @@ namespace PubPot.Web.Pages.Me;
 public sealed class IndexModel(
     IOptions<TwitchLoginOptions> twitch,
     CreatorAccount account,
+    CreatorStats stats,
     CurrentLanguage language,
     TimeProvider time) : PageModel
 {
@@ -46,6 +47,11 @@ public sealed class IndexModel(
     public CreatorSignup? Signup { get; private set; }
 
     public bool HasPendingChanges { get; private set; }
+
+    /// <summary>Zuschauerzahlen pro Spiel aus den Worker-Daten (Schritt 8.6).</summary>
+    public ChannelStats? Stats { get; private set; }
+
+    public StatsStatus StatsStatus { get; private set; } = StatsStatus.Unavailable;
 
     public bool DeleteNotConfirmed { get; private set; }
 
@@ -135,6 +141,7 @@ public sealed class IndexModel(
         {
             Signup = await account.FindAsync(Creator, ct);
             HasPendingChanges = Signup is not null && await account.HasPendingChangesAsync(Signup.Id, ct);
+            (StatsStatus, Stats) = await stats.ForUserIdAsync(Creator.TwitchId, ct);
         }
     }
 

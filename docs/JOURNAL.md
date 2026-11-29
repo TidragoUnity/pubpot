@@ -5,6 +5,21 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-29 · Schritt 8.6 – Creator-Übersicht „Deine Spiele“
+- **„Mein Bereich“ → „Deine Spiele“** (E-067): pro Spiel Streams, Stunden live, Ø- und Spitzen-Zuschauer, Zuschauerstunden und letzter Stream, aus den Daten des Workers über die eigene Twitch-ID. Bei Einnahmen steht „noch keine“.
+- **Admin `/admin/creators`:** dieselbe Übersicht für jeden Kanal aus den Daten, die 20 Kanäle mit den meisten Zuschauerstunden zum Anklicken und Beispiel-Einnahmen (Pot × Anteil an den Zuschauerstunden des Spiels).
+- **Rechte:**
+  - Die Web-App liest die Datenbank `twitch` mit ihrem eigenen Benutzer `pubpot`, nur `SELECT` auf zwei Tabellen (Worker-Migration `002_web_read.sql`, dazu zwei Indizes).
+  - `migrate-twitch` läuft jetzt immer, auch ohne Worker.
+- **Gefunden:**
+  - Die erste Fassung der Migration hätte ohne Benutzer `pubpot` (Worker allein, Worker-Tests) abgebrochen. Jetzt vergibt sie Rechte nur, wenn es ihn gibt.
+  - .NET rundet beim Formatieren exakte Hälften zur geraden Ziffer (1,25 → 1,2), deshalb gibt es jetzt `StatsFormat` mit kaufmännischer Rundung.
+  - In „Mein Bereich“ war die Tabelle zu breit für die Textspalte, und ein Abstand griff nicht, weil eine CSS-Regel weiter unten gewann. Beides behoben.
+- **Tests:** Die Web-Tests haben jetzt eine Worker-Datenbank aus denselben SQL-Dateien. 8 neue Tests in der Web-App, einer im Worker. Der Smoke-Test prüft die Rechte im echten Stack.
+- **Echte Daten:** Der Worker lief lokal 30 Minuten mit der Login-App (nicht der Studie): 6 Runden, rund 29.000 Proben deutscher Streams. Screenshots von Vorschau und „Mein Bereich“ damit geprüft. Die Daten bleiben in der lokalen Datenbank zum Ausprobieren.
+- **Datenschutzerklärung:** Platzhalter „Twitch-Statistik“, die Rechtsfrage steht in der Checkliste.
+- **Stand:** 547 Tests.
+
 ## 2026-11-29 · Schritt 8.5 – Katalog-Vorschau im Admin-Bereich
 - **Katalog** (`/admin/catalog`): Kacheln wie im Steam-Shop (E-066).
 - **Spieleseite** (`/admin/catalog/<App-ID>`): Titelbild, Screenshots, Fakten, englischer Text, Entwickler-Anmeldungen zum Spiel.

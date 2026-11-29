@@ -46,4 +46,5 @@ Ich ergänze die Liste, sobald im Projekt etwas Neues dazukommt.
 - [ ] Datenschutzerklärung: Notiz-Feld und Pipeline-Status im Admin-Bereich erwähnen (interne Akquise-Daten) und anwaltlich prüfen lassen
 - [ ] Anwaltlich prüfen lassen: Muss der Download in „Mein Bereich“ (Auskunft, Art. 15 DSGVO) auch Akquise-Status, interne Notiz und Termin enthalten? Bisher nicht enthalten (E-064)
 - [ ] Datenschutzerklärung, Absatz „Anmeldung mit Twitch“, anwaltlich prüfen lassen (E-063, E-064)
+- [ ] Datenschutzerklärung, Absatz „Twitch-Statistik“ (Daten des Workers: öffentliche Stream-Daten deutscher Kanäle) anwaltlich prüfen lassen: Rechtsgrundlage (berechtigtes Interesse?), Speicherdauer, Widerspruch (E-067)
 - [ ] Backup-Ziel wählen und buchen (F-008, noch offen) und einen Restore-Test selbst einmal durchführen

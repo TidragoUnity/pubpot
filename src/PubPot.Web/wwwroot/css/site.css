@@ -901,6 +901,41 @@ main {
   }
 }
 
+/* „Deine Spiele“: Zuschauerzahlen pro Spiel (Schritt 8.6). Breite Tabellen scrollen auf dem Handy seitlich. */
+.table-scroll {
+  overflow-x: auto;
+}
+
+.my-games {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.my-games th,
+.my-games td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Überschriften dürfen umbrechen, sonst passt die Tabelle nicht in die Textspalte. */
+.my-games thead th {
+  vertical-align: bottom;
+  white-space: normal;
+}
+
+.my-games th:first-child {
+  text-align: left;
+  white-space: normal;
+}
+
+/* Spezifischer als .field-hint (margin: 0), das weiter unten steht. */
+.field-hint.my-games-source {
+  margin-bottom: 1.5rem;
+}
+
 /* Hinweis „Mit Twitch verbinden“ über dem Creator-Formular */
 .twitch-connect {
   margin-bottom: 2rem;

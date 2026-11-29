@@ -88,7 +88,7 @@ public sealed class SchemaTests : IAsyncLifetime
         var (exitCode, output) = await MigrateAsync(database);
 
         Assert.Equal(0, exitCode);
-        Assert.Contains("1 neu eingespielt", output, StringComparison.Ordinal);
+        Assert.Contains("2 neu eingespielt", output, StringComparison.Ordinal);
 
         var store = new SampleStore(ConnectionString(database));
         Assert.Empty(await store.MissingTablesAsync(Ct));
@@ -114,7 +114,28 @@ public sealed class SchemaTests : IAsyncLifetime
         Assert.Equal(0, exitCode);
         Assert.Contains("0 neu eingespielt", output, StringComparison.Ordinal);
         Assert.DoesNotContain("NOTICE", output, StringComparison.Ordinal);
-        Assert.Equal(1L, await ScalarAsync<long>(database, "SELECT count(*) FROM schema_migrations"));
+        Assert.Equal(2L, await ScalarAsync<long>(database, "SELECT count(*) FROM schema_migrations"));
+    }
+
+    /// <summary>
+    /// 002 gibt dem Benutzer der Web-App nur Leserechte auf zwei Tabellen (E-067). Ohne diesen Benutzer (Worker allein,
+    /// die übrigen Tests hier) läuft die Migration trotzdem durch.
+    /// </summary>
+    [Fact]
+    public async Task Web_user_gets_read_only_access_when_it_exists()
+    {
+        var database = await NewDatabaseAsync();
+        await PsqlAsync(database, "-c", "CREATE ROLE pubpot LOGIN PASSWORD 'pubpot'");
+        await PsqlAsync(database, "-c", $"REVOKE ALL ON DATABASE {database} FROM PUBLIC");
+
+        var (exitCode, _) = await MigrateAsync(database);
+
+        Assert.Equal(0, exitCode);
+        Assert.True(await ScalarAsync<bool>(database, $"SELECT has_database_privilege('pubpot', '{database}', 'CONNECT')"));
+        Assert.True(await ScalarAsync<bool>(database, "SELECT has_table_privilege('pubpot', 'stream_samples', 'SELECT')"));
+        Assert.True(await ScalarAsync<bool>(database, "SELECT has_table_privilege('pubpot', 'snapshots', 'SELECT')"));
+        Assert.False(await ScalarAsync<bool>(database, "SELECT has_table_privilege('pubpot', 'stream_samples', 'INSERT,UPDATE,DELETE')"));
+        Assert.False(await ScalarAsync<bool>(database, "SELECT has_table_privilege('pubpot', 'schema_migrations', 'SELECT')"));
     }
 
     /// <summary>Datenbanken, in denen der alte Worker die Tabellen selbst angelegt hat, laufen ohne Fehler durch.</summary>
@@ -138,14 +159,14 @@ public sealed class SchemaTests : IAsyncLifetime
     {
         var database = await NewDatabaseAsync();
         await _postgres.ExecAsync(
-            ["sh", "-c", "mkdir -p /broken && cp /twitch/*.sql /broken/ && printf 'CREATE TABLE half_done (id int);\\nSELEKT kaputt;\\n' > /broken/002_broken.sql"],
+            ["sh", "-c", "mkdir -p /broken && cp /twitch/*.sql /broken/ && printf 'CREATE TABLE half_done (id int);\\nSELEKT kaputt;\\n' > /broken/999_broken.sql"],
             Ct);
 
         var (exitCode, output) = await MigrateAsync(database, "/broken");
 
         Assert.NotEqual(0, exitCode);
         Assert.Contains("SELEKT", output, StringComparison.Ordinal);
-        Assert.Equal("001_schema", await ScalarAsync<string>(database, "SELECT string_agg(version, ',') FROM schema_migrations"));
+        Assert.Equal("001_schema,002_web_read", await ScalarAsync<string>(database, "SELECT string_agg(version, ',' ORDER BY version) FROM schema_migrations"));
         Assert.False(await ScalarAsync<bool>(database, "SELECT to_regclass('half_done') IS NOT NULL"));
     }
 }

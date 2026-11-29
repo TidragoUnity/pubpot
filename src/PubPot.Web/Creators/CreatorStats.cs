@@ -1,0 +1,211 @@
+using Microsoft.Extensions.Options;
+using Npgsql;
+
+namespace PubPot.Web.Creators;
+
+/// <summary>Einstellungen für die Zuschauerzahlen (Abschnitt "CreatorStats", Schritt 8.6, E-067).</summary>
+public sealed class CreatorStatsOptions
+{
+    public const string SectionName = "CreatorStats";
+
+    /// <summary>
+    /// Abstand der Worker-Abfragen in Minuten (wie <c>Worker__IntervalMinutes</c>). Jede Probe steht für so viel
+    /// Stream-Zeit: 12 Proben im Abstand von 5 Minuten sind eine Stunde live.
+    /// </summary>
+    public double SampleMinutes { get; set; } = 5;
+}
+
+/// <summary>Zahlen eines Kanals zu einem Spiel (Twitch-Kategorie), aus den Proben des Workers.</summary>
+public sealed record GameStats(
+    string GameId,
+    string GameName,
+    int Streams,
+    double HoursLive,
+    double AverageViewers,
+    int PeakViewers,
+    double ViewerHours,
+    DateTimeOffset LastSeen);
+
+public sealed record ChannelStats(string UserId, string Login, IReadOnlyList<GameStats> Games)
+{
+    public double HoursLive => Games.Sum(g => g.HoursLive);
+
+    public double ViewerHours => Games.Sum(g => g.ViewerHours);
+}
+
+public enum StatsStatus
+{
+    Found,
+    NoData,
+
+    /// <summary>Worker-Datenbank nicht eingerichtet oder nicht erreichbar.</summary>
+    Unavailable,
+}
+
+/// <summary>
+/// Liest Zuschauerzahlen aus der Datenbank des Workers (Schritt 8.6, E-067), mit dem Benutzer der Web-App, der dort
+/// nur <c>SELECT</c> auf <c>snapshots</c> und <c>stream_samples</c> hat. Ohne <c>ConnectionStrings:Twitch</c> ist
+/// alles aus. Fehler (Datenbank weg, Rechte fehlen) ergeben „nicht verfügbar“ statt einer Fehlerseite.
+/// </summary>
+/// <remarks>
+/// Wie in der Auswertung der Studie (<c>analysis.sql</c>): Ø-Zuschauer = Mittel aller Proben, in denen der Kanal live
+/// war. Zuschauerstunden = Summe der Zuschauer je Probe mal Abstand. Beides ist die übliche Definition (TwitchTracker).
+/// </remarks>
+public sealed class CreatorStats : IDisposable
+{
+    private readonly NpgsqlDataSource? _source;
+    private readonly double _sampleHours;
+    private readonly ILogger<CreatorStats> _log;
+
+    public CreatorStats(IConfiguration configuration, IOptions<CreatorStatsOptions> options, ILogger<CreatorStats> log)
+    {
+        _log = log;
+        _sampleHours = options.Value.SampleMinutes / 60.0;
+        var connectionString = configuration.GetConnectionString("Twitch");
+        if (!string.IsNullOrWhiteSpace(connectionString))
+        {
+            // Wie bei der Hauptdatenbank: kein Kerberos, sonst eine verwirrende Meldung im schlanken Container.
+            var builder = new NpgsqlConnectionStringBuilder(connectionString) { GssEncryptionMode = GssEncryptionMode.Disable };
+            _source = NpgsqlDataSource.Create(builder.ConnectionString);
+        }
+    }
+
+    public bool IsEnabled => _source is not null;
+
+    /// <summary>Zahlen zur Twitch-ID (aus dem Login, „Mein Bereich“).</summary>
+    public Task<(StatsStatus Status, ChannelStats? Stats)> ForUserIdAsync(string userId, CancellationToken ct) =>
+        QueryAsync(ct, async connection =>
+        {
+            var login = await ScalarAsync<string>(connection,
+                "SELECT user_login FROM stream_samples WHERE user_id = $1 ORDER BY taken_at DESC LIMIT 1", ct, userId);
+            return login is null ? null : new ChannelStats(userId, login, await GamesAsync(connection, userId, ct));
+        });
+
+    /// <summary>Zahlen zum Login-Namen (Admin-Vorschau). Gilt die zuletzt gesehene Twitch-ID mit diesem Namen.</summary>
+    public Task<(StatsStatus Status, ChannelStats? Stats)> ForLoginAsync(string login, CancellationToken ct) =>
+        QueryAsync(ct, async connection =>
+        {
+            var normalized = login.Trim().TrimStart('@').ToLowerInvariant();
+            var userId = await ScalarAsync<string>(connection,
+                "SELECT user_id FROM stream_samples WHERE user_login = $1 ORDER BY taken_at DESC LIMIT 1", ct, normalized);
+            return userId is null ? null : new ChannelStats(userId, normalized, await GamesAsync(connection, userId, ct));
+        });
+
+    /// <summary>Kanäle mit den meisten Zuschauerstunden, zum Ausprobieren der Vorschau.</summary>
+    public async Task<IReadOnlyList<(string Login, double ViewerHours)>> TopChannelsAsync(int count, CancellationToken ct)
+    {
+        var (_, rows) = await QueryAsync(ct, async connection =>
+        {
+            await using var command = new NpgsqlCommand(
+                """
+                SELECT max(user_login), sum(viewer_count)
+                FROM stream_samples
+                GROUP BY user_id
+                ORDER BY sum(viewer_count) DESC
+                LIMIT $1
+                """, connection);
+            command.Parameters.AddWithValue(count);
+            var list = new List<(string, double)>();
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                list.Add((reader.GetString(0), reader.GetInt64(1) * _sampleHours));
+            }
+
+            return list.Count == 0 ? null : list;
+        });
+        return rows ?? [];
+    }
+
+    /// <summary>Zuschauerstunden aller Kanäle pro Spiel. Grundlage der Beispielrechnung: Anteil eines Kanals am Spiel.</summary>
+    public async Task<IReadOnlyDictionary<string, double>> GameViewerHoursAsync(IReadOnlyCollection<string> gameIds, CancellationToken ct)
+    {
+        if (gameIds.Count == 0)
+        {
+            return new Dictionary<string, double>();
+        }
+
+        var (_, totals) = await QueryAsync(ct, async connection =>
+        {
+            await using var command = new NpgsqlCommand(
+                "SELECT game_id, sum(viewer_count) FROM stream_samples WHERE game_id = ANY($1) GROUP BY game_id", connection);
+            command.Parameters.AddWithValue(gameIds.ToArray());
+            var result = new Dictionary<string, double>(StringComparer.Ordinal);
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                result[reader.GetString(0)] = reader.GetInt64(1) * _sampleHours;
+            }
+
+            return result;
+        });
+        return totals ?? new Dictionary<string, double>();
+    }
+
+    public void Dispose() => _source?.Dispose();
+
+    private async Task<List<GameStats>> GamesAsync(NpgsqlConnection connection, string userId, CancellationToken ct)
+    {
+        await using var command = new NpgsqlCommand(
+            """
+            SELECT game_id,
+                   (array_agg(game_name ORDER BY taken_at DESC))[1],
+                   count(DISTINCT stream_id),
+                   count(*),
+                   avg(viewer_count),
+                   max(viewer_count),
+                   sum(viewer_count),
+                   max(taken_at)
+            FROM stream_samples
+            WHERE user_id = $1
+            GROUP BY game_id
+            ORDER BY sum(viewer_count) DESC, game_id
+            """, connection);
+        command.Parameters.AddWithValue(userId);
+        var games = new List<GameStats>();
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+        {
+            games.Add(new GameStats(
+                GameId: reader.GetString(0),
+                GameName: reader.IsDBNull(1) || reader.GetString(1).Length == 0 ? "(ohne Kategorie)" : reader.GetString(1),
+                Streams: (int)reader.GetInt64(2),
+                HoursLive: reader.GetInt64(3) * _sampleHours,
+                AverageViewers: (double)reader.GetDecimal(4),
+                PeakViewers: reader.GetInt32(5),
+                ViewerHours: reader.GetInt64(6) * _sampleHours,
+                LastSeen: reader.GetFieldValue<DateTimeOffset>(7)));
+        }
+
+        return games;
+    }
+
+    private static async Task<T?> ScalarAsync<T>(NpgsqlConnection connection, string sql, CancellationToken ct, string value)
+    {
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue(value);
+        return await command.ExecuteScalarAsync(ct) is T result ? result : default;
+    }
+
+    private async Task<(StatsStatus, T?)> QueryAsync<T>(CancellationToken ct, Func<NpgsqlConnection, Task<T?>> query)
+        where T : class
+    {
+        if (_source is null)
+        {
+            return (StatsStatus.Unavailable, null);
+        }
+
+        try
+        {
+            await using var connection = await _source.OpenConnectionAsync(ct);
+            var result = await query(connection);
+            return (result is null ? StatsStatus.NoData : StatsStatus.Found, result);
+        }
+        catch (Exception ex) when (ex is NpgsqlException or TimeoutException && !ct.IsCancellationRequested)
+        {
+            // Nur Art und Code des Fehlers: Die Meldungen können Teile der Verbindung enthalten.
+            _log.LogWarning("Worker-Datenbank nicht verfügbar ({Error} {Code}).", ex.GetType().Name, (ex as PostgresException)?.SqlState);
+            return (StatsStatus.Unavailable, null);
+        }
+    }
+}

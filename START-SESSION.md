@@ -36,19 +36,18 @@ Am Ende jeder Sitzung die Abschnitte **Stand** und **Nächste Aufgabe** aktualis
   - Dienst `backup` nachts mit `scripts/restore.sh` (E-056). Restore-Test im Smoke-Test (E-057).
   - Abnahme: jeder Alarm ausgelöst, Mails in Mailpit (E-058). Die README hat den Abschnitt „Monitoring, Alarme und Backups“.
   - 7.10: Eigene Zähler starten mit 0, damit `increase()` das erste Ereignis sieht. „Anmeldungen pro Tag“ als Tagesbalken (E-059).
-- 538 Tests, 15 Regel-Tests, Smoke-Test mit 25 Prüfungen, 7 Migrationen.
-- **Phase 8 läuft** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061). 8.1 bis 8.5 fertig: Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063), „Mein Bereich“ (E-064), Spiele von Steam (E-065), Katalog-Vorschau (E-066). **VPS und CD sind jetzt Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
+- 547 Tests, 15 Regel-Tests, Smoke-Test mit 27 Prüfungen, 7 Migrationen (Web) und 2 (Worker).
+- **Phase 8 läuft** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061). 8.1 bis 8.6 fertig: Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063), „Mein Bereich“ (E-064), Spiele von Steam (E-065), Katalog-Vorschau (E-066), „Deine Spiele“ mit Zuschauerzahlen aus dem Worker (E-067). **VPS und CD sind jetzt Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
 - **Offene Rückfragen:** nur zurückgestellte für Phase 9 (F-022 bis F-025, F-027). Ideen für nach V1 stehen in `docs/IDEEN.md` (I-01 bis I-04).
 
 ## Nächste Aufgabe
-1. **Schritt 8.6 – Creator-Übersicht „Deine Spiele“** (Plan in `docs/ROADMAP.md`, Phase 8):
-   - In „Mein Bereich“ pro Spiel Stunden live, Ø- und Spitzen-Zuschauer, Zuschauerstunden, letzter Stream, aus den Worker-Daten über die Twitch-ID.
-   - Admin-Vorschau für einen beliebigen Kanal mit Beispielrechnung (Pool 25 %, Verteilung nach Zuschauerstunden).
-   - Dafür ein eigener Datenbank-Benutzer der Web-App mit `SELECT` nur auf `stream_samples` und `snapshots` der Datenbank `twitch` (E-061). Schema siehe `deploy/db/twitch/001_schema.sql`.
-   - Für echte Zahlen kann der Worker lokal mit der Login-App „PubPot Dev“ laufen, **nie mit den Zugangsdaten der Studie** (F-001).
-   - Beispielrechnung wiederverwenden: `PotExample` (E-066).
-   - Zugangsdaten stehen in `deploy/.env`. **Nur die Namen der Schlüssel lesen, nie die Werte.**
-2. Danach 8.7 (Abnahme). Phase 9 (VPS) erst, wenn der Nutzer den Umzug startet, spätestens Anfang Januar 2027.
+1. **Schritt 8.7 – Abnahme Phase 8** (Plan in `docs/ROADMAP.md`):
+   - Echter Twitch-Login, Anmeldung mit Bestätigung über Mailpit, „Mein Bereich“, Löschen. Den Login macht der Nutzer selbst.
+   - Katalog mit den 5 Spielen ansehen (sind lokal importiert).
+   - Creator-Vorschau mit den Worker-Daten. Lokal liegen 6 Runden vom 29.11. in der Datenbank `twitch`.
+   - Smoke-Test ergänzen, falls nötig, und in `docs/IDEEN.md` notieren, was wir für I-04 gelernt haben.
+   - Zugangsdaten stehen in `deploy/.env`. **Nur die Namen der Schlüssel lesen, nie die Werte.** Der Worker darf lokal nur mit der Login-App laufen (Compose-Datei im Scratchpad wie in 8.6), **nie mit den Zugangsdaten der Studie** (F-001).
+2. Danach ist Phase 8 fertig. Phase 9 (VPS) erst, wenn der Nutzer den Umzug startet, spätestens Anfang Januar 2027.
 
 **Arbeitsweise seit Phase 6 (F-019, E-040):** Jeder Schritt in einem eigenen Branch (`x.y-kurzname`), PR, warten bis grün (`gh pr checks <nr> --watch`), dann `gh pr merge <nr> --squash --subject "x.y: …"`. Direkt auf `main` geht nicht mehr. Push und Merge sind in `C:\Timo\Docker\.claude\settings.local.json` freigegeben.
 
