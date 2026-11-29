@@ -37,14 +37,14 @@ Am Ende jeder Sitzung die Abschnitte **Stand** und **Nächste Aufgabe** aktualis
   - Abnahme: jeder Alarm ausgelöst, Mails in Mailpit (E-058). Die README hat den Abschnitt „Monitoring, Alarme und Backups“.
   - 7.10: Eigene Zähler starten mit 0, damit `increase()` das erste Ereignis sieht. „Anmeldungen pro Tag“ als Tagesbalken (E-059).
 - 600 Tests, 15 Regel-Tests, Smoke-Test mit 28 Prüfungen, 8 Migrationen (Web) und 2 (Worker).
-- **Phase 8 fertig** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061, Abnahme E-068): Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063), „Mein Bereich“ (E-064), Spiele von Steam (E-065), Katalog-Vorschau (E-066), „Deine Spiele“ mit Zuschauerzahlen aus dem Worker (E-067). **Phase 10 läuft** (Test-Creator im Katalog, Abnahmekurve, E-069), kommt vor Phase 9. 10.1 bis 10.3 fertig: Test-Creator zuschalten (E-070), Beitrag und Beispiel-Einnahmen (E-071), Abnahmekurve als Vergleich (E-072). **VPS und CD sind Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
+- **Phase 8 fertig** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061, Abnahme E-068): Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063), „Mein Bereich“ (E-064), Spiele von Steam (E-065), Katalog-Vorschau (E-066), „Deine Spiele“ mit Zuschauerzahlen aus dem Worker (E-067). **Phase 10 fertig** (Test-Creator im Katalog, Abnahmekurve, E-069 bis E-073): Test-Creator zuschalten, Beitrag und Beispiel-Einnahmen auf den Cent genau, Abnahmekurven A und B im Vergleich. **VPS und CD sind Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
 - **Offene Rückfragen:** nur zurückgestellte für Phase 9 (F-022 bis F-025, F-027). Ideen für nach V1 stehen in `docs/IDEEN.md` (I-01 bis I-06).
 
 ## Nächste Aufgabe
-1. **Schritt 10.4 – Abnahme Phase 10** (Plan in `docs/ROADMAP.md`):
-   - Der Nutzer schaltet mit den Daten aus der Studie für einige Spiele Test-Creator zu und vergleicht „ohne Kurve“, A und B. Den Admin-Login macht er selbst.
-   - Vorher frische Daten holen: `./scripts/copy-worker-data.sh twitch-worker-db-1` (nur lesend, E-070). CS2 braucht die Twitch-Kategorie 32399.
-   - In `docs/IDEEN.md` (I-06) festhalten, wie die Kurven wirken. Screenshots.
+1. **Keine offene Aufgabe.** Phase 10 ist fertig (E-073). Den Nutzer fragen, was als Nächstes kommt, zum Beispiel:
+   - eine Idee aus `docs/IDEEN.md`, etwa I-05 „Entwickler finden Mitstreiter“ oder Kurven-Feinschliff nach I-06 (Einstieg, Untergrenze, Zählung pro Woche),
+   - oder Phase 9 (VPS).
+   Neue Funktionen wieder erst als Phase in `docs/ROADMAP.md` planen und auf das OK warten.
 2. Phase 9 (VPS) erst, wenn der Nutzer den Umzug startet, spätestens Anfang Januar 2027.
 3. Der Worker von PubPot darf lokal nur mit der Login-App laufen (Compose-Datei im Scratchpad wie in 8.6), **nie mit den Zugangsdaten der Studie** (F-001). Aus `deploy/.env` **nur die Namen der Schlüssel lesen, nie die Werte.**
 
