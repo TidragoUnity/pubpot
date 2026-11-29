@@ -124,6 +124,33 @@
   background: var(--accent-soft);
 }
 
+/* Spiele von Steam (Schritt 8.4) */
+.game-thumb {
+  display: block;
+  width: 184px;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.game-twitch,
+.game-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.game-twitch input {
+  width: 7rem;
+  min-height: 2rem;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
 .admin-muted {
   color: var(--text-muted);
 }

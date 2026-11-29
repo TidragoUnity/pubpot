@@ -1,0 +1,112 @@
+@page
+@model PubPot.Web.Pages.Admin.Games.IndexModel
+@using PubPot.Web.Admin
+@using PubPot.Web.Games
+@{
+    ViewData["Title"] = "Spiele";
+    var german = System.Globalization.CultureInfo.GetCultureInfo("de");
+}
+
+<div class="container admin-page">
+    <h1>Spiele von Steam</h1>
+    <p class="admin-muted">
+        Entwurf für den Spielekatalog, nur hier im Admin-Bereich sichtbar (F-030). Texte und Bilder kommen aus dem
+        Steam-Shop und liegen auf unserem Server.
+    </p>
+
+    @foreach (var message in Model.Messages)
+    {
+        <p class="admin-notice" role="status">@message</p>
+    }
+
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="admin-notice admin-notice--warn" role="alert">
+            @foreach (var error in Model.Errors)
+            {
+                <p>@error</p>
+            }
+        </div>
+    }
+
+    <form method="post" asp-page-handler="Import" class="admin-filter" aria-label="Spiele von Steam laden">
+        <div class="field admin-filter__search">
+            <label asp-for="Ids">App-IDs oder Steam-Links</label>
+            <input asp-for="Ids" maxlength="2000" aria-describedby="ids-hint" autocomplete="off" />
+            <p id="ids-hint" class="field-hint">
+                Getrennt durch Leerzeichen oder Komma, höchstens @SteamAppIds.MaxPerRequest auf einmal.
+                Beispiel: 730 570 413150 367520 2379780 (CS2, Dota 2, Stardew Valley, Hollow Knight, Balatro)
+            </p>
+        </div>
+        <div class="admin-filter__actions">
+            <button type="submit" class="btn btn-primary">Von Steam laden</button>
+        </div>
+    </form>
+
+    @if (Model.Games.Count == 0)
+    {
+        <p>Noch keine Spiele geladen.</p>
+    }
+    else
+    {
+        <p class="admin-count">@Model.Games.Count @(Model.Games.Count == 1 ? "Spiel" : "Spiele")</p>
+        <div class="table-scroll">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Bild</th>
+                        <th scope="col">Spiel</th>
+                        <th scope="col">Genres</th>
+                        <th scope="col">Release</th>
+                        <th scope="col">Preis</th>
+                        <th scope="col">Twitch-Kategorie</th>
+                        <th scope="col">Aktualisiert</th>
+                        <th scope="col"><span class="visually-hidden">Aktionen</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var game in Model.Games)
+                    {
+                        <tr>
+                            <td>
+                                @if (game.HeaderImageId is { } imageId)
+                                {
+                                    <img class="game-thumb" src="@GameImageEndpoint.Url(imageId)" alt="" width="184" height="86" loading="lazy" />
+                                }
+                            </td>
+                            <td>
+                                <a class="admin-table__name" href="https://store.steampowered.com/app/@game.AppId/" rel="noopener noreferrer">@game.Name</a>
+                                <span class="admin-table__email">App-ID @game.AppId · @game.Screenshots Screenshots</span>
+                            </td>
+                            <td>@game.Genres</td>
+                            <td>@game.ReleaseDate</td>
+                            <td>@(game.IsFree ? "kostenlos" : SteamImporter.FormatPrice(game.PriceCents, game.Currency, german) ?? "–")</td>
+                            <td>
+                                <form method="post" asp-page-handler="Twitch" class="game-twitch">
+                                    <input type="hidden" name="AppId" value="@game.AppId" />
+                                    <label class="visually-hidden" for="twitch-@game.AppId">Twitch-Kategorie-ID für @game.Name</label>
+                                    <input id="twitch-@game.AppId" name="CategoryId" value="@game.TwitchCategoryId" inputmode="numeric" maxlength="32" size="10" />
+                                    <button type="submit" class="btn btn-secondary btn-small">Speichern</button>
+                                </form>
+                                <span class="admin-table__email">@(game.TwitchCategoryName ?? (Model.TwitchEnabled ? "nicht gefunden" : "Twitch-Login aus"))</span>
+                            </td>
+                            <td>@AdminText.DateTime(game.UpdatedAt)</td>
+                            <td>
+                                <div class="game-actions">
+                                    <form method="post" asp-page-handler="Refresh">
+                                        <input type="hidden" name="AppId" value="@game.AppId" />
+                                        <button type="submit" class="btn btn-secondary btn-small">Aktualisieren</button>
+                                    </form>
+                                    <form method="post" asp-page-handler="Delete">
+                                        <input type="hidden" name="AppId" value="@game.AppId" />
+                                        <button type="submit" class="btn btn-danger btn-small">Löschen</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

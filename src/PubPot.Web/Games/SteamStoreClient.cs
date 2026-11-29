@@ -1,0 +1,171 @@
+using System.Globalization;
+using System.Net;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Microsoft.Extensions.Options;
+
+namespace PubPot.Web.Games;
+
+/// <summary>Einstellungen für den Import von Steam (Abschnitt "Steam", Schritt 8.4, E-065).</summary>
+public sealed class SteamOptions
+{
+    public const string SectionName = "Steam";
+
+    /// <summary>Öffentliche Store-Schnittstelle von Steam. Ohne API-Schlüssel, aber mit Limit (etwa 200 Abfragen in 5 Minuten).</summary>
+    public string StoreApiUrl { get; set; } = "https://store.steampowered.com/api/appdetails";
+
+    /// <summary>Pause zwischen zwei Spielen beim Import mehrerer, damit wir das Limit von Steam nie erreichen.</summary>
+    public TimeSpan DelayBetweenApps { get; set; } = TimeSpan.FromSeconds(1.5);
+
+    public int MaxScreenshots { get; set; } = 4;
+
+    /// <summary>Größere Bilder werden nicht übernommen (Titelbilder und Vorschaubilder haben meist unter 100 KB).</summary>
+    public int MaxImageBytes { get; set; } = 2_000_000;
+}
+
+/// <summary>Angaben aus <c>appdetails</c> in einer Sprache.</summary>
+public sealed record SteamAppDetails(
+    string Type,
+    string Name,
+    string? ShortDescription,
+    IReadOnlyList<string> Genres,
+    IReadOnlyList<string> Developers,
+    IReadOnlyList<string> Publishers,
+    string? ReleaseDate,
+    bool ComingSoon,
+    bool IsFree,
+    int? PriceCents,
+    string? Currency,
+    int? Recommendations,
+    string? Website,
+    string? HeaderImage,
+    IReadOnlyList<string> Screenshots);
+
+public enum SteamLookup
+{
+    Found,
+    NotFound,
+    Failed,
+}
+
+public sealed record SteamImage(string ContentType, byte[] Data);
+
+/// <summary>
+/// Liest Spiele aus der Store-Schnittstelle von Steam und lädt ihre Bilder (Schritt 8.4, E-065).
+/// Bilder nur von Steams eigenen Bild-Servern (<c>*.steamstatic.com</c>) über https: Die Adressen stehen in der
+/// Antwort, und wir rufen nie eine beliebige Adresse auf, die uns jemand unterschiebt (SSRF).
+/// </summary>
+public sealed partial class SteamStoreClient(HttpClient http, IOptions<SteamOptions> options)
+{
+    private static readonly string[] ImageTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    public async Task<(SteamLookup Status, SteamAppDetails? Details)> GetAppAsync(long appId, string language, CancellationToken ct)
+    {
+        var id = appId.ToString(CultureInfo.InvariantCulture);
+        var url = $"{options.Value.StoreApiUrl}?appids={id}&l={language}&cc=de";
+        using var response = await http.GetAsync(url, ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            return (SteamLookup.Failed, null);
+        }
+
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStreamAsync(ct));
+        if (!json.RootElement.TryGetProperty(id, out var app)
+            || !app.TryGetProperty("success", out var success) || success.ValueKind != JsonValueKind.True
+            || !app.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Object)
+        {
+            return (SteamLookup.NotFound, null);
+        }
+
+        var price = data.TryGetProperty("price_overview", out var p) && p.ValueKind == JsonValueKind.Object ? p : (JsonElement?)null;
+        var release = data.TryGetProperty("release_date", out var r) && r.ValueKind == JsonValueKind.Object ? r : (JsonElement?)null;
+        return (SteamLookup.Found, new SteamAppDetails(
+            Type: Text(data, "type") ?? "",
+            Name: Text(data, "name") ?? id,
+            ShortDescription: Text(data, "short_description"),
+            Genres: Descriptions(data, "genres"),
+            Developers: Strings(data, "developers"),
+            Publishers: Strings(data, "publishers"),
+            ReleaseDate: release is { } rel ? Text(rel, "date") : null,
+            ComingSoon: release is { } rel2 && rel2.TryGetProperty("coming_soon", out var soon) && soon.ValueKind == JsonValueKind.True,
+            IsFree: data.TryGetProperty("is_free", out var free) && free.ValueKind == JsonValueKind.True,
+            PriceCents: price is { } pr && pr.TryGetProperty("final", out var final) && final.TryGetInt32(out var cents) ? cents : null,
+            Currency: price is { } pr2 ? Text(pr2, "currency") : null,
+            Recommendations: data.TryGetProperty("recommendations", out var rec) && rec.ValueKind == JsonValueKind.Object
+                && rec.TryGetProperty("total", out var total) && total.TryGetInt32(out var count) ? count : null,
+            Website: Text(data, "website"),
+            HeaderImage: Text(data, "header_image"),
+            Screenshots: data.TryGetProperty("screenshots", out var shots) && shots.ValueKind == JsonValueKind.Array
+                ? [.. shots.EnumerateArray().Select(s => Text(s, "path_thumbnail")).OfType<string>()]
+                : []));
+    }
+
+    /// <summary>Lädt ein Bild, nur von Steams Bild-Servern, nur als Bild und nur bis zur Größengrenze.</summary>
+    public async Task<SteamImage?> DownloadImageAsync(string? url, CancellationToken ct)
+    {
+        if (!IsSteamImageUrl(url))
+        {
+            return null;
+        }
+
+        using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
+        var type = response.Content.Headers.ContentType?.MediaType;
+        var max = options.Value.MaxImageBytes;
+        if (!response.IsSuccessStatusCode || type is null || !ImageTypes.Contains(type)
+            || response.Content.Headers.ContentLength > max)
+        {
+            return null;
+        }
+
+        // Auch ohne Content-Length nie mehr als die Grenze lesen.
+        await using var stream = await response.Content.ReadAsStreamAsync(ct);
+        using var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        int read;
+        while ((read = await stream.ReadAsync(chunk, ct)) > 0)
+        {
+            if (buffer.Length + read > max)
+            {
+                return null;
+            }
+
+            buffer.Write(chunk, 0, read);
+        }
+
+        return buffer.Length == 0 ? null : new SteamImage(type, buffer.ToArray());
+    }
+
+    public static bool IsSteamImageUrl(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri)
+        && uri.Scheme == Uri.UriSchemeHttps
+        && uri.IsDefaultPort
+        && uri.Host.EndsWith(".steamstatic.com", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Text aus der Antwort: HTML-Entities aufgelöst, Tags entfernt, Leerzeichen bereinigt.</summary>
+    private static string? Text(JsonElement element, string property)
+    {
+        if (!element.TryGetProperty(property, out var value) || value.ValueKind != JsonValueKind.String)
+        {
+            return null;
+        }
+
+        var text = Whitespace().Replace(Tags().Replace(WebUtility.HtmlDecode(value.GetString() ?? ""), " "), " ").Trim();
+        return text.Length == 0 ? null : text;
+    }
+
+    private static List<string> Strings(JsonElement element, string property) =>
+        element.TryGetProperty(property, out var array) && array.ValueKind == JsonValueKind.Array
+            ? [.. array.EnumerateArray().Where(v => v.ValueKind == JsonValueKind.String).Select(v => v.GetString()!.Trim()).Where(v => v.Length > 0)]
+            : [];
+
+    private static List<string> Descriptions(JsonElement element, string property) =>
+        element.TryGetProperty(property, out var array) && array.ValueKind == JsonValueKind.Array
+            ? [.. array.EnumerateArray().Select(v => Text(v, "description")).OfType<string>()]
+            : [];
+
+    [GeneratedRegex("<[^>]*>")]
+    private static partial Regex Tags();
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex Whitespace();
+}

@@ -28,6 +28,7 @@ public sealed class FakeTwitch : HttpMessageHandler
     public const string Code = "test-code-123";
     public const string AccessToken = "test-access-token-456";
     public const string RedirectUri = "http://localhost/signin-twitch";
+    public const string AppToken = "test-app-token-789";
 
     private readonly RsaSecurityKey _key = NewKey("twitch-test");
     private readonly RsaSecurityKey _otherKey = NewKey("twitch-test");
@@ -50,6 +51,9 @@ public sealed class FakeTwitch : HttpMessageHandler
     public string DisplayName { get; set; } = "";
     public HttpStatusCode ApiStatus { get; set; }
 
+    // --- Was /helix/games kennt (Kategorien, Schritt 8.4) ---
+    public ConcurrentDictionary<string, string> Categories { get; } = new(StringComparer.Ordinal);
+
     public FakeTwitch() => Reset();
 
     public void Reset()
@@ -67,6 +71,9 @@ public sealed class FakeTwitch : HttpMessageHandler
         Login = "kim_streamt";
         DisplayName = "KimStreamt";
         ApiStatus = HttpStatusCode.OK;
+        Categories.Clear();
+        Categories["32399"] = "Counter-Strike 2";
+        Categories["490744"] = "Stardew Valley";
     }
 
     /// <summary>Dieses Twitch in eine Test-App einbauen: Zugangsdaten, Adressen und HTTP-Aufrufe.</summary>
@@ -82,6 +89,7 @@ public sealed class FakeTwitch : HttpMessageHandler
             // Configure läuft vor dem PostConfigure des Handlers, der daraus den Backchannel baut.
             services.Configure<OpenIdConnectOptions>(CreatorAuth.TwitchScheme, o => o.BackchannelHttpHandler = this);
             services.AddHttpClient<TwitchUserApi>().ConfigurePrimaryHttpMessageHandler(() => new NonDisposing(this));
+            services.AddHttpClient<PubPot.Web.Games.TwitchCategories>().ConfigurePrimaryHttpMessageHandler(() => new NonDisposing(this));
         });
     }
 
@@ -123,6 +131,7 @@ public sealed class FakeTwitch : HttpMessageHandler
             Authority + "/keys" => Json(Keys()),
             Authority + "/token" when request.Method == HttpMethod.Post => await TokenAsync(request, cancellationToken),
             ApiBaseUrl + "users" => Users(request),
+            ApiBaseUrl + "games" => Games(request),
             _ => new HttpResponseMessage(HttpStatusCode.NotFound),
         };
     }
@@ -150,6 +159,14 @@ public sealed class FakeTwitch : HttpMessageHandler
             .Select(pair => pair.Split('=', 2))
             .ToDictionary(p => WebUtility.UrlDecode(p[0]), p => WebUtility.UrlDecode(p.ElementAtOrDefault(1) ?? ""));
         TokenRequests.Enqueue(form);
+
+        // App-Token ohne Nutzer (client credentials) für öffentliche Abfragen wie Kategorien.
+        if (form.GetValueOrDefault("grant_type") == "client_credentials")
+        {
+            return form.GetValueOrDefault("client_id") == ClientId && form.GetValueOrDefault("client_secret") == ClientSecret
+                ? Json(new { access_token = AppToken, token_type = "bearer", expires_in = 3600 })
+                : Json(new { error = "invalid_client" }, HttpStatusCode.BadRequest);
+        }
 
         var valid = form.GetValueOrDefault("grant_type") == "authorization_code"
             && form.GetValueOrDefault("code") == Code
@@ -206,6 +223,20 @@ public sealed class FakeTwitch : HttpMessageHandler
         return ApiStatus == HttpStatusCode.OK
             ? Json(new { data = new[] { new { id = ApiUserId, login = Login, display_name = DisplayName } } })
             : new HttpResponseMessage(ApiStatus);
+    }
+
+    private HttpResponseMessage Games(HttpRequestMessage request)
+    {
+        if (request.Headers.Authorization?.ToString() != "Bearer " + AppToken
+            || !request.Headers.TryGetValues("Client-Id", out var ids) || ids.Single() != ClientId)
+        {
+            return new HttpResponseMessage(HttpStatusCode.Unauthorized);
+        }
+
+        var query = HttpUtility.ParseQueryString(request.RequestUri!.Query);
+        var match = Categories.Where(c => c.Key == query["id"] || c.Value == query["name"])
+            .Select(c => new { id = c.Key, name = c.Value, box_art_url = "", igdb_id = "" });
+        return Json(new { data = match.ToArray() });
     }
 
     private static HttpResponseMessage Json(object body, HttpStatusCode status = HttpStatusCode.OK) =>

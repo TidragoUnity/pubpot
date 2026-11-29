@@ -36,19 +36,16 @@ Am Ende jeder Sitzung die Abschnitte **Stand** und **Nächste Aufgabe** aktualis
   - Dienst `backup` nachts mit `scripts/restore.sh` (E-056). Restore-Test im Smoke-Test (E-057).
   - Abnahme: jeder Alarm ausgelöst, Mails in Mailpit (E-058). Die README hat den Abschnitt „Monitoring, Alarme und Backups“.
   - 7.10: Eigene Zähler starten mit 0, damit `increase()` das erste Ereignis sieht. „Anmeldungen pro Tag“ als Tagesbalken (E-059).
-- 489 Tests, 15 Regel-Tests, Smoke-Test mit 25 Prüfungen, 6 Migrationen.
-- **Phase 8 läuft** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061). 8.1 bis 8.3 fertig: Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063), „Mein Bereich“ (E-064). **VPS und CD sind jetzt Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
+- 522 Tests, 15 Regel-Tests, Smoke-Test mit 25 Prüfungen, 7 Migrationen.
+- **Phase 8 läuft** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061). 8.1 bis 8.4 fertig: Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063), „Mein Bereich“ (E-064), Spiele von Steam (E-065). **VPS und CD sind jetzt Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
 - **Offene Rückfragen:** nur zurückgestellte für Phase 9 (F-022 bis F-025, F-027). Ideen für nach V1 stehen in `docs/IDEEN.md` (I-01 bis I-04).
 
 ## Nächste Aufgabe
-1. **Schritt 8.4 – Spiele von Steam laden** (Plan in `docs/ROADMAP.md`, Phase 8):
-   - Tabelle für Steam-Spiele, Import über `store.steampowered.com/api/appdetails` (DE und EN).
-   - Titelbild und bis zu 4 Screenshots in der Datenbank (nicht bei Valve verlinken, CSP bleibt `img-src 'self'`).
-   - Passende Twitch-Kategorie über die Twitch-Schnittstelle mit der Login-App.
-   - Admin-Seite „Spiele“ und Befehl `import-steam 730 570 …`.
-   - Tests mit aufgezeichneten Antworten, ohne Netz.
+1. **Schritt 8.5 – Katalog-Vorschau im Admin-Bereich** (Plan in `docs/ROADMAP.md`, Phase 8): Kacheln wie bei Steam, Detailseite mit Screenshots, Platzhalter „Creator dabei“ und „Pot“ (deutlich als Beispiel), Entwickler-Anmeldungen zeigen ihr Spiel über die Steam-App-ID.
+   - Daten und Bilder aus 8.4: `SteamGame`, `SteamGameImage`, `GameImageEndpoint.Url(id)` (E-065).
+   - Im lokalen Stack sind 5 echte Spiele importiert (CS2 ohne Twitch-Kategorie: bei Twitch „Counter-Strike“, ID von Hand setzen).
    - Zugangsdaten der Login-App „PubPot Dev“ stehen in `deploy/.env` (`TwitchLogin__…`). **Nur die Namen der Schlüssel lesen, nie die Werte.** Die Zugangsdaten der Studie nie benutzen (F-001).
-2. Danach 8.5 bis 8.7. Phase 9 (VPS) erst, wenn der Nutzer den Umzug startet, spätestens Anfang Januar 2027.
+2. Danach 8.6 und 8.7. Phase 9 (VPS) erst, wenn der Nutzer den Umzug startet, spätestens Anfang Januar 2027.
 
 **Arbeitsweise seit Phase 6 (F-019, E-040):** Jeder Schritt in einem eigenen Branch (`x.y-kurzname`), PR, warten bis grün (`gh pr checks <nr> --watch`), dann `gh pr merge <nr> --squash --subject "x.y: …"`. Direkt auf `main` geht nicht mehr. Push und Merge sind in `C:\Timo\Docker\.claude\settings.local.json` freigegeben.
 
