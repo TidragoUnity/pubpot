@@ -189,6 +189,31 @@ Ziel: Creator melden sich mit ihrem Twitch-Konto an. Der Kanal ist damit **nachw
 - Neue Zähler starten mit 0 (E-059). Neue Texte stehen in `.resx`, Deutsch und Englisch.
 - Vor 8.1 legst du die Twitch-App für den Login an (Checkliste, etwa 2 Minuten). Lokal darf auch der Worker sie benutzen, die Studie bleibt unberührt (F-001).
 
+## Phase 10 – Test-Creator im Katalog und Abnahmekurve 🗺️
+**Kommt vor Phase 9.** Die Nummer 10 bleibt, damit alle Verweise auf „Phase 9 = VPS“ stimmen (E-069).
+
+Ziel: Im Admin-Katalog schaltest du einem Spiel echte Twitch-Kanäle aus den Worker-Daten als **Test-Creator** zu. Du siehst, wie viel jeder beiträgt und was er aus dem Beispiel-Pot bekäme, ohne und mit **Abnahmekurve** (I-06). So prüfst du das Verteilungsmodell mit echten Zuschauerzahlen, bevor es Kampagnen gibt. Alles bleibt im Admin-Bereich und ist als Beispiel markiert.
+
+**So funktioniert es (F-032 bis F-035):**
+- **Es zählen nur Streams in der Twitch-Kategorie des Spiels.** Ohne Kategorie gibt es keine Vorschläge, sondern einen Hinweis auf die Seite „Spiele“.
+- **Anteil unter den Zugeschalteten** (F-032): Pot × eigene Zuschauerstunden ÷ Summe der Zuschauerstunden aller Test-Creator des Spiels. So würde der echte Pot verteilt: nur unter Teilnehmern.
+- **Zwei Kurven zum Vergleich** (F-033, F-034), umschaltbar auf der Seite, als Tabelle in der Konfiguration (nicht im Code):
+  - **Kurve A, streng:** Stunden 1 bis 5 zählen 75 %, Stunden 6 bis 10 zählen 100 %, ab Stunde 11 dann 80 %, 70 %, 60 % … bis mindestens 20 %.
+  - **Kurve B, sanft:** Stunden 1 bis 5 zählen 75 %, Stunden 6 bis 10 zählen 100 %, ab Stunde 11 dann 95 %, 90 % … bis mindestens 50 %.
+  - Gerechnet wird pro Probe (alle 5 Minuten): Jede Probe bekommt den Wert der Stunde, in der der Creator mit diesem Spiel gerade ist. Seine bisherige Zeit zählt mit.
+- **Daten:** die lokale Worker-Datenbank. Zum Testen liegt dort eine **lesende Kopie der Studie** (26. bis 29.11., 448 Runden, rund 2,5 Mio. Proben, F-035). Die Studie selbst bleibt unberührt, die Kopie nur lokal, nie im Repo.
+
+| # | Schritt | Status |
+|---|---|---|
+| 10.1 | **Test-Creator zuschalten:** Neue Tabelle für Test-Creator pro Spiel (Twitch-ID, Kanalname, hinzugefügt am), Migration Nr. 8. Löschen eines Spiels löscht seine Test-Creator mit. Auf der Spieleseite im Katalog: Vorschläge aus der Kategorie des Spiels (die meisten Zuschauerstunden zuerst), Suche nach Kanalname, hinzuschalten, entfernen, alle entfernen. Die Kachel zeigt die Anzahl. Dazu `scripts/copy-worker-data.sh`: kopiert vollständige Runden lesend aus einer anderen Worker-Datenbank (z. B. der Studie) in die lokale | ⬜ |
+| 10.2 | **Beitrag pro Creator:** Tabelle mit Streams, Stunden live, Ø-Zuschauer, Zuschauerstunden, Anteil und Beispiel-Einnahmen, dazu eine Summenzeile. Der Beispiel-Pot ist auf der Seite änderbar (Vorgabe aus Preis × 1.000 Kopien wie in 8.5; bei kostenlosen Spielen ein fester Betrag zum Ausprobieren). Der Ring „Creator dabei“ zeigt die echte Zahl | ⬜ |
+| 10.3 | **Abnahmekurve (I-06):** Kurven A und B aus der Konfiguration, auf der Seite umschaltbar. Neben „ohne Kurve“ stehen gewichtete Zuschauerstunden, Anteil und Einnahmen mit Kurve, dazu die Veränderung in Prozent. Die Kurve selbst als kleines Diagramm (SVG, ohne Inline-Style). Tests mit genauen Zahlen, z. B. 20 Stunden mit Kurve A zählen wie 12,85 Stunden | ⬜ |
+| 10.4 | **Abnahme:** mit der Kopie der Studie für einige Spiele Test-Creator zuschalten, ohne und mit beiden Kurven vergleichen. Screenshots. In `IDEEN.md` (I-06) notieren, welche Kurve wie wirkt | ⬜ |
+
+**Was für alle Schritte gilt**
+- Jeder Schritt ist ein eigener Branch und PR. Tests mit eigenen Proben in der Test-Datenbank, ohne Twitch.
+- Kanalnamen echter Streamer stehen nur in der lokalen Datenbank und nur im Admin-Bereich. Ohne Zugangsdaten für Twitch bleibt alles aus (404), wie in Phase 8.
+
 ## Phase 9 – VPS und CD: Staging, dann Production ⏸️
 **Blockiert:** wartet, bis du den Umzug in die Cloud startest (F-022 bis F-025, F-027 zurückgestellt, E-060). Spätestens Anfang Januar 2027 beginnen, damit Production vor dem Next Fest sicher läuft.
 

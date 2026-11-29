@@ -23,7 +23,7 @@ Wenn eine Idee dran ist, so vorgehen:
 | I-03 | Steam-Keys direkt an Creator ausgeben | 💡 |
 | I-04 | Spielekatalog wie eine Steam-Seite, mit Teilnehmern und Pot-Größe | 📝 Entwurf im Admin-Bereich (Phase 8) |
 | I-05 | Entwickler finden Mitstreiter: „Open to Contribute“ und Gesuche | 💡 |
-| I-06 | Abnahmekurve: Viel Werbung von einer Person zählt weniger | 💡 |
+| I-06 | Abnahmekurve: Viel Werbung von einer Person zählt weniger | 🗺️ Vergleich im Admin-Bereich (Phase 10) |
 
 **Mögliche Reihenfolge:** I-04 zuerst, denn ohne Spieleseiten gibt es nichts, worauf sich die anderen Ideen beziehen. Danach I-01 und I-03. I-02 ist rechtlich und beim Abrechnen am aufwendigsten, deshalb zuletzt.
 
@@ -170,7 +170,7 @@ Wenn eine Idee dran ist, so vorgehen:
 
 ---
 
-## I-06 · Abnahmekurve: Viel Werbung von einer Person zählt weniger 💡
+## I-06 · Abnahmekurve: Viel Werbung von einer Person zählt weniger 🗺️
 
 **Idee:** Gemessen wird wie bisher Stream-Stunden × Ø-Zuschauer (Zuschauerstunden). Aber nicht jede Stunde zählt gleich viel. Ein Creator, der ein Spiel sehr lange bewirbt, bekommt für die späten Stunden weniger. So lohnt es sich, dass **viele verschiedene** Creator ein Spiel zeigen, und das Spiel erreicht mehr Leute.
 
@@ -184,8 +184,8 @@ Wenn eine Idee dran ist, so vorgehen:
 
 Beispiel, 20 Stunden mit gleich vielen Zuschauern:
 - Ohne Kurve zählen 20 Stunden.
-- Mit −10 % pro Stunde ab Stunde 11 und mindestens 20 %: 3,75 + 5 + 3,3 (Stunden 11 bis 16) + 0,8 (Stunden 17 bis 20) = **12,85 Stunden** (64 %).
-- Mit −5 % pro Stunde ab Stunde 11: 3,75 + 5 + 7,25 = **16 Stunden** (80 %).
+- Kurve A (ab Stunde 11: 80 %, 70 %, 60 % … mindestens 20 %): 3,75 + 5 + 3,3 (Stunden 11 bis 16) + 0,8 (Stunden 17 bis 20) = **12,85 Stunden** (64 %).
+- Kurve B (ab Stunde 11: 95 %, 90 % … mindestens 50 %): 3,75 + 5 + 7,25 = **16 Stunden** (80 %).
 
 **Erste Gedanken zur Umsetzung**
 - Mit den Proben des Workers (alle 5 Minuten) lässt sich das genau rechnen: Jede Probe bekommt den Wert der Stunde, in der der Creator gerade ist (seine bisherige Zeit mit diesem Spiel zählt mit).

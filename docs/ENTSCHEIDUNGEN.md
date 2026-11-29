@@ -379,6 +379,20 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-069 · Phase 10 geplant: Test-Creator im Katalog, Abnahmekurve, Daten aus der Studie (F-032 bis F-035)
+**Entschieden:**
+- **Phase 10 vor Phase 9:** Der VPS wartet weiter auf den Start durch den Nutzer (E-060). Die Nummer 10 bleibt, damit „Phase 9 = VPS“ überall stimmt.
+- **Test-Creator werden gespeichert** (Tabelle in der Hauptdatenbank, Migration 8), nicht nur in der Adresse der Seite. So bleibt eine Auswahl zum Vergleichen stehen. Gespeichert werden nur Twitch-ID und Kanalname, keine Zahlen. Die kommen immer frisch aus der Worker-Datenbank.
+- **Anteil unter den Zugeschalteten** (F-032): wie der echte Pot später, der nur unter Teilnehmern verteilt wird.
+- **Zwei Kurven als Tabelle in der Konfiguration** (F-033, F-034): Ändern und Vergleichen ohne neuen Code. Gerechnet wird pro 5-Minuten-Probe, damit die Grenze „ab Stunde 11“ genau stimmt.
+- **Daten aus der Studie, nur lesend kopiert** (F-035):
+  - Die Sitzung in der Studien-Datenbank ist schreibgeschützt (`default_transaction_read_only=on`). Kopiert werden nur vollständige Runden, damit keine halbe Runde dabei ist, die der Worker gerade schreibt.
+  - Ziel ist nur die lokale Worker-Datenbank von PubPot. Die 6 Runden aus 8.6 sind dafür gelöscht worden, sie lagen im selben Zeitraum und hätten Zuschauer doppelt gezählt.
+  - Gleicher Aufbau der Tabellen, gleicher Abstand (5 Minuten), gleiche Sprache (Deutsch). Die Zahlen passen also direkt.
+  - Die Zugangsdaten der Studie werden dafür nicht gebraucht und nicht benutzt.
+
+**Alternative (verworfen):** Den Worker von PubPot einige Stunden laufen lassen. Das hätte nur Daten ab jetzt gebracht, die Studie hat schon 3,5 Tage.
+
 ## E-068 · Abnahme Phase 8 (8.7)
 **Geprüft vom Nutzer (29.11., lokal über `https://localhost`):**
 - Echter Twitch-Login mit der Login-App, Creator-Anmeldung mit nachgewiesenem Kanal, Bestätigung über Mailpit.

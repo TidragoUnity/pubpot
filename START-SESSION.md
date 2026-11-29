@@ -37,15 +37,14 @@ Am Ende jeder Sitzung die Abschnitte **Stand** und **Nächste Aufgabe** aktualis
   - Abnahme: jeder Alarm ausgelöst, Mails in Mailpit (E-058). Die README hat den Abschnitt „Monitoring, Alarme und Backups“.
   - 7.10: Eigene Zähler starten mit 0, damit `increase()` das erste Ereignis sieht. „Anmeldungen pro Tag“ als Tagesbalken (E-059).
 - 547 Tests, 15 Regel-Tests, Smoke-Test mit 28 Prüfungen, 7 Migrationen (Web) und 2 (Worker).
-- **Phase 8 fertig** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061, Abnahme E-068): Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063), „Mein Bereich“ (E-064), Spiele von Steam (E-065), Katalog-Vorschau (E-066), „Deine Spiele“ mit Zuschauerzahlen aus dem Worker (E-067). **VPS und CD sind jetzt Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
+- **Phase 8 fertig** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061, Abnahme E-068): Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063), „Mein Bereich“ (E-064), Spiele von Steam (E-065), Katalog-Vorschau (E-066), „Deine Spiele“ mit Zuschauerzahlen aus dem Worker (E-067). **Phase 10 geplant** (Test-Creator im Katalog, Abnahmekurve, E-069), kommt vor Phase 9. **VPS und CD sind Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
 - **Offene Rückfragen:** nur zurückgestellte für Phase 9 (F-022 bis F-025, F-027). Ideen für nach V1 stehen in `docs/IDEEN.md` (I-01 bis I-06).
 
 ## Nächste Aufgabe
-1. **Neue Phase planen: Test-Creator im Katalog** (Wunsch des Nutzers aus der Abnahme, E-068):
-   - Im Admin-Bereich Twitch-Kanäle aus den Worker-Daten einem Spiel zuordnen und ihren Beitrag sehen (nur Streams in der Twitch-Kategorie des Spiels).
-   - Plan in `docs/ROADMAP.md` schreiben, dem Nutzer vorlegen, auf sein OK warten. Eventuell zusammen mit I-06 (Abnahmekurve) als Vergleichsrechnung.
+1. **Schritt 10.1 – Test-Creator zuschalten** (Plan in `docs/ROADMAP.md`, Phase 10, E-069). Erst nach dem OK des Nutzers anfangen.
+   - In der lokalen Worker-Datenbank liegt eine lesende Kopie der Studie (26. bis 29.11.). Für neue Daten: wieder nur lesend kopieren (Sitzung mit `default_transaction_read_only=on`), an der Studie nichts ändern.
 2. Phase 9 (VPS) erst, wenn der Nutzer den Umzug startet, spätestens Anfang Januar 2027.
-3. Der Worker darf lokal nur mit der Login-App laufen (Compose-Datei im Scratchpad wie in 8.6), **nie mit den Zugangsdaten der Studie** (F-001). Aus `deploy/.env` **nur die Namen der Schlüssel lesen, nie die Werte.**
+3. Der Worker von PubPot darf lokal nur mit der Login-App laufen (Compose-Datei im Scratchpad wie in 8.6), **nie mit den Zugangsdaten der Studie** (F-001). Aus `deploy/.env` **nur die Namen der Schlüssel lesen, nie die Werte.**
 
 **Arbeitsweise seit Phase 6 (F-019, E-040):** Jeder Schritt in einem eigenen Branch (`x.y-kurzname`), PR, warten bis grün (`gh pr checks <nr> --watch`), dann `gh pr merge <nr> --squash --subject "x.y: …"`. Direkt auf `main` geht nicht mehr. Push und Merge sind in `C:\Timo\Docker\.claude\settings.local.json` freigegeben.
 
