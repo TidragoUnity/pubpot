@@ -5,6 +5,12 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-29 · Phase 10 geplant: Test-Creator im Katalog und Abnahmekurve
+- **Wunsch des Nutzers aus der Abnahme:** im Admin-Katalog Twitch-Kanäle aus den Worker-Daten einem Spiel zuschalten und ihren Beitrag sehen. Dazu die Abnahmekurve (I-06) als Vergleich mit zwei Kurven (F-032 bis F-034, E-069).
+- **Daten aus der Studie** (F-035): lesend kopiert in die lokale Worker-Datenbank, 448 vollständige Runden vom 26. bis 29.11., 2.474.760 Proben, 54.517 Kanäle, Dauer unter einer Minute. Die Studie lief dabei unverändert weiter.
+- **Gefunden:** CS2 hat noch keine Twitch-Kategorie. Richtig ist 32399, Twitch hat die alte CS:GO-Kategorie in „Counter-Strike“ umbenannt (636 Kanäle in den Daten).
+- **Als Nächstes:** Schritt 10.1, nach dem OK des Nutzers.
+
 ## 2026-11-29 · Schritt 8.7 – Abnahme Phase 8
 - **Abnahme durch den Nutzer** (E-068): echter Twitch-Login, Anmeldung mit Bestätigung, „Mein Bereich“ mit Download, Ändern und Löschen, Katalog, Twitch-Kategorie für CS2, Creator-Vorschau. Alles passt, keine Fehler.
 - **Smoke-Test:** neue Prüfung, dass ohne Twitch-Zugangsdaten alle neuen Seiten 404 liefern (jetzt 28 Prüfungen).

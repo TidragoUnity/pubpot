@@ -261,3 +261,24 @@ Fragen für die VPS-Phase (Phase 9, bis E-061 „Phase 8“). Sie ersetzen F-008
 **Wichtig ab:** Schritt 8.6.
 **Frage:** Was stört dich an der Seite oder am Admin-Bereich? Texte, Design, Abläufe, alles ist möglich. Schreib einfach eine Liste, gern auch nach und nach. Ich ordne sie dann in Schritt 8.6 ein. Wenn dir nichts einfällt, schaue ich die Seiten mit Screenshots durch und schlage dir selbst eine Liste vor.
 **Antwort (27.11.):** Kein konkretes Problem. Mit Feinschliff waren vor allem mehr Funktionen gemeint. → Kein eigener Schritt, stattdessen die Creator-Übersicht (8.6).
+
+### F-032 · Woraus wird der Anteil eines Test-Creators berechnet? · beantwortet
+**Wichtig ab:** Schritt 10.2.
+**Vorschlag:** Anteil unter den Zugeschalteten (wie später der echte Pot), nicht an allen Zuschauern der Kategorie wie in der Beispielrechnung aus 8.6.
+**Antwort (29.11.):** Unter den Zugeschalteten. → E-069
+
+### F-033 · Abnahmekurve schon jetzt? · beantwortet
+**Wichtig ab:** Schritt 10.3.
+**Vorschlag:** Ja, als Vergleich neben der Rechnung ohne Kurve, die Kurve per Konfiguration änderbar.
+**Antwort (29.11.):** Ja, als Vergleich. → E-069
+
+### F-034 · Welche Kurve zum Start? · beantwortet
+**Wichtig ab:** Schritt 10.3.
+**Optionen:** streng (ab Stunde 11 je −10 %, mindestens 20 %), sanft (je −5 %, mindestens 50 %) oder beide.
+**Antwort (29.11.):** Beide, umschaltbar. → Kurven A und B, E-069
+
+### F-035 · Woher kommen genug Daten für die Kurve? · beantwortet
+**Wichtig ab:** Schritt 10.4.
+**Kontext:** Die 30 Minuten aus 8.6 reichen nicht: Alle Kanäle liegen unter 5 Stunden, die Kurve hätte keine Wirkung.
+**Vorschlag:** Den Worker lokal einige Stunden mit der Login-App laufen lassen.
+**Antwort (29.11.):** Die Daten aus dem laufenden Worker der Studie laden. → Lesende Kopie (E-069), die Studie bleibt unverändert.
