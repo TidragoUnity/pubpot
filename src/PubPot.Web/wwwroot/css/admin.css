@@ -438,3 +438,27 @@
 .test-creators__clear {
   margin: 0.75rem 0 1.5rem;
 }
+
+.test-creators__pot {
+  margin-bottom: 0.25rem;
+}
+
+.field-hint.test-creators__pot-hint {
+  margin: 0 0 1rem;
+}
+
+/* Kanal als Zeilenkopf (für Screenreader), aber ohne die graue Fläche der Spaltenköpfe. */
+.test-creators__table tbody th,
+.test-creators__table tfoot th {
+  background: none;
+}
+
+.test-creators__table tbody th {
+  font-weight: 400;
+}
+
+.test-creators__table tfoot th,
+.test-creators__table tfoot td {
+  font-weight: 700;
+  border-top: 2px solid var(--border);
+}

@@ -387,6 +387,9 @@ Auf der Spieleseite im Katalog (`/admin/catalog/<App-ID>`) lassen sich Kanäle a
 zuschalten, nur Kanäle aus der Twitch-Kategorie des Spiels (E-070). So lässt sich die Verteilung des Pots mit echten
 Zuschauerzahlen ausprobieren. Die Kanäle wissen davon nichts.
 
+Die Seite zeigt den Beitrag jedes Test-Creators und seinen Anteil an einem Beispiel-Pot, verteilt nach Zuschauerstunden
+auf den Cent genau (E-071). Den Pot kannst du auf der Seite ändern, z. B. `/admin/catalog/730?pot=5000`.
+
 ### Hinweise auf neue Anmeldungen (optional)
 
 | Einstellung | Umgebungsvariable | Bedeutung |

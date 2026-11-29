@@ -379,6 +379,21 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-071 · Beitrag pro Test-Creator, Pot auf den Cent genau verteilt (10.2)
+**Entscheidungen:**
+- **Anteil = eigene Zuschauerstunden ÷ Zuschauerstunden aller Test-Creator des Spiels** (F-032). Kanäle ohne Daten in der Kategorie bekommen 0 %. Sortiert wird nach Beitrag, der größte zuerst.
+- **Auf den Cent genau verteilen** (`PotSplit`, Verfahren nach Hare-Niemeyer):
+  - Jeder bekommt seinen Anteil zuerst abgerundet auf ganze Cent. Die übrigen Cent gehen an die größten Reste, bei Gleichstand an den früheren in der Liste.
+  - Einfach runden ginge nicht auf: Drei gleiche Teile von 100 € ergäben 3 × 33,33 € = 99,99 €. Bei einer echten Auszahlung muss die Summe genau dem Pot entsprechen.
+  - Gerechnet wird mit `decimal` statt `double`, damit die Reste exakt vergleichbar sind.
+  - Ein Test prüft das mit 200 zufälligen Verteilungen.
+- **Welcher Pot verteilt wird:**
+  - Wer will, gibt auf der Seite einen Betrag ein, deutsch („1.234,50“) oder mit Punkt, höchstens 10 Mio. €.
+  - Ohne Eingabe gilt die Beispielrechnung aus dem Abschnitt „Pot“ (1.000 Exemplare). Bei Spielen ohne Preis (z. B. CS2, Dota 2) wird ein fester Pot von 1.000 € angenommen.
+  - Der Betrag steht in der Adresse (`?pot=2500`) und bleibt beim Zuschalten und Entfernen erhalten. In die Weiterleitung kommt er nur als neu geschriebene Zahl, nie als Text aus dem Formular.
+- **Ring „Creator dabei“:** zeigt jetzt die echte Zahl der Test-Creator von 50 Plätzen. Die 50 sind nur die Grenze für Tests. Ob es ein echtes Limit pro Spiel gibt, ist offen (I-04).
+- **Zeitraum:** alle Daten, die der Worker hat. Einen Kampagnenzeitraum gibt es noch nicht. Das passt zur Abnahmekurve (10.3), die ohnehin über die ganze Zeit eines Creators zählt.
+
 ## E-070 · Test-Creator zuschalten, Worker-Daten lesend kopieren (10.1)
 **Entscheidungen:**
 - **Tabelle `catalog_test_creators`** (Migration 8): Schlüssel aus Spiel und Twitch-ID, damit ein Kanal höchstens einmal pro Spiel dabei ist. Wird ein Spiel gelöscht, verschwinden seine Test-Creator mit (Fremdschlüssel mit `ON DELETE CASCADE`).

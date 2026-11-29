@@ -239,4 +239,162 @@ public sealed class CatalogTestCreatorTests(DatabaseWebFactory factory) : IAsync
     [InlineData("@a_b%c\\", "%a\\_b\\%c\\\\%")]
     public void Like_pattern_is_lower_case_and_escaped(string? search, string? expected) =>
         Assert.Equal(expected, CreatorStats.LikePattern(search));
+
+    // --- Schritt 10.2: Beitrag und Beispiel-Einnahmen (E-071) ---
+
+    /// <summary>Zeile der Tabelle mit den zugeschalteten Test-Creatorn, als Text ohne Tags.</summary>
+    private static string Row(string html, string login)
+    {
+        var start = html.IndexOf($">{login}</a></th>", StringComparison.Ordinal);
+        Assert.True(start >= 0, $"Keine Zeile für {login}");
+        var end = html.IndexOf("</tr>", start, StringComparison.Ordinal);
+        var text = System.Text.RegularExpressions.Regex.Replace(html[(start + 1)..end], "<[^>]+>", " ");
+        return System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ").Trim();
+    }
+
+    private async Task AddAllAsync()
+    {
+        foreach (var id in new[] { "111", "222", "333" })
+        {
+            await PostAsync("Add", id, "added");
+        }
+    }
+
+    [Fact]
+    public async Task Contribution_shares_and_example_earnings_among_the_test_creators()
+    {
+        await SeedAsync();
+        await AddAllAsync();
+
+        var html = await PageTextAsync();
+
+        // Stardew Valley: Beispiel-Pot 2.057,35 € (wie im Abschnitt „Pot“). Zuschauerstunden alex 25, kim 20, sam 1 = 46.
+        // 205.735 Cent × 25/46 = 111.812,5, × 20/46 = 89.450, × 1/46 = 4.472,5. Ein Cent bleibt übrig, bei gleichem Rest
+        // bekommt ihn der erste in der Liste (alex).
+        Assert.Contains("Verteilt werden <strong>2.057,35 €</strong>", html, StringComparison.Ordinal);
+        Assert.Equal("alex_spielt 1 0,5 50,0 50 25 54,3 % 1.118,13 € Entfernen alex_spielt", Row(html, "alex_spielt"));
+        Assert.Equal("kim_streamt 1 1,0 20,0 20 20 43,5 % 894,50 € Entfernen kim_streamt", Row(html, "kim_streamt"));
+        Assert.Equal("sam_100 1 0,1 12,0 12 1 2,2 % 44,72 € Entfernen sam_100", Row(html, "sam_100"));
+        Assert.True(html.IndexOf(">alex_spielt</a>", StringComparison.Ordinal) < html.IndexOf(">kim_streamt</a>", StringComparison.Ordinal),
+            "Größter Beitrag zuerst");
+        var footer = html[html.IndexOf("<tfoot>", StringComparison.Ordinal)..html.IndexOf("</tfoot>", StringComparison.Ordinal)];
+        Assert.Contains("Zusammen (3)", footer, StringComparison.Ordinal);
+        Assert.Contains("<td>46</td>", footer, StringComparison.Ordinal);
+        Assert.Contains("<td>100 %</td>", footer, StringComparison.Ordinal);
+        Assert.Contains("<td>2.057,35 €</td>", footer, StringComparison.Ordinal);
+
+        // Ring „Creator dabei“ mit der echten Zahl: 3 von 50 = 6 %.
+        Assert.Contains("3 von 50", html, StringComparison.Ordinal);
+        Assert.Contains("stroke-dasharray=\"6 94\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("style=", html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("1000")]
+    [InlineData("1.000,00")]
+    [InlineData("1000 €")]
+    public async Task Entered_pot_is_distributed_and_kept_after_actions(string pot)
+    {
+        await SeedAsync();
+        await AddAllAsync();
+
+        var html = await PageTextAsync($"{Page}?pot={Uri.EscapeDataString(pot)}");
+
+        // 100.000 Cent: alex 54.347,8, kim 43.478,3, sam 2.173,9. Zwei Cent übrig: sam (,9) und alex (,8).
+        Assert.Contains("Verteilt werden <strong>1.000,00 €</strong>", html, StringComparison.Ordinal);
+        Assert.Contains("(von dir eingegeben)", html, StringComparison.Ordinal);
+        Assert.Contains("543,48 €", Row(html, "alex_spielt"), StringComparison.Ordinal);
+        Assert.Contains("434,78 €", Row(html, "kim_streamt"), StringComparison.Ordinal);
+        Assert.Contains("21,74 €", Row(html, "sam_100"), StringComparison.Ordinal);
+        Assert.Contains("name=\"pot\" value=\"1000\"", html, StringComparison.Ordinal);
+
+        // Nach dem Entfernen bleibt der eingegebene Pot stehen.
+        using var response = await PostFormAsync(_client, $"{Page}?handler=Remove", [new("UserId", "333"), new("pot", pot)], tokenSource: Page, cookie: _admin);
+        Assert.Equal("/admin/catalog/413150?result=removed&pot=1000#test-creators", response.Headers.Location!.OriginalString);
+    }
+
+    [Fact]
+    public async Task Invalid_pot_falls_back_to_the_example()
+    {
+        await SeedAsync();
+
+        var html = await PageTextAsync($"{Page}?pot=viel");
+
+        Assert.Contains("Kein gültiger Betrag für den Pot", html, StringComparison.Ordinal);
+        Assert.Contains("Verteilt werden <strong>2.057,35 €</strong>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Free_game_uses_an_assumed_pot()
+    {
+        await factory.WithServiceAsync<SteamImporter, int>(async i => (await i.ImportManyAsync([730], Ct)).Count);
+
+        var html = await PageTextAsync("/admin/catalog/730");
+
+        Assert.Contains("Verteilt werden <strong>1.000,00 €</strong>", html, StringComparison.Ordinal);
+        Assert.Contains("(Annahme für Spiele ohne Preis)", html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("2500", 2500d)]
+    [InlineData("2500.5", 2500.5)]
+    [InlineData("1.234,56", 1234.56)]
+    [InlineData(" 99,999 € ", 100d)]
+    [InlineData("10000000", 10_000_000d)]
+    [InlineData("10000000,01", null)]
+    [InlineData("0", null)]
+    [InlineData("-5", null)]
+    [InlineData("1e3", null)]
+    [InlineData("abc", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void Pot_input_accepts_german_and_dotted_amounts(string? input, double? expected) =>
+        Assert.Equal(expected is null ? null : (decimal)expected, GameModel.ParsePot(input));
+}
+
+/// <summary>Aufteilung eines Pots auf den Cent genau (Schritt 10.2, E-071), ohne Datenbank.</summary>
+public sealed class PotSplitTests
+{
+    [Fact]
+    public void Remaining_cents_go_to_the_largest_remainders()
+    {
+        // 100,00 € auf drei gleiche Teile: 33,33 € je, ein Cent übrig, geht an den ersten.
+        Assert.Equal([33.34m, 33.33m, 33.33m], PotSplit.Split(100m, [1, 1, 1]));
+
+        // 1,00 € im Verhältnis 1 : 2: 33,33 und 66,67 (Rest ,33 gegen ,67).
+        Assert.Equal([0.33m, 0.67m], PotSplit.Split(1m, [1, 2]));
+    }
+
+    [Fact]
+    public void Zero_weights_get_nothing_and_no_weights_at_all_means_nothing_is_paid()
+    {
+        Assert.Equal([0m, 10m], PotSplit.Split(10m, [0, 5]));
+        Assert.Equal([0m, 0m], PotSplit.Split(10m, [0, 0]));
+        Assert.Empty(PotSplit.Split(10m, []));
+        Assert.Equal([0d, 0d], PotSplit.Shares([0, 0]));
+    }
+
+    [Fact]
+    public void Sum_always_equals_the_pot()
+    {
+        var random = new Random(42);
+        for (var run = 0; run < 200; run++)
+        {
+            var weights = Enumerable.Range(0, random.Next(1, 40)).Select(_ => random.NextDouble() * 1000 / 12).ToList();
+            var pot = random.Next(1, 10_000_000) / 100m;
+
+            var split = PotSplit.Split(pot, weights);
+
+            Assert.Equal(pot, split.Sum());
+            Assert.All(split, amount => Assert.True(amount >= 0));
+        }
+    }
+
+    [Fact]
+    public void Negative_or_broken_weights_are_rejected()
+    {
+        Assert.Throws<ArgumentException>(() => PotSplit.Split(10m, [1, -1]));
+        Assert.Throws<ArgumentException>(() => PotSplit.Split(10m, [double.NaN]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => PotSplit.Split(-1m, [1]));
+    }
 }

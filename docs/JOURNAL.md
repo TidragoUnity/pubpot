@@ -5,6 +5,14 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-29 · Schritt 10.2 – Beitrag pro Test-Creator
+- **Tabelle der Test-Creator** (E-071): Streams, Stunden live, Ø- und Spitzen-Zuschauer, Zuschauerstunden, Anteil und Beispiel-Einnahmen, dazu eine Summenzeile. Der größte Beitrag steht zuerst.
+- **Beispiel-Pot änderbar:** Feld auf der Seite. Ohne Eingabe gilt die Beispielrechnung, bei kostenlosen Spielen 1.000 €. Der Betrag bleibt beim Zuschalten und Entfernen erhalten.
+- **Auf den Cent genau:** neue Klasse `PotSplit` (größte Reste bekommen die übrigen Cent). Die Einnahmen ergeben zusammen immer genau den Pot.
+- **Ring „Creator dabei“** zeigt die echte Zahl (von 50 Plätzen für Tests).
+- **Screenshots** (Desktop und Handy) geprüft. Danach behoben: Der Hinweis zum Pot brach zu schmal um, und die Kanal-Spalte war grau wie eine Kopfzeile.
+- **Tests:** 22 neue, darunter Beträge auf den Cent nachgerechnet, deutsche Eingaben und 200 zufällige Verteilungen. **Stand:** 587 Tests.
+
 ## 2026-11-29 · Schritt 10.1 – Test-Creator zuschalten
 - **Spieleseite im Admin-Katalog → „Test-Creator“** (E-070):
   - Vorschläge aus der Twitch-Kategorie des Spiels, die meisten Zuschauerstunden zuerst, mit Suche nach Kanalname.

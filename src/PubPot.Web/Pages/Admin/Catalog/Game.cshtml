@@ -68,7 +68,7 @@
         </section>
 
         <section class="admin-section catalog-example" aria-labelledby="creators-heading">
-            <h2 id="creators-heading">Creator dabei <span class="example-badge">Beispiel</span></h2>
+            <h2 id="creators-heading">Creator dabei <span class="example-badge">Test</span></h2>
             <div class="catalog-ring">
                 @* Ring über stroke-dasharray (Attribut, kein Inline-Style, CSP). Umfang 100 = Prozent. *@
                 <svg viewBox="0 0 42 42" width="120" height="120" role="img" aria-label="@Model.Participation.Taken von @Model.Participation.Slots Plätzen belegt">
@@ -78,7 +78,7 @@
                 </svg>
                 <p><strong>@Model.Participation.Taken von @Model.Participation.Slots</strong> Plätzen belegt (@Model.Participation.Percent %)</p>
             </div>
-            <p class="field-hint">Später: die Kanäle, die das Spiel bewerben (I-01), und echte Zuschauerzahlen aus dem Worker (8.6).</p>
+            <p class="field-hint">Die zugeschalteten <a href="#test-creators">Test-Creator</a>. Die @GameModel.MaxTestCreators Plätze sind nur die Grenze für Tests, ein echtes Limit ist noch offen (I-04).</p>
         </section>
 
         <section class="admin-section" aria-labelledby="facts-heading">
@@ -158,6 +158,34 @@
             <p class="admin-notice admin-notice--warn">Ohne Twitch-Kategorie gibt es keine Kanäle. Unter <a href="/admin/games">Spiele</a> setzen.</p>
         }
 
+        <form method="get" action="/admin/catalog/@game.AppId#test-creators" class="admin-filter test-creators__pot" aria-label="Beispiel-Pot ändern">
+            <div class="field">
+                <label for="pot">Beispiel-Pot in Euro</label>
+                <input id="pot" name="pot" value="@Model.PotQueryValue" inputmode="decimal" maxlength="20" autocomplete="off"
+                       placeholder="@Model.DistributedPot.ToString("0.##", german)" aria-describedby="pot-hint" />
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.Q))
+            {
+                <input type="hidden" name="q" value="@Model.Q" />
+            }
+            <div class="admin-filter__actions">
+                <button type="submit" class="btn btn-secondary">Neu rechnen</button>
+            </div>
+        </form>
+        <p id="pot-hint" class="field-hint test-creators__pot-hint">
+            Verteilt werden <strong>@Euro(Model.DistributedPot)</strong>
+            @(Model.DistributedPotSource switch
+            {
+                GameModel.PotSource.Entered => "(von dir eingegeben). Feld leeren und neu rechnen für die Vorgabe.",
+                GameModel.PotSource.Example => "(aus der Beispielrechnung im Abschnitt „Pot“).",
+                _ => "(Annahme für Spiele ohne Preis).",
+            })
+        </p>
+        @if (Model.PotInputInvalid)
+        {
+            <p class="admin-notice admin-notice--warn" role="status">Kein gültiger Betrag für den Pot. Erlaubt sind 0,01 bis @Euro(GameModel.MaxPot), gerechnet wird mit der Vorgabe.</p>
+        }
+
         @if (Model.TestCreators.Count == 0)
         {
             <p>Noch keine Test-Creator zugeschaltet.</p>
@@ -165,14 +193,18 @@
         else
         {
             <div class="table-scroll">
-                <table class="admin-table">
-                    <caption class="visually-hidden">Zugeschaltete Test-Creator</caption>
+                <table class="admin-table test-creators__table">
+                    <caption class="visually-hidden">Zugeschaltete Test-Creator, größter Beitrag zuerst</caption>
                     <thead>
                         <tr>
                             <th scope="col">Kanal</th>
+                            <th scope="col">Streams</th>
                             <th scope="col">Stunden live</th>
-                            <th scope="col">Zuschauerstunden</th>
-                            <th scope="col">Zugeschaltet</th>
+                            <th scope="col">Ø Zuschauer</th>
+                            <th scope="col">Spitze</th>
+                            <th scope="col">Zuschauer&shy;stunden</th>
+                            <th scope="col">Anteil</th>
+                            <th scope="col">Einnahmen <span class="example-badge">Beispiel</span></th>
                             <th scope="col"><span class="visually-hidden">Aktion</span></th>
                         </tr>
                     </thead>
@@ -180,29 +212,59 @@
                         @foreach (var creator in Model.TestCreators)
                         {
                             <tr>
-                                <td><a href="/admin/creators?login=@Uri.EscapeDataString(creator.Login)">@creator.Login</a></td>
+                                <th scope="row"><a href="/admin/creators?login=@Uri.EscapeDataString(creator.Login)">@creator.Login</a></th>
                                 @if (creator.Stats is { } numbers)
                                 {
+                                    <td>@numbers.Streams.ToString("N0", german)</td>
                                     <td>@StatsFormat.Number(numbers.HoursLive, 1, german)</td>
+                                    <td>@StatsFormat.Number(numbers.AverageViewers, 1, german)</td>
+                                    <td>@numbers.PeakViewers.ToString("N0", german)</td>
                                     <td>@StatsFormat.Number(numbers.ViewerHours, 0, german)</td>
+                                    <td>@StatsFormat.Number(creator.Share * 100, 1, german) %</td>
+                                    <td>@Euro(creator.Earnings)</td>
                                 }
                                 else
                                 {
-                                    <td colspan="2" class="admin-muted">keine Daten in dieser Kategorie</td>
+                                    <td colspan="7" class="admin-muted">keine Daten in dieser Kategorie</td>
                                 }
-                                <td>@AdminText.Date(creator.AddedAt)</td>
                                 <td>
                                     <form method="post" asp-page-handler="Remove">
                                         <input type="hidden" name="UserId" value="@creator.UserId" />
+                                        @if (Model.PotQueryValue is { } removePot)
+                                        {
+                                            <input type="hidden" name="pot" value="@removePot" />
+                                        }
                                         <button type="submit" class="btn btn-secondary btn-small">Entfernen<span class="visually-hidden"> @creator.Login</span></button>
                                     </form>
                                 </td>
                             </tr>
                         }
                     </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row">Zusammen (@Model.TestCreators.Count)</th>
+                            <td>@Model.TotalStreams.ToString("N0", german)</td>
+                            <td>@StatsFormat.Number(Model.TotalHoursLive, 1, german)</td>
+                            <td></td>
+                            <td></td>
+                            <td>@StatsFormat.Number(Model.TotalViewerHours, 0, german)</td>
+                            <td>@(Model.TotalViewerHours > 0 ? "100 %" : "–")</td>
+                            <td>@Euro(Model.TotalEarnings)</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
                 </table>
             </div>
+            <p class="field-hint">
+                Anteil = eigene Zuschauerstunden ÷ Zuschauerstunden aller Test-Creator dieses Spiels. Nur sie teilen sich den
+                Pot, wie später die Teilnehmer einer Kampagne. Die Beträge sind auf den Cent gerundet und ergeben zusammen
+                genau den Pot. Die Daten umfassen den ganzen Zeitraum, den der Worker gesammelt hat.
+            </p>
             <form method="post" asp-page-handler="RemoveAll" class="test-creators__clear">
+                @if (Model.PotQueryValue is { } clearPot)
+                {
+                    <input type="hidden" name="pot" value="@clearPot" />
+                }
                 <button type="submit" class="btn btn-danger btn-small">Alle entfernen</button>
             </form>
         }
@@ -215,6 +277,10 @@
                     <label asp-for="Q">Kanalname enthält</label>
                     <input asp-for="Q" maxlength="50" autocomplete="off" />
                 </div>
+                @if (Model.PotQueryValue is { } searchPot)
+                {
+                    <input type="hidden" name="pot" value="@searchPot" />
+                }
                 <div class="admin-filter__actions">
                     <button type="submit" class="btn btn-secondary">Suchen</button>
                 </div>
@@ -247,6 +313,10 @@
                                     <td>
                                         <form method="post" asp-page-handler="Add">
                                             <input type="hidden" name="UserId" value="@channel.UserId" />
+                                            @if (Model.PotQueryValue is { } addPot)
+                                            {
+                                                <input type="hidden" name="pot" value="@addPot" />
+                                            }
                                             <button type="submit" class="btn btn-primary btn-small">Zuschalten<span class="visually-hidden"> @channel.Login</span></button>
                                         </form>
                                     </td>

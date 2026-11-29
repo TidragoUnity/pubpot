@@ -33,8 +33,15 @@ public sealed record ChannelStats(string UserId, string Login, IReadOnlyList<Gam
     public double ViewerHours => Games.Sum(g => g.ViewerHours);
 }
 
-/// <summary>Ein Kanal in einer Twitch-Kategorie (Spiel): Stunden live und Zuschauerstunden nur in dieser Kategorie.</summary>
-public sealed record GameChannel(string UserId, string Login, double HoursLive, double ViewerHours);
+/// <summary>Ein Kanal in einer Twitch-Kategorie (Spiel). Alle Zahlen nur aus Streams in dieser Kategorie.</summary>
+public sealed record GameChannel(
+    string UserId,
+    string Login,
+    int Streams,
+    double HoursLive,
+    double AverageViewers,
+    int PeakViewers,
+    double ViewerHours);
 
 public enum StatsStatus
 {
@@ -197,7 +204,8 @@ public sealed class CreatorStats : IDisposable
     {
         await using var command = new NpgsqlCommand(
             $"""
-            SELECT user_id, (array_agg(user_login ORDER BY taken_at DESC))[1], count(*), sum(viewer_count)
+            SELECT user_id, (array_agg(user_login ORDER BY taken_at DESC))[1],
+                   count(DISTINCT stream_id), count(*), avg(viewer_count), max(viewer_count), sum(viewer_count)
             FROM stream_samples
             WHERE game_id = $1
             GROUP BY user_id
@@ -216,7 +224,14 @@ public sealed class CreatorStats : IDisposable
         await using var reader = await command.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
         {
-            list.Add(new GameChannel(reader.GetString(0), reader.GetString(1), reader.GetInt64(2) * _sampleHours, reader.GetInt64(3) * _sampleHours));
+            list.Add(new GameChannel(
+                UserId: reader.GetString(0),
+                Login: reader.GetString(1),
+                Streams: (int)reader.GetInt64(2),
+                HoursLive: reader.GetInt64(3) * _sampleHours,
+                AverageViewers: (double)reader.GetDecimal(4),
+                PeakViewers: reader.GetInt32(5),
+                ViewerHours: reader.GetInt64(6) * _sampleHours));
         }
 
         return list;
