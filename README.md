@@ -390,6 +390,10 @@ Zuschauerzahlen ausprobieren. Die Kanäle wissen davon nichts.
 Die Seite zeigt den Beitrag jedes Test-Creators und seinen Anteil an einem Beispiel-Pot, verteilt nach Zuschauerstunden
 auf den Cent genau (E-071). Den Pot kannst du auf der Seite ändern, z. B. `/admin/catalog/730?pot=5000`.
 
+Zum Vergleich lässt sich eine **Abnahmekurve** einschalten (`?curve=A`, E-072): Späte Stunden eines Creators mit
+demselben Spiel zählen weniger. Die Kurven stehen in `appsettings.json` unter `PayoutCurves` (Wert pro Stunde,
+1 = 100 %, der letzte Wert gilt weiter). Eine ungültige Kurve verhindert den Start.
+
 ### Hinweise auf neue Anmeldungen (optional)
 
 | Einstellung | Umgebungsvariable | Bedeutung |

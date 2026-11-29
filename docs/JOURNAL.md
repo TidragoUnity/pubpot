@@ -5,6 +5,14 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-29 · Schritt 10.3 – Abnahmekurve als Vergleich
+- **Kurven A und B** in `appsettings.json` (E-072). Sie sind beim Start geprüft und auf der Spieleseite umschaltbar („ohne Kurve“, A, B).
+- **Rechnung pro Probe:** Jede 5-Minuten-Probe zählt mit dem Wert der Stunde, in der der Creator mit diesem Spiel gerade ist, über alle Streams hinweg. Die Abfrage braucht mit echten Daten rund 25 ms.
+- **Vergleich:** Zuschauerstunden, Anteil und Einnahmen ohne und mit Kurve, dazu die Veränderung in Prozent und eine Summenzeile. Beide Spalten ergeben genau den Pot.
+- **Stufendiagramm** der Kurve als SVG mit Tooltip pro Stunde, dazu die Kurve als Text.
+- **Geprüft:** Screenshots (Desktop und Handy). Beispiel mit ausgedachten Zahlen: Ein Kanal mit 24 Stunden verliert mit Kurve A 15,6 %, Kanäle mit 3 bis 12 Stunden gewinnen 11 bis 27 %.
+- **Tests:** 13 neue, unter anderem 20 Stunden mit Kurve A = 12,85 Stunden, mit B = 16 (wie in IDEEN.md gerechnet), und Beträge auf den Cent. **Stand:** 600 Tests.
+
 ## 2026-11-29 · Schritt 10.2 – Beitrag pro Test-Creator
 - **Tabelle der Test-Creator** (E-071): Streams, Stunden live, Ø- und Spitzen-Zuschauer, Zuschauerstunden, Anteil und Beispiel-Einnahmen, dazu eine Summenzeile. Der größte Beitrag steht zuerst.
 - **Beispiel-Pot änderbar:** Feld auf der Seite. Ohne Eingabe gilt die Beispielrechnung, bei kostenlosen Spielen 1.000 €. Der Betrag bleibt beim Zuschalten und Entfernen erhalten.

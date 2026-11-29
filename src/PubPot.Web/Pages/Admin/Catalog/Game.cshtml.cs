@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using PubPot.Web.Creators;
 using PubPot.Web.Data;
 using PubPot.Web.Games;
@@ -14,8 +15,9 @@ namespace PubPot.Web.Pages.Admin.Catalog;
 /// Seit Schritt 10.1 (E-070): Test-Creator aus den Worker-Daten zuschalten, nur Kanäle aus der Twitch-Kategorie des Spiels.
 /// Seit Schritt 10.2 (E-071): Beitrag jedes Test-Creators und seine Einnahmen aus einem Beispiel-Pot, verteilt nur
 /// unter den Zugeschalteten nach Zuschauerstunden (F-032).
+/// Seit Schritt 10.3 (E-072): wahlweise mit Abnahmekurve (I-06) zum Vergleich, Kurven aus der Konfiguration.
 /// </summary>
-public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider time) : PageModel
+public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider time, IOptions<PayoutCurveOptions> curves) : PageModel
 {
     /// <summary>Obergrenze pro Spiel, damit die Seite übersichtlich und die Abfrage schnell bleibt.</summary>
     public const int MaxTestCreators = 50;
@@ -44,7 +46,18 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
     /// Zugeschalteter Kanal mit Anteil und Beispiel-Einnahmen. <see cref="Stats"/> fehlt, wenn er in der Kategorie
     /// (nicht mehr) vorkommt. Dann ist sein Anteil 0.
     /// </summary>
-    public sealed record TestCreatorRow(string UserId, string Login, DateTimeOffset AddedAt, GameChannel? Stats, double Share, decimal Earnings);
+    public sealed record TestCreatorRow(string UserId, string Login, DateTimeOffset AddedAt, GameChannel? Stats, double Share, decimal Earnings)
+    {
+        /// <summary>Mit Abnahmekurve (nur wenn eine gewählt ist).</summary>
+        public CurveResult? WithCurve { get; init; }
+    }
+
+    /// <summary>Zahlen eines Test-Creators mit Kurve: gewichtete Zuschauerstunden, Anteil, Einnahmen.</summary>
+    public sealed record CurveResult(double ViewerHours, double Share, decimal Earnings)
+    {
+        /// <summary>Veränderung der Einnahmen gegenüber „ohne Kurve“ (−0,2 = 20 % weniger), ohne Einnahmen <c>null</c>.</summary>
+        public double? ChangeFrom(decimal without) => without > 0 ? (double)((Earnings - without) / without) : null;
+    }
 
     public sealed record ImageRef(Guid Id, SteamImageKind Kind, int Position);
 
@@ -75,6 +88,22 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
     public decimal DistributedPot { get; private set; }
 
     public PotSource DistributedPotSource { get; private set; }
+
+    /// <summary>Gewählte Abnahmekurve (Feld <c>curve</c>, z. B. „A“). Leer oder unbekannt = ohne Kurve.</summary>
+    [BindProperty(Name = "curve", SupportsGet = true)]
+    public string? CurveInput { get; set; }
+
+    /// <summary>Alle Kurven aus der Konfiguration, in ihrer Reihenfolge.</summary>
+    public IReadOnlyList<KeyValuePair<string, PayoutCurve>> Curves => [.. curves.Value.Curves];
+
+    /// <summary>Kürzel der gewählten Kurve in der Schreibweise der Konfiguration, sonst <c>null</c>.</summary>
+    public string? CurveKey => curves.Value.KeyOf(CurveInput);
+
+    public PayoutCurve? Curve => curves.Value.Find(CurveKey);
+
+    public double TotalWeightedViewerHours => TestCreators.Sum(c => c.WithCurve?.ViewerHours ?? 0);
+
+    public decimal TotalWeightedEarnings => TestCreators.Sum(c => c.WithCurve?.Earnings ?? 0);
 
     /// <summary>Eingegebener Pot für Formulare und Links (mit Punkt), sonst <c>null</c>.</summary>
     public string? PotQueryValue => DistributedPotSource == PotSource.Entered
@@ -254,7 +283,8 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
     private RedirectResult Back(string result)
     {
         var pot = ParsePot(PotInput) is { } amount ? "&pot=" + amount.ToString("0.##", CultureInfo.InvariantCulture) : "";
-        return Redirect($"/admin/catalog/{AppId}?result={result}{pot}#test-creators");
+        var curve = CurveKey is { } key ? "&curve=" + key : ""; // nur Kürzel aus der Konfiguration
+        return Redirect($"/admin/catalog/{AppId}?result={result}{pot}{curve}#test-creators");
     }
 
     private async Task LoadTestCreatorsAsync(string? category, CancellationToken ct)
@@ -278,8 +308,20 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
         var weights = ordered.Select(c => c.Stats?.ViewerHours ?? 0).ToList();
         var shares = PotSplit.Shares(weights);
         var earnings = PotSplit.Split(DistributedPot, weights);
+
+        // Mit Kurve: dieselbe Verteilung, nur mit gewichteten Zuschauerstunden.
+        IReadOnlyList<CurveResult?> withCurve = [.. ordered.Select(_ => (CurveResult?)null)];
+        if (Curve is { } curve)
+        {
+            var weighted = await stats.WeightedViewerHoursAsync(category, [.. numbers.Keys], curve.Weights, ct);
+            var curveWeights = ordered.Select(c => weighted.GetValueOrDefault(c.Saved.TwitchUserId)).ToList();
+            var curveShares = PotSplit.Shares(curveWeights);
+            var curveEarnings = PotSplit.Split(DistributedPot, curveWeights);
+            withCurve = [.. ordered.Select((c, i) => c.Stats is null ? null : new CurveResult(curveWeights[i], curveShares[i], curveEarnings[i]))];
+        }
+
         TestCreators = [.. ordered.Select((c, i) =>
-            new TestCreatorRow(c.Saved.TwitchUserId, c.Saved.TwitchLogin, c.Saved.AddedAt, c.Stats, shares[i], earnings[i]))];
+            new TestCreatorRow(c.Saved.TwitchUserId, c.Saved.TwitchLogin, c.Saved.AddedAt, c.Stats, shares[i], earnings[i]) { WithCurve = withCurve[i] })];
 
         var search = Q?.Trim();
         if (search?.Length > 50)

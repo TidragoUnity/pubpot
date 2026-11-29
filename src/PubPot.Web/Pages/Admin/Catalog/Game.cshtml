@@ -8,6 +8,20 @@
     ViewData["Title"] = game.Name;
     var german = System.Globalization.CultureInfo.GetCultureInfo("de");
     string Euro(decimal value) => value.ToString("#,##0.00", german) + " €";
+    string Pct(double share) => StatsFormat.Number(share * 100, 1, german) + " %";
+
+    // Pot und Kurve bleiben bei jeder Aktion erhalten (Zuschalten, Entfernen, Suchen).
+    void KeepSettings()
+    {
+        if (Model.PotQueryValue is { } keepPot)
+        {
+            <input type="hidden" name="pot" value="@keepPot" />
+        }
+        if (Model.CurveKey is { } keepCurve)
+        {
+            <input type="hidden" name="curve" value="@keepCurve" />
+        }
+    }
     var price = game.IsFree ? "kostenlos" : SteamImporter.FormatPrice(game.PriceCents, game.Currency, german) ?? "ohne Preis";
 }
 
@@ -158,11 +172,21 @@
             <p class="admin-notice admin-notice--warn">Ohne Twitch-Kategorie gibt es keine Kanäle. Unter <a href="/admin/games">Spiele</a> setzen.</p>
         }
 
-        <form method="get" action="/admin/catalog/@game.AppId#test-creators" class="admin-filter test-creators__pot" aria-label="Beispiel-Pot ändern">
+        <form method="get" action="/admin/catalog/@game.AppId#test-creators" class="admin-filter test-creators__pot" aria-label="Pot und Kurve wählen">
             <div class="field">
                 <label for="pot">Beispiel-Pot in Euro</label>
                 <input id="pot" name="pot" value="@Model.PotQueryValue" inputmode="decimal" maxlength="20" autocomplete="off"
                        placeholder="@Model.DistributedPot.ToString("0.##", german)" aria-describedby="pot-hint" />
+            </div>
+            <div class="field">
+                <label for="curve">Abnahmekurve</label>
+                <select id="curve" name="curve">
+                    <option value="">ohne Kurve</option>
+                    @foreach (var (key, option) in Model.Curves)
+                    {
+                        <option value="@key" selected="@(key == Model.CurveKey)">@option.Name</option>
+                    }
+                </select>
             </div>
             @if (!string.IsNullOrWhiteSpace(Model.Q))
             {
@@ -186,11 +210,42 @@
             <p class="admin-notice admin-notice--warn" role="status">Kein gültiger Betrag für den Pot. Erlaubt sind 0,01 bis @Euro(GameModel.MaxPot), gerechnet wird mit der Vorgabe.</p>
         }
 
+        @if (Model.Curve is { } curve)
+        {
+            var chart = CurveChart.For(curve, german);
+            <figure class="curve-chart">
+                @* Stufendiagramm, nur Attribute (CSP). Die Flächen pro Stunde tragen einen title als Tooltip. *@
+                <svg viewBox="0 0 @CurveChart.F(CurveChart.Width) @CurveChart.F(CurveChart.Height)" width="@CurveChart.F(CurveChart.Width)" height="@CurveChart.F(CurveChart.Height)"
+                     role="img" aria-labelledby="curve-title curve-desc">
+                    <title id="curve-title">@curve.Name</title>
+                    <desc id="curve-desc">@curve.Describe(german)</desc>
+                    @foreach (var tick in chart.YTicks)
+                    {
+                        <g>
+                            <line class="curve-chart__grid" x1="@CurveChart.F(CurveChart.PlotLeft)" x2="@CurveChart.F(CurveChart.PlotRight)" y1="@CurveChart.F(tick.Position)" y2="@CurveChart.F(tick.Position)" />
+                            <text class="curve-chart__label" x="@CurveChart.F(CurveChart.PlotLeft - 6)" y="@CurveChart.F(tick.Position + 3.5)" text-anchor="end">@tick.Label</text>
+                        </g>
+                    }
+                    @foreach (var tick in chart.XTicks)
+                    {
+                        <g><text class="curve-chart__label" x="@CurveChart.F(tick.Position)" y="@CurveChart.F(CurveChart.PlotBottom + 14)" text-anchor="middle">@tick.Label</text></g>
+                    }
+                    <text class="curve-chart__label" x="@CurveChart.F((CurveChart.PlotLeft + CurveChart.PlotRight) / 2)" y="@CurveChart.F(CurveChart.Height - 2)" text-anchor="middle">Stunden, die ein Creator das Spiel zeigt</text>
+                    @foreach (var area in chart.Areas)
+                    {
+                        <rect class="curve-chart__hit" x="@CurveChart.F(area.X)" y="@CurveChart.F(CurveChart.PlotTop)" width="@CurveChart.F(area.Width)" height="@CurveChart.F(CurveChart.PlotBottom - CurveChart.PlotTop)"><title>@area.Title</title></rect>
+                    }
+                    <path class="curve-chart__line" d="@chart.LinePath" />
+                </svg>
+                <figcaption><strong>@curve.Name:</strong> @curve.Describe(german). Danach bleibt der letzte Wert.</figcaption>
+            </figure>
+        }
+
         @if (Model.TestCreators.Count == 0)
         {
             <p>Noch keine Test-Creator zugeschaltet.</p>
         }
-        else
+        else if (Model.Curve is null)
         {
             <div class="table-scroll">
                 <table class="admin-table test-creators__table">
@@ -220,7 +275,7 @@
                                     <td>@StatsFormat.Number(numbers.AverageViewers, 1, german)</td>
                                     <td>@numbers.PeakViewers.ToString("N0", german)</td>
                                     <td>@StatsFormat.Number(numbers.ViewerHours, 0, german)</td>
-                                    <td>@StatsFormat.Number(creator.Share * 100, 1, german) %</td>
+                                    <td>@Pct(creator.Share)</td>
                                     <td>@Euro(creator.Earnings)</td>
                                 }
                                 else
@@ -230,10 +285,7 @@
                                 <td>
                                     <form method="post" asp-page-handler="Remove">
                                         <input type="hidden" name="UserId" value="@creator.UserId" />
-                                        @if (Model.PotQueryValue is { } removePot)
-                                        {
-                                            <input type="hidden" name="pot" value="@removePot" />
-                                        }
+                                        @{ KeepSettings(); }
                                         <button type="submit" class="btn btn-secondary btn-small">Entfernen<span class="visually-hidden"> @creator.Login</span></button>
                                     </form>
                                 </td>
@@ -255,16 +307,93 @@
                     </tfoot>
                 </table>
             </div>
+        }
+        else
+        {
+            <div class="table-scroll">
+                <table class="admin-table test-creators__table test-creators__table--curve">
+                    <caption class="visually-hidden">Zugeschaltete Test-Creator ohne und mit @Model.Curve.Name</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" rowspan="2">Kanal</th>
+                            <th scope="col" rowspan="2">Stunden live</th>
+                            <th scope="colgroup" colspan="2">Zuschauerstunden</th>
+                            <th scope="colgroup" colspan="2">Anteil</th>
+                            <th scope="colgroup" colspan="3">Einnahmen <span class="example-badge">Beispiel</span></th>
+                            <th scope="col" rowspan="2"><span class="visually-hidden">Aktion</span></th>
+                        </tr>
+                        <tr>
+                            <th scope="col">ohne</th>
+                            <th scope="col">mit Kurve</th>
+                            <th scope="col">ohne</th>
+                            <th scope="col">mit Kurve</th>
+                            <th scope="col">ohne</th>
+                            <th scope="col">mit Kurve</th>
+                            <th scope="col">Veränderung</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var creator in Model.TestCreators)
+                        {
+                            <tr>
+                                <th scope="row"><a href="/admin/creators?login=@Uri.EscapeDataString(creator.Login)">@creator.Login</a></th>
+                                @if (creator.Stats is { } numbers && creator.WithCurve is { } with)
+                                {
+                                    var change = with.ChangeFrom(creator.Earnings);
+                                    <td>@StatsFormat.Number(numbers.HoursLive, 1, german)</td>
+                                    <td>@StatsFormat.Number(numbers.ViewerHours, 0, german)</td>
+                                    <td>@StatsFormat.Number(with.ViewerHours, 0, german)</td>
+                                    <td>@Pct(creator.Share)</td>
+                                    <td>@Pct(with.Share)</td>
+                                    <td>@Euro(creator.Earnings)</td>
+                                    <td>@Euro(with.Earnings)</td>
+                                    <td class="@(change switch { > 0.0005 => "change change--up", < -0.0005 => "change change--down", _ => "change" })">@(change is { } c ? (c > 0.0005 ? "+" : c < -0.0005 ? "−" : "±") + StatsFormat.Number(Math.Abs(c) * 100, 1, german) + " %" : "–")</td>
+                                }
+                                else
+                                {
+                                    <td colspan="8" class="admin-muted">keine Daten in dieser Kategorie</td>
+                                }
+                                <td>
+                                    <form method="post" asp-page-handler="Remove">
+                                        <input type="hidden" name="UserId" value="@creator.UserId" />
+                                        @{ KeepSettings(); }
+                                        <button type="submit" class="btn btn-secondary btn-small">Entfernen<span class="visually-hidden"> @creator.Login</span></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row">Zusammen (@Model.TestCreators.Count)</th>
+                            <td>@StatsFormat.Number(Model.TotalHoursLive, 1, german)</td>
+                            <td>@StatsFormat.Number(Model.TotalViewerHours, 0, german)</td>
+                            <td>@StatsFormat.Number(Model.TotalWeightedViewerHours, 0, german)</td>
+                            <td>@(Model.TotalViewerHours > 0 ? "100 %" : "–")</td>
+                            <td>@(Model.TotalWeightedViewerHours > 0 ? "100 %" : "–")</td>
+                            <td>@Euro(Model.TotalEarnings)</td>
+                            <td>@Euro(Model.TotalWeightedEarnings)</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+
+        @if (Model.TestCreators.Count > 0)
+        {
             <p class="field-hint">
                 Anteil = eigene Zuschauerstunden ÷ Zuschauerstunden aller Test-Creator dieses Spiels. Nur sie teilen sich den
                 Pot, wie später die Teilnehmer einer Kampagne. Die Beträge sind auf den Cent gerundet und ergeben zusammen
                 genau den Pot. Die Daten umfassen den ganzen Zeitraum, den der Worker gesammelt hat.
+                @if (Model.Curve is not null)
+                {
+                    @:Mit Kurve zählt jede Stunde eines Creators mit ihrem Wert aus der Kurve, seine bisherige Zeit mit diesem Spiel zählt mit.
+                }
             </p>
             <form method="post" asp-page-handler="RemoveAll" class="test-creators__clear">
-                @if (Model.PotQueryValue is { } clearPot)
-                {
-                    <input type="hidden" name="pot" value="@clearPot" />
-                }
+                @{ KeepSettings(); }
                 <button type="submit" class="btn btn-danger btn-small">Alle entfernen</button>
             </form>
         }
@@ -277,10 +406,7 @@
                     <label asp-for="Q">Kanalname enthält</label>
                     <input asp-for="Q" maxlength="50" autocomplete="off" />
                 </div>
-                @if (Model.PotQueryValue is { } searchPot)
-                {
-                    <input type="hidden" name="pot" value="@searchPot" />
-                }
+                @{ KeepSettings(); }
                 <div class="admin-filter__actions">
                     <button type="submit" class="btn btn-secondary">Suchen</button>
                 </div>
@@ -313,10 +439,7 @@
                                     <td>
                                         <form method="post" asp-page-handler="Add">
                                             <input type="hidden" name="UserId" value="@channel.UserId" />
-                                            @if (Model.PotQueryValue is { } addPot)
-                                            {
-                                                <input type="hidden" name="pot" value="@addPot" />
-                                            }
+                                            @{ KeepSettings(); }
                                             <button type="submit" class="btn btn-primary btn-small">Zuschalten<span class="visually-hidden"> @channel.Login</span></button>
                                         </form>
                                     </td>
