@@ -379,6 +379,14 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-073 · Abnahme Phase 10 ohne eigenen Live-Test (10.4)
+**Entscheidung des Nutzers (29.11.):** Kein eigener Live-Test. Er hat das Zuschalten schon während 10.1 bis 10.3 ausprobiert („die Liste mit Zuschalten scheint zu gehen“), und die vorhandenen Daten reichen ihm.
+
+**Stattdessen geprüft:**
+- Jeder Schritt mit Tests (600 insgesamt), grüner CI und Screenshots.
+- Die Wirkung der Kurven ist mit der lokalen Kopie der Studie ausgewertet: „Counter-Strike“, die 20 Kanäle mit den meisten Zuschauerstunden, 26. bis 29.11.
+- Das Ergebnis steht in `IDEEN.md` (I-06). Die Abfrage lief schreibgeschützt, an der Studie selbst nichts.
+
 ## E-072 · Abnahmekurve als Vergleich: Kurven in der Konfiguration, Rechnung pro Probe (10.3)
 **Entscheidungen:**
 - **Kurven in `appsettings.json`** (Abschnitt `PayoutCurves`): pro Kurve ein Name und eine Liste mit dem Wert jeder Stunde (1 = 100 %). Nach dem letzten Eintrag gilt dieser weiter, er ist also die Untergrenze.

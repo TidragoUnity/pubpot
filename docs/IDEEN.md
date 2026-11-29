@@ -200,6 +200,22 @@ Beispiel, 20 Stunden mit gleich vielen Zuschauern:
 
 **Hängt ab von:** Kampagnen mit echtem Pot (I-04). Testen lässt es sich vorher mit den Worker-Daten im Admin-Bereich.
 
+**Gelernt aus Phase 10** (Auswertung mit den Daten der Studie, „Counter-Strike“, die 20 Kanäle mit den meisten Zuschauerstunden, 3,5 Tage, E-073):
+
+| Stunden des Kanals | Kurve A (streng) | Kurve B (sanft) |
+|---|---|---|
+| 16 bis 23 | −20 % bis +8 % | −9 % bis +5 % |
+| 7 bis 11 | +19 % bis +38 % | +2 % bis +18 % |
+| unter 6 | +7 % | **−8 %** |
+
+Veränderung des Anteils am Pot gegenüber „ohne Kurve“.
+
+- **Kurve A verschiebt deutlich:** Wer sehr lange streamt, verliert bis zu einem Fünftel. Am meisten gewinnt die Mitte (7 bis 11 Stunden).
+- **Kurve B kann kleine Kanäle sogar benachteiligen.** Wer unter 5 Stunden bleibt, verliert 8 %. Der Grund: Der Einstieg mit 75 % trifft ihn voll, die Dauer-Streamer verlieren mit B aber kaum etwas. Wer kleine Kanäle stärken will, braucht einen Einstieg mit 100 % oder einen stärkeren Abfall.
+- **Zuschauer schlagen Stunden:** Ein Kanal mit 16 Stunden gewinnt mit A sogar (+8 %), weil viele seiner Zuschauerstunden in die Stunden 6 bis 10 fallen. Die Kurve bremst Dauer-Werbung, macht aus einem kleinen Kanal aber keinen großen.
+- **In einer echten Kampagne wirkt die Kurve viel stärker.** Hier sind es nur 3,5 Tage. In 3 Monaten liegen viele Kanäle weit über 17 Stunden, also auf der Untergrenze. Dann entscheidet vor allem die Untergrenze (20 % bei A, 50 % bei B) über die Verteilung. Das spricht dafür, die Zählung pro Woche neu zu beginnen oder die Untergrenze höher zu setzen.
+- **Offen bleibt:** Einstieg 75 % ja oder nein, Untergrenze, Zählung pro Kampagne oder pro Woche. Die Werte lassen sich in `appsettings.json` ändern und auf der Spieleseite direkt vergleichen.
+
 ---
 
 ## Vorlage für neue Ideen

@@ -5,6 +5,13 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-29 · Schritt 10.4 – Abnahme Phase 10
+- **Kein eigener Live-Test** (E-073): Der Nutzer hat das Zuschalten schon während der Schritte ausprobiert, und die vorhandenen Daten reichen ihm.
+- **Wirkung der Kurven ausgewertet** mit der lokalen Kopie der Studie (Counter-Strike, die 20 größten Kanäle), nachzulesen in `IDEEN.md`, I-06:
+  - Kurve A nimmt Dauer-Streamern bis zu 20 % und gibt der Mitte 20 bis 38 %.
+  - Kurve B ist sanft, benachteiligt aber Kanäle unter 5 Stunden um 8 %, weil der Einstieg mit 75 % dann stärker wirkt als der Abfall.
+- **Phase 10 ist fertig.**
+
 ## 2026-11-29 · Schritt 10.3 – Abnahmekurve als Vergleich
 - **Kurven A und B** in `appsettings.json` (E-072). Sie sind beim Start geprüft und auf der Spieleseite umschaltbar („ohne Kurve“, A, B).
 - **Rechnung pro Probe:** Jede 5-Minuten-Probe zählt mit dem Wert der Stunde, in der der Creator mit diesem Spiel gerade ist, über alle Streams hinweg. Die Abfrage braucht mit echten Daten rund 25 ms.
