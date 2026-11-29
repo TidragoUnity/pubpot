@@ -66,7 +66,7 @@ counters_from_start() {
   m=$(compose exec -T caddy wget -qO- http://web:9464/metrics) || return 1
   for series in 'pubpot_signups_total{[^}]*kind="developer"' 'pubpot_signups_confirmed_total{[^}]*kind="creator"' \
     'pubpot_signups_spam_total{[^}]*reason="too_fast"' 'pubpot_mails_failed_total{' \
-    'pubpot_cleanup_deleted_total{[^}]*type="inactive_signups"'; do
+    'pubpot_cleanup_deleted_total{[^}]*type="inactive_signups"' 'pubpot_logins_total{[^}]*result="failed"'; do
     printf '%s\n' "$m" | grep -q "^$series" || { echo "    fehlt: $series"; return 1; }
   done
 }

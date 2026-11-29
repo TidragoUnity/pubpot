@@ -159,6 +159,7 @@ Die Vorlage mit Kommentaren ist [`deploy/.env.example`](deploy/.env.example).
 | `Smtp__Host`, `Smtp__Port`, `Smtp__Security`, `Smtp__Username`, `Smtp__Password`, `Smtp__FromAddress`, `Smtp__FromName` | Server | Mailversand. Lokal Standard: Mailpit |
 | `Admin__Username`, `Admin__PasswordHash` | – | Admin-Bereich, ohne Hash aus |
 | `Notifications__Email`, `Notifications__DiscordWebhookUrl` | – | Hinweise auf neue Anmeldungen |
+| `TwitchLogin__ClientId`, `TwitchLogin__ClientSecret` | – | Login für Creator, eigene Twitch-App (geheim), ohne beide aus |
 | `COMPOSE_PROFILES` | – | `worker` schaltet den Twitch-Worker dauerhaft ein |
 | `Twitch__ClientId`, `Twitch__ClientSecret` | mit Worker | Twitch-App (geheim) |
 | `Worker__Languages`, `Worker__IntervalMinutes`, `Worker__StopAfterHours`, `Worker__GameIds`, `Worker__UserLogins` | – | was der Worker sammelt |
@@ -299,6 +300,43 @@ dotnet user-secrets set "Admin:PasswordHash" "<HASH>" --project src/PubPot.Web
 | `Admin:LoginPostsPerWindow` / `Admin:LoginWindow` | `Admin__LoginPostsPerWindow` / `Admin__LoginWindow` | Rate-Limit pro IP, Standard 10 in `00:10:00` |
 
 Danach ist der Admin-Bereich unter http://localhost:5080/admin erreichbar.
+
+### Login für Creator mit Twitch (optional)
+
+Creator melden sich unter `/de/me` („Mein Bereich“) mit ihrem Twitch-Konto an (OpenID Connect, E-062). Dafür gibt es
+eine **eigene Twitch-App** nur für den Login, nie die Zugangsdaten des Workers oder der Studie. Anlegen unter
+https://dev.twitch.tv/console/apps (Kategorie „Website Integration“, Client-Typ „Confidential“). Das Client-Secret
+zeigt Twitch nur einmal, danach gibt es nur „New Secret“.
+
+Twitch erlaubt als Rücksprungadresse **nur https**:
+
+| Start | Rücksprungadresse bei Twitch eintragen | Aufruf |
+|---|---|---|
+| Docker-Stack über Caddy | `https://localhost/signin-twitch` | https://localhost/de/me |
+| `dotnet run` | `https://localhost:5081/signin-twitch` | https://localhost:5081/de/me |
+| Server | `https://<SITE_DOMAIN>/signin-twitch` | `https://<SITE_DOMAIN>/de/me` |
+
+Für `dotnet run` einmal dem Entwicklungszertifikat von .NET vertrauen und die Zugangsdaten als User Secrets hinterlegen
+(für Docker stehen sie in `deploy/.env`):
+
+```bash
+dotnet dev-certs https --trust
+dotnet user-secrets set "TwitchLogin:ClientId" "<CLIENT_ID>" --project src/PubPot.Web
+dotnet user-secrets set "TwitchLogin:ClientSecret" "<CLIENT_SECRET>" --project src/PubPot.Web
+```
+
+> Lokal ohne `Site:BaseUrl` baut die App die Rücksprungadresse aus der aufgerufenen Adresse. Starte den Login also über
+> https://localhost:5081, nicht über http://localhost:5080, sonst lehnt Twitch die Adresse ab.
+
+| Einstellung | Umgebungsvariable | Bedeutung |
+|---|---|---|
+| `TwitchLogin:ClientId` / `TwitchLogin:ClientSecret` | `TwitchLogin__ClientId` / `TwitchLogin__ClientSecret` | Zugangsdaten der Login-App. **Secret geheim halten.** Beide leer = Login aus, nur einer gesetzt = die App startet nicht. |
+| `TwitchLogin:IdleTimeout` / `TwitchLogin:MaxSessionLifetime` | `TwitchLogin__IdleTimeout` / `TwitchLogin__MaxSessionLifetime` | Sitzungsdauer, Standard `08:00:00` und `1.00:00:00` |
+| `TwitchLogin:LoginsPerWindow` / `TwitchLogin:LoginWindow` | `TwitchLogin__LoginsPerWindow` / `TwitchLogin__LoginWindow` | Rate-Limit für den Login-Start pro IP, Standard 20 in `00:10:00` |
+
+Was die App von Twitch bekommt: Twitch-ID, Login-Name, Anzeigename und E-Mail-Adresse (mit dem Hinweis, ob Twitch sie
+bestätigt hat). Das steht nur im Login-Cookie `__Host-pubpot-creator`. Gespeichert wird erst mit der Anmeldung als
+Creator (ab Schritt 8.2). Zugangs-Tokens von Twitch verwirft die App sofort.
 
 ### Hinweise auf neue Anmeldungen (optional)
 

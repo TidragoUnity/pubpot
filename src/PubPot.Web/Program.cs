@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using PubPot.Web;
 using PubPot.Web.Admin;
+using PubPot.Web.Creators;
 using PubPot.Web.Data;
 using PubPot.Web.Email;
 using PubPot.Web.Forms;
@@ -155,6 +156,10 @@ builder.Services.AddOptions<AdminOptions>().Bind(builder.Configuration.GetSectio
 builder.Services.AddAdminAuthentication();
 builder.Services.AddScoped<AdminSignups>();
 
+// --- Login für Creator mit Twitch (Schritt 8.1, E-062) ---
+// Eigene Twitch-App, eigenes Cookie. Ohne TwitchLogin__ClientId und TwitchLogin__ClientSecret ist der Login aus.
+builder.Services.AddCreatorAuthentication(builder.Configuration);
+
 // --- Sicherheit ---
 // Kein "Server: Kestrel"-Header: verrät unnötig, welche Software läuft.
 builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
@@ -184,7 +189,8 @@ builder.Services.AddOptions<SpamOptions>().Bind(spamSection).ValidateDataAnnotat
 builder.Services.AddSingleton<FormTiming>();
 builder.Services.AddFormRateLimiting(
     spamSection.Get<SpamOptions>() ?? new SpamOptions(),
-    builder.Configuration.GetSection(AdminOptions.SectionName).Get<AdminOptions>() ?? new AdminOptions());
+    builder.Configuration.GetSection(AdminOptions.SectionName).Get<AdminOptions>() ?? new AdminOptions(),
+    builder.Configuration.GetSection(TwitchLoginOptions.SectionName).Get<TwitchLoginOptions>() ?? new TwitchLoginOptions());
 
 // HSTS: Browser merken sich ein Jahr lang, die Seite nur per HTTPS aufzurufen.
 builder.Services.AddHsts(o =>
@@ -212,6 +218,11 @@ app.UseMetricsPort(MetricsEndpoint.Port(app.Configuration));
 if (!app.Services.GetRequiredService<IOptions<AdminOptions>>().Value.IsEnabled)
 {
     app.Logger.LogWarning("Admin-Bereich ist aus, weil Admin:PasswordHash fehlt.");
+}
+
+if (!app.Services.GetRequiredService<IOptions<TwitchLoginOptions>>().Value.IsEnabled)
+{
+    app.Logger.LogInformation("Twitch-Login ist aus, weil TwitchLogin:ClientId oder TwitchLogin:ClientSecret fehlt.");
 }
 
 if (!app.Services.GetRequiredService<IOptions<NotificationOptions>>().Value.EmailEnabled)
@@ -273,6 +284,8 @@ app.MapGet("/lang/{culture}", (string culture, string? returnPath, HttpContext c
     LanguagePreference.Remember(ctx, culture);
     return Results.LocalRedirect(LanguagePreference.TranslatePath(returnPath, culture.ToLowerInvariant()));
 });
+
+app.MapCreatorLogin();
 
 app.MapRazorPages().WithStaticAssets();
 
