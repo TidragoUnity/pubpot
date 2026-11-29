@@ -114,6 +114,10 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      # Auch das Worker-Schema samt Leserechten muss stehen (E-067). Nebenbei braucht "docker compose up --wait"
+      # das: Ein beendeter Container zählt dort nur als Erfolg, wenn ein anderer Dienst auf ihn wartet.
+      migrate-twitch:
+        condition: service_completed_successfully
     networks:
       - default
       - edge

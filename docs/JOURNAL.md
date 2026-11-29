@@ -15,6 +15,7 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
   - Die erste Fassung der Migration hätte ohne Benutzer `pubpot` (Worker allein, Worker-Tests) abgebrochen. Jetzt vergibt sie Rechte nur, wenn es ihn gibt.
   - .NET rundet beim Formatieren exakte Hälften zur geraden Ziffer (1,25 → 1,2), deshalb gibt es jetzt `StatsFormat` mit kaufmännischer Rundung.
   - In „Mein Bereich“ war die Tabelle zu breit für die Textspalte, und ein Abstand griff nicht, weil eine CSS-Regel weiter unten gewann. Beides behoben.
+  - Der Smoke-Test in der CI schlug fehl: `docker compose up --wait` bricht ab, wenn ein beendeter Container (hier `migrate-twitch`) keinen Dienst hat, der auf ihn wartet. Jetzt wartet `web` darauf wie auf `migrate`. Lokal mit `--wait` nachgeprüft.
 - **Tests:** Die Web-Tests haben jetzt eine Worker-Datenbank aus denselben SQL-Dateien. 8 neue Tests in der Web-App, einer im Worker. Der Smoke-Test prüft die Rechte im echten Stack.
 - **Echte Daten:** Der Worker lief lokal 30 Minuten mit der Login-App (nicht der Studie): 6 Runden, rund 29.000 Proben deutscher Streams. Screenshots von Vorschau und „Mein Bereich“ damit geprüft. Die Daten bleiben in der lokalen Datenbank zum Ausprobieren.
 - **Datenschutzerklärung:** Platzhalter „Twitch-Statistik“, die Rechtsfrage steht in der Checkliste.
