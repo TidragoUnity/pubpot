@@ -166,6 +166,11 @@ builder.Services.AddScoped<CreatorAccount>();
 builder.Services.AddOptions<CreatorStatsOptions>().Bind(builder.Configuration.GetSection(CreatorStatsOptions.SectionName));
 builder.Services.AddSingleton<CreatorStats>();
 
+// Abnahmekurven für die Verteilung des Pots (I-06, Schritt 10.3, E-072). Kaputte Kurven verhindern den Start.
+builder.Services.AddOptions<PayoutCurveOptions>().Bind(builder.Configuration.GetSection(PayoutCurveOptions.SectionName))
+    .Validate(PayoutCurveOptions.IsValid, "PayoutCurves: Kürzel aus 1–10 Buchstaben/Ziffern, Name, 1–200 Werte zwischen 0 und 2.")
+    .ValidateOnStart();
+
 // --- Spiele von Steam, Katalog-Entwurf im Admin-Bereich (Schritt 8.4, E-065) ---
 builder.Services.AddOptions<SteamOptions>().Bind(builder.Configuration.GetSection(SteamOptions.SectionName));
 builder.Services.AddHttpClient<SteamStoreClient>(c =>

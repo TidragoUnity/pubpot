@@ -462,3 +462,59 @@
   font-weight: 700;
   border-top: 2px solid var(--border);
 }
+
+/* ---------- Abnahmekurve (Schritt 10.3) ---------- */
+.curve-chart {
+  margin: 0 0 1.25rem;
+}
+
+.curve-chart svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.curve-chart figcaption {
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.curve-chart__grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.curve-chart__label {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+
+.curve-chart__line {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.curve-chart__hit {
+  fill: transparent;
+}
+
+.curve-chart__hit:hover {
+  fill: var(--surface-2);
+}
+
+.test-creators__table--curve thead th[scope="colgroup"] {
+  text-align: center;
+}
+
+.change--up {
+  color: var(--text);
+}
+
+.change--down {
+  color: var(--danger);
+}

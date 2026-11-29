@@ -379,6 +379,25 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-072 · Abnahmekurve als Vergleich: Kurven in der Konfiguration, Rechnung pro Probe (10.3)
+**Entscheidungen:**
+- **Kurven in `appsettings.json`** (Abschnitt `PayoutCurves`): pro Kurve ein Name und eine Liste mit dem Wert jeder Stunde (1 = 100 %). Nach dem letzten Eintrag gilt dieser weiter, er ist also die Untergrenze.
+  - Kurve A (streng): 5 × 75 %, 5 × 100 %, dann 80 %, 70 % … bis 20 %.
+  - Kurve B (sanft): 5 × 75 %, 5 × 100 %, dann 95 %, 90 % … bis 50 %.
+  - Ändern geht ohne neuen Code, auch per Umgebungsvariable (z. B. `PayoutCurves__Curves__A__Weights__10=0.9`).
+  - **Kaputte Kurven verhindern den Start:** Das Kürzel besteht aus 1 bis 10 Buchstaben oder Ziffern, dazu ein Name und 1 bis 200 Werte zwischen 0 und 2. Ein Tippfehler fällt so sofort auf und nicht erst in einer Abrechnung.
+- **Rechnung pro 5-Minuten-Probe in der Datenbank:**
+  - `row_number()` nummeriert die Proben eines Kanals im Spiel nach Zeit, über alle Streams hinweg. Die Probe Nr. n liegt in Stunde ⌊n × 5 / 60⌋ + 1.
+  - Ihr Wert kommt aus der Liste, die als Parameter mitgeht (`float8[]`).
+  - So zählt die bisherige Zeit eines Creators mit dem Spiel mit, egal auf wie viele Streams sie verteilt ist (offene Frage aus I-06: Zählung über die ganze Zeit, nicht pro Woche).
+  - Mit 50 Kanälen aus „Counter-Strike“ dauert das rund 25 ms.
+- **Vergleich statt Ersatz:** Ohne Kurve bleibt die Tabelle wie in 10.2. Mit Kurve stehen Zuschauerstunden, Anteil und Einnahmen jeweils ohne und mit Kurve nebeneinander, dazu die Veränderung der Einnahmen in Prozent. Die Verteilung läuft wie in 10.2 über `PotSplit`, nur mit den gewichteten Stunden.
+- **Kurve als Stufendiagramm** (SVG, nur Attribute, CSP):
+  - Eine Linie, keine Legende: Der Name steht darunter.
+  - Daneben steht die Kurve als Text, z. B. „Stunde 1–5: 75 %, 6–10: 100 % …“. Den Text lesen auch Screenreader (`<desc>`).
+  - Jede Stunde hat eine unsichtbare Fläche mit `<title>`. Beim Darüberfahren zeigt der Browser „Stunde 12: 70 %“, ganz ohne Skript.
+- **Auswahl in der Adresse** (`?curve=A`), Groß- und Kleinschreibung egal. Unbekannte Kürzel heißen „ohne Kurve“. In Weiterleitungen kommen nur Kürzel aus der Konfiguration, nie die Eingabe.
+
 ## E-071 · Beitrag pro Test-Creator, Pot auf den Cent genau verteilt (10.2)
 **Entscheidungen:**
 - **Anteil = eigene Zuschauerstunden ÷ Zuschauerstunden aller Test-Creator des Spiels** (F-032). Kanäle ohne Daten in der Kategorie bekommen 0 %. Sortiert wird nach Beitrag, der größte zuerst.

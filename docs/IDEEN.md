@@ -190,7 +190,7 @@ Beispiel, 20 Stunden mit gleich vielen Zuschauern:
 **Erste Gedanken zur Umsetzung**
 - Mit den Proben des Workers (alle 5 Minuten) lässt sich das genau rechnen: Jede Probe bekommt den Wert der Stunde, in der der Creator gerade ist (seine bisherige Zeit mit diesem Spiel zählt mit).
 - Die Kurve als Tabelle in der Konfiguration, nicht im Code. So lässt sie sich ändern und vergleichen.
-- Im Admin-Bereich beide Rechnungen nebeneinander zeigen (mit und ohne Kurve), um die Wirkung zu sehen.
+- Im Admin-Bereich beide Rechnungen nebeneinander zeigen (mit und ohne Kurve), um die Wirkung zu sehen. **Gebaut in 10.3** (E-072): Spieleseite im Admin-Katalog, Kurven A und B umschaltbar.
 
 **Offen / zu prüfen**
 - Wie tief fällt die Kurve? Ohne Untergrenze zählt ab einer Stelle nichts mehr.
