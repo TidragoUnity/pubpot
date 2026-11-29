@@ -108,7 +108,13 @@
                                     <span class="admin-table__email">@row.Email</span>
                                 </td>
                                 <td>@AdminText.Label(row.Kind)</td>
-                                <td>@(row.Kind == SignupKind.Developer ? $"{row.Studio} / {row.GameTitle}" : row.Channel)</td>
+                                <td>
+                                    @(row.Kind == SignupKind.Developer ? $"{row.Studio} / {row.GameTitle}" : row.Channel)
+                                    @if (row.TwitchVerified)
+                                    {
+                                        <span class="status status--verified">Twitch verifiziert</span>
+                                    }
+                                </td>
                                 <td>@row.Language.ToUpperInvariant()</td>
                                 <td>@(row.ConfirmedAt is { } confirmed ? AdminText.Date(confirmed) : "nein")</td>
                                 <td><span class="status status--@row.Status.ToString().ToLowerInvariant()">@AdminText.Label(row.Status)</span></td>

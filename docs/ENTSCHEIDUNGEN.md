@@ -379,6 +379,24 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-063 · Creator-Anmeldung mit Twitch: Kanal aus dem Login, ein Konto pro Anmeldung (8.2)
+**Entscheidungen:**
+- **Der Nachweis kommt nur aus dem Login-Cookie, nie aus dem Formular.**
+  - Ist die Person mit Twitch angemeldet, setzt der Server den Kanal selbst (`https://www.twitch.tv/<login>`) und hakt Twitch als Plattform an.
+  - Ein mitgeschicktes Feld `Input.Channel` zählt dann nicht, Felder wie `TwitchUserId` bindet das Formular gar nicht erst.
+- **Gespeichert werden** Twitch-ID (feste Zahl, ändert sich nie), Login-Name und Zeitpunkt des Nachweises. Migration Nr. 6 fügt nur leere Spalten hinzu, ist also abwärtskompatibel.
+- **Ein Twitch-Konto gehört zu höchstens einer Creator-Anmeldung** (eindeutiger Index).
+  - Meldet sich jemand mit demselben Konto unter einer anderen E-Mail-Adresse an, wandert der Nachweis zur neuen Anmeldung: Wer sich bei Twitch anmelden kann, dem gehört der Kanal.
+  - Die alte Anmeldung bleibt, ihr Kanal gilt aber nicht mehr als nachgewiesen.
+  - Die E-Mail-Adresse bleibt der Schlüssel der Anmeldung (E-020). So verrät das Formular weiterhin nicht, ob eine Adresse schon angemeldet ist.
+- **Double-Opt-in bleibt.** Bei bestätigten Anmeldungen gilt auch der Nachweis erst nach dem Klick in der Mail, wie jede andere Änderung.
+- **Neu abgeschickt ohne Login:** Der Kanal ist wieder nur eine Angabe, und der Nachweis fällt weg, denn der Kanal kann jetzt ein anderer sein.
+- **Admin-Bereich:**
+  - Kennzeichen „Twitch verifiziert“ in Liste und Detail.
+  - Nur nachgewiesene Kanäle sind als Link anklickbar, weil wir den Link selbst bauen. Freier Text bleibt ohne Link.
+  - Drei neue Spalten im CSV-Export.
+- **Datenschutzerklärung:** Ein Platzhalter-Absatz zum Login mit Twitch (TODO, anwaltlich prüfen lassen).
+
 ## E-062 · Twitch-Login über OpenID Connect, eigenes Cookie, nichts gespeichert (8.1)
 **Entscheidungen:**
 - **OpenID Connect mit dem offiziellen Paket von Microsoft** (`Microsoft.AspNetCore.Authentication.OpenIdConnect`) statt eines Twitch-Pakets von Dritten. OpenID Connect ist der Standard hinter „Anmelden mit …“ (Google, Microsoft, Apple). Was du hier lernst, gilt überall.

@@ -3,6 +3,7 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Web;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
@@ -83,6 +84,35 @@ public sealed class FakeTwitch : HttpMessageHandler
             services.Configure<OpenIdConnectOptions>(CreatorAuth.TwitchScheme, o => o.BackchannelHttpHandler = this);
             services.AddHttpClient<TwitchUserApi>().ConfigurePrimaryHttpMessageHandler(() => new NonDisposing(this));
         });
+    }
+
+    /// <summary>
+    /// Kompletter Login wie im Browser (Start, Zustimmung bei „Twitch“, Rücksprung). Gibt die Cookies zurück,
+    /// mit dem Login-Cookie des Creators darin.
+    /// </summary>
+    public async Task<CookieJar> LoginAsync(HttpClient client, string start = "/de/login/twitch")
+    {
+        var jar = new CookieJar();
+        using var challenge = await TestSupport.GetAsync(client, start);
+        jar.Update(challenge);
+        var query = HttpUtility.ParseQueryString(challenge.Headers.Location!.Query);
+        Nonce = query["nonce"];
+        using var callback = await TestSupport.GetAsync(client,
+            $"/signin-twitch?code={Code}&state={Uri.EscapeDataString(query["state"]!)}", cookie: jar.Header);
+        jar.Update(callback);
+        return jar.Get(CreatorAuth.CookieName) is null
+            ? throw new InvalidOperationException("Login beim nachgebauten Twitch fehlgeschlagen.")
+            : jar;
+    }
+
+    /// <summary>Als anderes Twitch-Konto auftreten (ID, Login-Name, Anzeigename, E-Mail).</summary>
+    public void UseAccount(string id, string login, string displayName, string? email)
+    {
+        Subject = id;
+        ApiUserId = id;
+        Login = login;
+        DisplayName = displayName;
+        Email = email;
     }
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)

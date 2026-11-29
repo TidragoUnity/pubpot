@@ -91,6 +91,12 @@ public sealed record CreatorSubmission : SignupSubmission
 
     public bool ConfirmedAdult { get; init; }
 
+    /// <summary>
+    /// Nur gesetzt, wenn die Person beim Absenden mit Twitch angemeldet war (aus dem Login-Cookie, nie aus dem Formular).
+    /// Der Kanal ist dann ihr Twitch-Kanal (E-063).
+    /// </summary>
+    public VerifiedTwitch? Twitch { get; init; }
+
     public override SignupKind Kind => SignupKind.Creator;
 
     public override Signup CreateEntity() => new CreatorSignup
@@ -108,10 +114,19 @@ public sealed record CreatorSubmission : SignupSubmission
     {
         base.ApplyTo(signup);
         var creator = (CreatorSignup)signup;
-        creator.Platforms = Platforms;
-        creator.Channel = Channel.Trim();
+        creator.Platforms = Twitch is null ? Platforms : Platforms | CreatorPlatforms.Twitch;
+        creator.Channel = Twitch is null ? Channel.Trim() : CreatorSignup.TwitchChannelUrl(Twitch.Login);
         creator.AudienceSize = AudienceSize;
         creator.Genres = Genres.Trim();
         creator.ConfirmedAdult = ConfirmedAdult;
+
+        // Ohne Twitch-Login ist der Kanal nur eine Angabe der Person. Ein früherer Nachweis gilt dann nicht mehr,
+        // denn der Kanal kann jetzt ein anderer sein.
+        creator.TwitchUserId = Twitch?.UserId;
+        creator.TwitchLogin = Twitch?.Login;
+        creator.TwitchVerifiedAt = Twitch?.VerifiedAt;
     }
 }
+
+/// <summary>Twitch-Konto, mit dem die Person beim Absenden angemeldet war.</summary>
+public sealed record VerifiedTwitch(string UserId, string Login, DateTimeOffset VerifiedAt);

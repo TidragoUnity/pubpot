@@ -5,6 +5,19 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-29 · Schritt 8.2 – Creator-Anmeldung mit Twitch
+- **Kasten „Mit Twitch verbinden“** über dem Creator-Formular. Nach dem Login:
+  - Name und E-Mail-Adresse sind vorausgefüllt.
+  - Der Kanal ist gesperrt (`twitch.tv/<login>`), Twitch ist als Plattform angehakt.
+- **Gespeichert:** Twitch-ID, Login-Name und Zeitpunkt des Nachweises (Migration Nr. 6, nur neue leere Spalten). Ein Twitch-Konto gehört zu höchstens einer Anmeldung, der Nachweis wandert mit (E-063).
+- **Admin:** Kennzeichen „Twitch verifiziert“ in Liste und Detail, Link zum Kanal nur bei Nachweis, drei neue Spalten im CSV-Export.
+- **Datenschutzerklärung:** Platzhalter-Absatz zum Login mit Twitch.
+- **Tests:**
+  - Die Test-App mit Datenbank hat jetzt das nachgebaute Twitch, dazu der Helfer `FakeTwitch.LoginAsync`.
+  - 9 neue Tests, darunter: Nachweis nicht per Formular vortäuschbar, Nachweis wandert, wartet bei bestätigten Anmeldungen auf die Mail, fällt ohne Login weg.
+- **Lokal geprüft:** Migration im Docker-Stack angewendet. Screenshots von Formular und „My area“: sauber, keine Fehler in der Konsole.
+- **Stand:** 479 Tests, 6 Migrationen.
+
 ## 2026-11-29 · Schritt 8.1 – Twitch-Login, die Technik
 - **Login für Creator mit Twitch** über OpenID Connect, mit eigenem Cookie getrennt vom Admin (E-062).
   - Start unter `/{de|en}/login/twitch`, Rücksprung `/signin-twitch`.

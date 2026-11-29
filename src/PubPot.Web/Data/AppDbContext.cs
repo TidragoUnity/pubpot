@@ -76,6 +76,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.Property(s => s.Channel).HasMaxLength(200);
             e.Property(s => s.Genres).HasMaxLength(200);
             e.Property(s => s.AudienceSize).HasConversion<string>().HasMaxLength(20);
+            // Twitch-IDs sind Zahlen als Text, Login-Namen höchstens 25 Zeichen. Etwas Luft für Änderungen bei Twitch.
+            e.Property(s => s.TwitchUserId).HasMaxLength(32);
+            e.Property(s => s.TwitchLogin).HasMaxLength(50);
+            // NULL zählt in PostgreSQL nie als doppelt: Beliebig viele Anmeldungen ohne Twitch, jedes Konto nur einmal.
+            e.HasIndex(s => s.TwitchUserId).IsUnique();
+            e.Ignore(s => s.IsTwitchVerified);
         });
 
         modelBuilder.Entity<SignupConfirmation>(e =>

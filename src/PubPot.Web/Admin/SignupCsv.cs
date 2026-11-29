@@ -21,7 +21,7 @@ public static class SignupCsv
         "ID", "Art", "Name", "E-Mail", "Sprache", "Eingegangen", "Letzte Einreichung", "Bestätigt",
         "Status", "Nächster Schritt", "Notiz", "Admin geändert",
         "Studio", "Spiel", "Steam-App-ID", "Release", "Demo", "Next-Fest-Pilot", "Publisher",
-        "Plattformen", "Kanal", "Zuschauer", "Genres", "18+",
+        "Plattformen", "Kanal", "Twitch verifiziert", "Twitch-Login", "Twitch-ID", "Zuschauer", "Genres", "18+",
         "Nachricht", "Einwilligung Version", "Einwilligung am",
     ];
 
@@ -68,6 +68,9 @@ public static class SignupCsv
             dev is null ? null : AdminText.YesNo(dev.HasPublisher),
             creator is null ? null : AdminText.Label(creator.Platforms),
             creator?.Channel,
+            creator is null ? null : AdminText.YesNo(creator.IsTwitchVerified),
+            creator?.TwitchLogin,
+            creator?.TwitchUserId,
             creator is null ? null : AdminText.Label(creator.AudienceSize),
             creator?.Genres,
             creator is null ? null : AdminText.YesNo(creator.ConfirmedAdult),

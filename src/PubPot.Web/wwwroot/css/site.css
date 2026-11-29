@@ -856,8 +856,27 @@ main {
 }
 
 .field > label,
+.field > .field-label,
 .choice-group > legend {
   font-weight: 600;
+}
+
+/* Nachgewiesener Kanal statt Eingabefeld (Twitch-Login, Schritt 8.2) */
+.field-static {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+/* Hinweis „Mit Twitch verbinden“ über dem Creator-Formular */
+.twitch-connect {
+  margin-bottom: 2rem;
+}
+
+.twitch-connect p {
+  font-weight: 400;
 }
 
 .field input:not([type="checkbox"], [type="radio"]),

@@ -58,7 +58,7 @@ public class AdminExportTests(DatabaseWebFactory factory) : IAsyncLifetime
         var kim = lines.Single(l => l.Contains("Kim Kanal", StringComparison.Ordinal));
         Assert.Contains(";Creator;Kim Kanal;kim@example.com;de;", kim, StringComparison.Ordinal);
         Assert.Contains(";neu;", kim, StringComparison.Ordinal);
-        Assert.Contains("Twitch, YouTube;kim_streamt;25–49;Roguelikes, Cozy;ja;", kim, StringComparison.Ordinal);
+        Assert.Contains("Twitch, YouTube;kim_streamt;nein;;;25–49;Roguelikes, Cozy;ja;", kim, StringComparison.Ordinal);
         var alex = lines.Single(l => l.Contains("Alex Studio", StringComparison.Ordinal));
         Assert.Contains("Pixel Forge;Tiny Dungeon;480;März 2027;ja;ja;nein;", alex, StringComparison.Ordinal);
         Assert.Equal(lines[0].Split(';').Length, alex.Split(';').Length);

@@ -33,4 +33,28 @@
   <data name="Group.More" xml:space="preserve">
     <value>Interessen und Nachricht</value>
   </data>
+  <data name="Twitch.Connect.Title" xml:space="preserve">
+    <value>Du streamst auf Twitch?</value>
+  </data>
+  <data name="Twitch.Connect.Text" xml:space="preserve">
+    <value>Verbinde dein Twitch-Konto. Dann ist klar, dass der Kanal wirklich dir gehört, und Name und E-Mail-Adresse sind schon ausgefüllt.</value>
+  </data>
+  <data name="Twitch.Connect.Button" xml:space="preserve">
+    <value>Mit Twitch verbinden</value>
+  </data>
+  <data name="Twitch.Connected" xml:space="preserve">
+    <value>Verbunden mit Twitch als {0}.</value>
+  </data>
+  <data name="Twitch.Connected.Text" xml:space="preserve">
+    <value>Dein Kanal ist damit nachgewiesen. Name und E-Mail-Adresse kannst du noch ändern.</value>
+  </data>
+  <data name="Twitch.NotYou" xml:space="preserve">
+    <value>Nicht dein Konto oder lieber ohne Twitch?</value>
+  </data>
+  <data name="Twitch.NotYou.Link" xml:space="preserve">
+    <value>Bei Twitch abmelden</value>
+  </data>
+  <data name="Twitch.Channel.Hint" xml:space="preserve">
+    <value>Aus deinem Twitch-Login. Weitere Kanäle (z. B. YouTube) kannst du unten unter Nachricht angeben.</value>
+  </data>
 </root>

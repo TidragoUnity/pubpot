@@ -24,6 +24,9 @@ public sealed class DatabaseWebFactory : WebApplicationFactory<Program>, IAsyncL
 
     public FakeEmailTransport Mail { get; } = new();
 
+    /// <summary>Nachgebautes Twitch: Der Login für Creator ist in diesen Tests an (Schritt 8.2).</summary>
+    public FakeTwitch Twitch { get; } = new();
+
     /// <summary>Log-Einträge der App, nur zwischen <c>Logs.Start()</c> und <c>Logs.Stop()</c>.</summary>
     public LogCapture Logs { get; } = new();
 
@@ -41,6 +44,7 @@ public sealed class DatabaseWebFactory : WebApplicationFactory<Program>, IAsyncL
     {
         builder.UseSetting("ConnectionStrings:Default", ConnectionString);
         TestSettings.Apply(builder);
+        Twitch.UseIn(builder);
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEmailTransport>(Mail);
@@ -53,6 +57,7 @@ public sealed class DatabaseWebFactory : WebApplicationFactory<Program>, IAsyncL
     public async Task ResetAsync()
     {
         Mail.Reset();
+        Twitch.Reset();
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await db.Database.ExecuteSqlRawAsync("TRUNCATE signups, signup_confirmations, outbox_emails CASCADE");

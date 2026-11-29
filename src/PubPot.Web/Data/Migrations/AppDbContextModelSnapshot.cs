@@ -292,6 +292,24 @@ namespace PubPot.Web.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("platforms");
 
+                    b.Property<string>("TwitchLogin")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("twitch_login");
+
+                    b.Property<string>("TwitchUserId")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("twitch_user_id");
+
+                    b.Property<DateTimeOffset?>("TwitchVerifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("twitch_verified_at");
+
+                    b.HasIndex("TwitchUserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_signups_twitch_user_id");
+
                     b.ToTable("signups", (string)null);
 
                     b.HasDiscriminator().HasValue("Creator");
