@@ -106,10 +106,17 @@ services:
       # Login für Creator mit Twitch (E-062). Eigene Twitch-App, nie die Zugangsdaten des Workers. Leer = aus.
       TwitchLogin__ClientId: ${TwitchLogin__ClientId:-}
       TwitchLogin__ClientSecret: ${TwitchLogin__ClientSecret:-}
+      # Zuschauerzahlen aus der Worker-Datenbank, nur lesend mit dem eigenen Benutzer "pubpot" (E-067).
+      ConnectionStrings__Twitch: Host=db;Database=twitch;Username=pubpot;Password=${PUBPOT_DB_PASSWORD:?PUBPOT_DB_PASSWORD in deploy/.env setzen}
+      CreatorStats__SampleMinutes: ${Worker__IntervalMinutes:-5}
     depends_on:
       db:
         condition: service_healthy
       migrate:
+        condition: service_completed_successfully
+      # Auch das Worker-Schema samt Leserechten muss stehen (E-067). Nebenbei braucht "docker compose up --wait"
+      # das: Ein beendeter Container zählt dort nur als Erfolg, wenn ein anderer Dienst auf ihn wartet.
+      migrate-twitch:
         condition: service_completed_successfully
     networks:
       - default
@@ -175,10 +182,11 @@ services:
 
   # Einmaliger Container: spielt die SQL-Skripte des Workers ein (deploy/db/twitch, E-036).
   # Läuft im Postgres-Image, weil das psql schon mitbringt.
+  # Läuft immer, auch ohne Worker (E-067): Die Web-App liest Zuschauerzahlen aus diesen Tabellen ("Deine Spiele").
+  # Ohne Worker bleiben sie einfach leer.
   migrate-twitch:
     logging: *logging
     image: postgres:16.16
-    profiles: [worker]
     <<: *hardening
     restart: "no"
     user: postgres

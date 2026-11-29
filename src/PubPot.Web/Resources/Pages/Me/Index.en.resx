@@ -147,4 +147,46 @@
   <data name="Data.SignedInStored" xml:space="preserve">
     <value>With your signup we stored your Twitch ID and channel name as proof. The email address at Twitch is only kept in the login cookie until you sign out.</value>
   </data>
+  <data name="Games.Heading" xml:space="preserve">
+    <value>Your games</value>
+  </data>
+  <data name="Games.Intro" xml:space="preserve">
+    <value>We saw you live for {0} hours, with {1} viewer hours in total.</value>
+  </data>
+  <data name="Games.Game" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="Games.Streams" xml:space="preserve">
+    <value>Streams</value>
+  </data>
+  <data name="Games.Hours" xml:space="preserve">
+    <value>Hours live</value>
+  </data>
+  <data name="Games.Average" xml:space="preserve">
+    <value>Avg. viewers</value>
+  </data>
+  <data name="Games.Peak" xml:space="preserve">
+    <value>Peak</value>
+  </data>
+  <data name="Games.ViewerHours" xml:space="preserve">
+    <value>Viewer hours</value>
+  </data>
+  <data name="Games.Last" xml:space="preserve">
+    <value>Last seen</value>
+  </data>
+  <data name="Games.None" xml:space="preserve">
+    <value>We have not seen you live yet. Once you stream, your games show up here.</value>
+  </data>
+  <data name="Games.Unavailable" xml:space="preserve">
+    <value>Your numbers are not available right now. Please check back later.</value>
+  </data>
+  <data name="Games.Source" xml:space="preserve">
+    <value>How we count: our Twitch worker checks every few minutes who is live and how many people are watching. Viewer hours are your average viewers times the hours you were live. Streams between two checks or outside the languages we track are missing.</value>
+  </data>
+  <data name="Earnings.Heading" xml:space="preserve">
+    <value>Earnings</value>
+  </data>
+  <data name="Earnings.None" xml:space="preserve">
+    <value>None yet. The pilot with the first games starts with Steam Next Fest in February 2027. Then you will see here which games you promote and what you earn.</value>
+  </data>
 </root>

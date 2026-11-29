@@ -379,6 +379,33 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-067 · „Deine Spiele“: echte Zuschauerzahlen aus der Worker-Datenbank, nur lesend (8.6)
+**Entscheidungen:**
+- **Die Web-App liest die Worker-Datenbank** mit ihrem eigenen Benutzer `pubpot`, ohne neues Passwort. Rechte (Migration `002_web_read.sql` des Workers):
+  - `CONNECT` auf die Datenbank
+  - `SELECT` auf `snapshots` und `stream_samples`, sonst nichts: kein Schreiben, kein `schema_migrations`, keine neuen Tabellen
+  - Getestet in den Web-Tests (Rechte des Benutzers) und in den Worker-Tests (Migration mit und ohne Benutzer `pubpot`).
+  - Der Smoke-Test prüft es im echten Stack.
+  - Die Trennung aus E-011 bleibt: Der Worker sieht nichts von der Web-App, die Web-App kann am Worker nichts ändern.
+- **`migrate-twitch` läuft jetzt immer,** nicht nur mit dem Profil `worker`. Die Tabellen existieren also auch ohne Worker, und „Deine Spiele“ zeigt dann „noch nicht live gesehen“ statt eines Fehlers.
+  - `web` wartet darauf wie auf `migrate` (`service_completed_successfully`).
+  - Gefunden durch den Smoke-Test in der CI: `docker compose up --wait` wertet einen beendeten Container nur dann als Erfolg, wenn ein anderer Dienst auf ihn wartet. Sonst bricht es mit „exited (0)“ ab. Das Deploy-Skript in Phase 9 nutzt `--wait` genauso.
+- **Die Migration ist robust:** Sie gilt für die aktuelle Datenbank (nicht fest „twitch“) und vergibt Rechte nur, wenn es den Benutzer `pubpot` gibt. Sonst bräche sie beim Worker allein oder in den Worker-Tests ab, und der Worker startete nicht. Die Tests des Workers haben genau das gezeigt.
+- **Zwei neue Indizes** (Kanalname, Spiel) für die Admin-Vorschau und die Beispielrechnung. Der Index auf `user_id` für „Mein Bereich“ war schon da.
+- **Definitionen wie in der Studie** (`analysis.sql`):
+  - Stunden live = Proben × Abstand (5 Minuten).
+  - Ø-Zuschauer = Mittel der Proben, Spitze = höchste Probe.
+  - Zuschauerstunden = Summe der Zuschauer je Probe × Abstand.
+  - Der Abstand kommt aus `Worker__IntervalMinutes`.
+- **Fehler machen die Seite nicht kaputt:** Ist die Worker-Datenbank nicht erreichbar oder fehlen Rechte, steht „gerade nicht verfügbar“ da. Ins Log kommen nur Art und Code des Fehlers.
+- **„Mein Bereich“ zeigt nur echte Zahlen,** bei Einnahmen „noch keine“. Gefunden wird der Kanal nur über die eigene Twitch-ID aus dem Login.
+- **Admin-Vorschau `/admin/creators`** für jeden Kanal aus den Daten, dazu die Kanäle mit den meisten Zuschauerstunden zum Anklicken. Beispiel-Einnahmen pro Spiel:
+  - Pot aus der Beispielrechnung (E-066) × Anteil des Kanals an den Zuschauerstunden aller Kanäle bei diesem Spiel.
+  - Nur für Spiele im Katalog mit Preis (verbunden über die Twitch-Kategorie aus 8.4).
+  - Der Hinweis „Beispiel“ steht dabei.
+- **Kaufmännisch gerundet** (`StatsFormat`): .NET rundet exakte Hälften beim Formatieren zur geraden Ziffer (1,25 → 1,2). Das fiel im Test auf.
+- **Datenschutzerklärung:** Platzhalter-Absatz „Twitch-Statistik“. Die Rechtsgrundlage für die Worker-Daten steht als TODO in der Checkliste.
+
 ## E-066 · Katalog-Vorschau: Kacheln, Spieleseite, Beispielzahlen deutlich markiert (8.5)
 **Entscheidungen:**
 - **Zwei Seiten im Admin-Bereich** (F-030):

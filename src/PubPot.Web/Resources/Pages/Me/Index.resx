@@ -147,4 +147,46 @@
   <data name="Data.SignedInStored" xml:space="preserve">
     <value>Mit deiner Anmeldung haben wir Twitch-ID und Kanalnamen als Nachweis gespeichert. Die E-Mail-Adresse bei Twitch steht nur im Login-Cookie, bis du dich abmeldest.</value>
   </data>
+  <data name="Games.Heading" xml:space="preserve">
+    <value>Deine Spiele</value>
+  </data>
+  <data name="Games.Intro" xml:space="preserve">
+    <value>Wir haben dich {0} Stunden live gesehen, mit zusammen {1} Zuschauerstunden.</value>
+  </data>
+  <data name="Games.Game" xml:space="preserve">
+    <value>Spiel</value>
+  </data>
+  <data name="Games.Streams" xml:space="preserve">
+    <value>Streams</value>
+  </data>
+  <data name="Games.Hours" xml:space="preserve">
+    <value>Stunden live</value>
+  </data>
+  <data name="Games.Average" xml:space="preserve">
+    <value>Ø Zuschauer</value>
+  </data>
+  <data name="Games.Peak" xml:space="preserve">
+    <value>Spitze</value>
+  </data>
+  <data name="Games.ViewerHours" xml:space="preserve">
+    <value>Zuschauerstunden</value>
+  </data>
+  <data name="Games.Last" xml:space="preserve">
+    <value>Zuletzt</value>
+  </data>
+  <data name="Games.None" xml:space="preserve">
+    <value>Wir haben dich noch nicht live gesehen. Sobald du streamst, erscheinen hier deine Spiele.</value>
+  </data>
+  <data name="Games.Unavailable" xml:space="preserve">
+    <value>Deine Zahlen sind gerade nicht verfügbar. Bitte schau später noch einmal vorbei.</value>
+  </data>
+  <data name="Games.Source" xml:space="preserve">
+    <value>So zählen wir: Unser Twitch-Worker schaut alle paar Minuten nach, wer gerade live ist und wie viele zuschauen. Zuschauerstunden sind die Zuschauer, die du im Schnitt hattest, mal die Stunden, die du live warst. Streams zwischen zwei Abfragen oder außerhalb der erfassten Sprachen fehlen.</value>
+  </data>
+  <data name="Earnings.Heading" xml:space="preserve">
+    <value>Einnahmen</value>
+  </data>
+  <data name="Earnings.None" xml:space="preserve">
+    <value>Noch keine. Der Pilot mit den ersten Spielen startet zum Steam Next Fest im Februar 2027. Dann siehst du hier, welche Spiele du bewirbst und was du verdienst.</value>
+  </data>
 </root>

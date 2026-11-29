@@ -42,6 +42,9 @@
   <data name="Facts.Twitch" xml:space="preserve">
     <value>Sign-in with Twitch (optional, creators only): Twitch sends us your Twitch ID, your channel name and your email address. Until you sign up as a creator, these details are only kept in the login cookie in your browser (until you sign out, at most 24 hours). When you sign up, we store your Twitch ID and channel name as proof that the channel belongs to you. We do not store access keys from Twitch. In “My area” you can see your details, download them as a file and delete them yourself. TODO: have this reviewed by a lawyer.</value>
   </data>
+  <data name="Facts.Worker" xml:space="preserve">
+    <value>Twitch statistics: a program (Twitch worker) uses the official Twitch interface every few minutes to check which channels in certain languages are live, with game and viewer count. This is public information. We use it for market analysis and, if you sign in with Twitch, for the “Your games” overview in “My area”. TODO: have legal basis, retention period and objection reviewed by a lawyer.</value>
+  </data>
   <data name="Facts.Mail" xml:space="preserve">
     <value>Emails are sent via an SMTP provider in the EU (TODO: choose provider).</value>
   </data>

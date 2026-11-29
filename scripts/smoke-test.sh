@@ -55,6 +55,15 @@ web_log_is_json() {
   [ -n "$log" ] && ! printf '%s\n' "$log" | grep -v '^{"Timestamp":"[0-9-]*T[0-9:.]*Z",.*}$' | grep -q .
 }
 
+# Der Datenbank-Benutzer der Web-App darf die Zuschauerzahlen des Workers lesen, aber nichts ändern (E-067).
+web_reads_twitch() {
+  password=$(sed -n 's/^PUBPOT_DB_PASSWORD=//p' "$env_file")
+  as_web() { compose exec -T -e PGPASSWORD="$password" db psql -h 127.0.0.1 -U pubpot -d twitch -v ON_ERROR_STOP=1 -At -c "$1" >/dev/null 2>&1; }
+  as_web "select count(*) from stream_samples join snapshots on snapshots.id = stream_samples.snapshot_id" &&
+    ! as_web "delete from stream_samples" &&
+    ! as_web "select count(*) from schema_migrations"
+}
+
 # Caddy hängt im selben Netz wie web und bringt wget mit. Die App-Images haben bewusst kein Werkzeug dafür.
 metrics_inside() {
   compose exec -T caddy wget -qO- http://web:9464/metrics | grep -q '^http_server_request_duration_seconds_count'
@@ -212,11 +221,13 @@ restore_in_place() {
 
 echo "==> Starte Stack (IMAGE_TAG=${IMAGE_TAG:-local})"
 if ! compose --profile monitoring up -d --wait --wait-timeout 180 --no-build; then failed=1; exit 1; fi
-compose --profile worker run --rm --no-deps migrate-twitch || failed=1
 
 echo "==> Prüfe"
 migrate_exit=$(docker inspect -f '{{.State.ExitCode}}' "$(compose ps -aq migrate)")
 check "migrate mit Exit-Code 0 beendet" [ "$migrate_exit" = 0 ]
+migrate_twitch_exit=$(docker inspect -f '{{.State.ExitCode}}' "$(compose ps -aq migrate-twitch)")
+check "migrate-twitch mit Exit-Code 0 beendet (auch ohne Worker)" [ "$migrate_twitch_exit" = 0 ]
+check "Web-Benutzer liest Worker-Daten, schreibt aber nicht (E-067)" web_reads_twitch
 check "/health/ready über Caddy: 200" curl -fsk -o /dev/null https://localhost/health/ready
 check "/de liefert die Startseite" sh -c 'curl -fsk https://localhost/de | grep -q "<title>.*PubPot"'
 check "HTTP leitet auf HTTPS um (308)" sh -c '[ "$(curl -s -o /dev/null -w "%{http_code}" http://localhost/de)" = 308 ]'

@@ -1,5 +1,6 @@
 @page
 @using PubPot.Web.Data
+@using PubPot.Web.Creators
 @model PubPot.Web.Pages.Me.IndexModel
 @using static PubPot.Web.Pages.Me.IndexModel
 @{
@@ -95,6 +96,54 @@
                     <a class="btn btn-secondary" asp-page="/Me/Index" asp-page-handler="Download" asp-route-culture="@Lang.Code">@L["Download.Button"]</a>
                 </div>
             }
+        </section>
+
+        <section aria-labelledby="games-heading">
+            <h2 id="games-heading">@L["Games.Heading"]</h2>
+            @switch (Model.StatsStatus)
+            {
+                case PubPot.Web.Creators.StatsStatus.Found when Model.Stats is { } stats:
+                    <p>@L["Games.Intro", StatsFormat.Number(stats.HoursLive, 1, culture), StatsFormat.Number(stats.ViewerHours, 0, culture)]</p>
+                    <div class="table-scroll">
+                        <table class="my-games">
+                            <thead>
+                                <tr>
+                                    <th scope="col">@L["Games.Game"]</th>
+                                    <th scope="col">@L["Games.Streams"]</th>
+                                    <th scope="col">@L["Games.Hours"]</th>
+                                    <th scope="col">@L["Games.Average"]</th>
+                                    <th scope="col">@L["Games.Peak"]</th>
+                                    <th scope="col">@L["Games.ViewerHours"]</th>
+                                    <th scope="col">@L["Games.Last"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var game in stats.Games)
+                                {
+                                    <tr>
+                                        <th scope="row">@game.GameName</th>
+                                        <td>@game.Streams.ToString("N0", culture)</td>
+                                        <td>@StatsFormat.Number(game.HoursLive, 1, culture)</td>
+                                        <td>@StatsFormat.Number(game.AverageViewers, 1, culture)</td>
+                                        <td>@game.PeakViewers.ToString("N0", culture)</td>
+                                        <td>@StatsFormat.Number(game.ViewerHours, 0, culture)</td>
+                                        <td>@Date(game.LastSeen)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    break;
+                case PubPot.Web.Creators.StatsStatus.NoData:
+                    <p>@L["Games.None"]</p>
+                    break;
+                default:
+                    <p>@L["Games.Unavailable"]</p>
+                    break;
+            }
+            <p class="field-hint my-games-source">@L["Games.Source"]</p>
+            <h3>@L["Earnings.Heading"]</h3>
+            <p>@L["Earnings.None"]</p>
         </section>
 
         <section aria-labelledby="twitch-heading">
