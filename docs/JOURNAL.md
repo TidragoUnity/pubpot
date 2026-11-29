@@ -13,7 +13,7 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 - **Neuer Zähler** `pubpot.logins` (success, failed, cancelled), ab dem Start mit 0. Rate-Limit für den Login-Start.
 - **25 neue Tests** gegen ein nachgebautes Twitch (`FakeTwitch`). Darunter manipulierte Tokens, ein gefälschter Rücksprung und ein Log ohne Kontodaten.
 - **Stolperstein:** Der Handler löscht Claims namens `iat`. Die Login-Zeit heißt deshalb `signed_in_at`.
-- **Gegen das echte Twitch geprüft:** Discovery geladen, Twitch nimmt Client-ID und Rücksprungadresse an (Weiterleitung zur Login-Seite). Den Login mit Passwort macht der Nutzer selbst.
+- **Gegen das echte Twitch geprüft:** Discovery geladen, Twitch nimmt Client-ID und Rücksprungadresse an. Der Nutzer hat sich im Docker-Stack echt angemeldet: Kanal, E-Mail-Adresse und „von Twitch bestätigt“ wurden angezeigt. Damit funktionieren auch PKCE und der Tausch des Codes bei Twitch.
 - **Stand:** 456 Tests.
 
 ## 2026-11-27 · Phase 8 geplant, VPS wird Phase 9

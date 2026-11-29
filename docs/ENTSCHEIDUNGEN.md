@@ -404,7 +404,7 @@ Zwei Funde aus der Abnahme 5.8.
 **Getestet:**
 - Gegen ein nachgebautes Twitch: normaler Ablauf und 8 Arten manipulierter oder kaputter Antworten.
 - Gefälschter Rücksprung, Abbrechen, Abmelden, offene Weiterleitung, Trennung vom Admin-Login, Log ohne persönliche Daten, Rate-Limit, Zähler.
-- Gegen das echte Twitch: Discovery geladen, Twitch nimmt Client-ID und Rücksprungadresse an.
+- Gegen das echte Twitch: Login des Nutzers im Docker-Stack erfolgreich, inklusive PKCE, Tausch des Codes und bestätigter E-Mail-Adresse.
 
 ## E-061 · Erst Twitch-Login und Spiele von Steam, der VPS kommt danach als Phase 9
 **Entscheidung (27.11.):** Bevor wir auf den VPS gehen, kommen Features und Feinschliff: ein echter Twitch-Login für Creator und Spiele von Steam als erster Katalog-Entwurf. Die neue Phase heißt **Phase 8**. Die bisher geplante Phase „VPS und CD“ heißt jetzt **Phase 9**, ihre Schritte heißen 9.1 bis 9.10, und sie wartet auf deinen Start.
