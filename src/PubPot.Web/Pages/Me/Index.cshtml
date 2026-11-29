@@ -1,0 +1,66 @@
+@page
+@model PubPot.Web.Pages.Me.IndexModel
+@using static PubPot.Web.Pages.Me.IndexModel
+@{
+    ViewData["Title"] = L["Page.Title"];
+    ViewData["NoIndex"] = true;
+    var notice = Model.Message switch
+    {
+        Notice.LoginFailed => L["Notice.Failed"].Value,
+        Notice.LoginCancelled => L["Notice.Cancelled"].Value,
+        Notice.LoggedOut => L["Notice.LoggedOut"].Value,
+        _ => null,
+    };
+}
+
+<div class="container page-header">
+    <h1>@L["Heading"]</h1>
+
+    @if (notice is not null)
+    {
+        <p class="lead" role="status">@notice</p>
+    }
+
+    @if (Model.Creator is { } creator)
+    {
+        <p class="lead">@L["SignedIn", creator.DisplayName]</p>
+    }
+    else
+    {
+        <p class="lead">@L["Intro"]</p>
+        <a class="btn btn-primary" href="@Model.LoginUrl">@L["Login.Button"]</a>
+    }
+</div>
+
+<div class="container prose">
+    @if (Model.Creator is { } me)
+    {
+        <dl>
+            <dt>@L["Channel"]</dt>
+            <dd><a href="@me.ChannelUrl" rel="noopener noreferrer">twitch.tv/@me.Login</a></dd>
+            <dt>@L["Email"]</dt>
+            <dd>
+                @if (me.Email is { } email)
+                {
+                    @email
+                    @(" ")
+                    @(me.EmailVerified ? L["Email.Verified"] : L["Email.Unverified"])
+                }
+                else
+                {
+                    @L["Email.None"]
+                }
+            </dd>
+        </dl>
+        <p>@L["Soon"]</p>
+        <p>@L["Data.SignedIn"]</p>
+        <form method="post" asp-page-handler="Logout">
+            <button type="submit" class="btn btn-secondary">@L["Logout.Button"]</button>
+        </form>
+    }
+    else
+    {
+        <p>@L["Data.Login"]</p>
+        <p>@L["NoTwitch"] <a asp-page="/Signup/Creator" asp-route-culture="@Lang.Code">@L["NoTwitch.Link"]</a></p>
+    }
+</div>

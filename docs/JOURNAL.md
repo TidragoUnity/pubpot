@@ -5,6 +5,18 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-29 · Schritt 8.1 – Twitch-Login, die Technik
+- **Login für Creator mit Twitch** über OpenID Connect, mit eigenem Cookie getrennt vom Admin (E-062).
+  - Start unter `/{de|en}/login/twitch`, Rücksprung `/signin-twitch`.
+  - Seite „Mein Bereich“ (`/de/me`) zeigt Kanal und E-Mail-Adresse, mit Abmelden. Ab 8.3 kommen die eigenen Daten dazu.
+- **Ohne Zugangsdaten aus** (404). Konfiguration über `TwitchLogin__ClientId` und `TwitchLogin__ClientSecret` in Compose, `.env.example` und README. Für `dotnet run` zusätzlich `https://localhost:5081`.
+- **Neuer Zähler** `pubpot.logins` (success, failed, cancelled), ab dem Start mit 0. Rate-Limit für den Login-Start.
+- **25 neue Tests** gegen ein nachgebautes Twitch (`FakeTwitch`). Darunter manipulierte Tokens, ein gefälschter Rücksprung und ein Log ohne Kontodaten.
+- **Stolperstein:** Der Handler löscht Claims namens `iat`. Die Login-Zeit heißt deshalb `signed_in_at`.
+- **Gegen das echte Twitch geprüft:** Discovery geladen, Twitch nimmt Client-ID und Rücksprungadresse an. Der Nutzer hat sich im Docker-Stack echt angemeldet: Kanal, E-Mail-Adresse und „von Twitch bestätigt“ wurden angezeigt. Damit funktionieren auch PKCE und der Tausch des Codes bei Twitch.
+- **CodeQL** meldete eine ungeprüfte Weiterleitung (#4): Die Sprache im Ziel kam aus der Anfrage. Sie war geprüft, CodeQL sah das aber nicht. Jetzt landet nur noch ein fester Wert aus der Liste der Sprachen in der Adresse (`SupportedCultures.Canonical`), mit Tests.
+- **Stand:** 470 Tests.
+
 ## 2026-11-27 · Phase 8 geplant, VPS wird Phase 9
 - **VPS und CD fein geplant** (jetzt Phase 9, Schritte 9.1 bis 9.10), dazu die Rückfragen F-022 bis F-028.
   - Beantwortet: Totmannschalter bei healthchecks.io (F-026) und Vorschau-Modus mit Passwort bis zum Go-live (F-028), festgehalten in E-060.

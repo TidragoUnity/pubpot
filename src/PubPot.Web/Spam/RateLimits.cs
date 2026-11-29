@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using PubPot.Web.Admin;
+using PubPot.Web.Creators;
 
 namespace PubPot.Web.Spam;
 
@@ -19,23 +20,29 @@ public static class RateLimits
     /// <summary>Login-Versuche im Admin-Bereich, zusätzlich zur Sperre des Kontos (E-026).</summary>
     public const string AdminLogin = "admin-login";
 
-    public static IServiceCollection AddFormRateLimiting(this IServiceCollection services, SpamOptions spam, AdminOptions admin) =>
+    public static IServiceCollection AddFormRateLimiting(
+        this IServiceCollection services, SpamOptions spam, AdminOptions admin, TwitchLoginOptions twitch) =>
         services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             o.AddPolicy(FormPosts, context => PostsPerIp(context, spam.MaxPostsPerWindow, spam.Window));
             o.AddPolicy(AdminLogin, context => PostsPerIp(context, admin.LoginPostsPerWindow, admin.LoginWindow));
+            // Start des Twitch-Logins ist ein GET (Link), deshalb hier jede Anfrage zählen.
+            o.AddPolicy(CreatorAuth.RateLimitPolicy, context => RequestsPerIp(context, twitch.LoginsPerWindow, twitch.LoginWindow));
         });
 
     private static RateLimitPartition<string> PostsPerIp(HttpContext context, int limit, TimeSpan window) =>
         HttpMethods.IsPost(context.Request.Method)
-            ? RateLimitPartition.GetFixedWindowLimiter(
-                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = limit,
-                    Window = window,
-                    QueueLimit = 0,
-                })
+            ? RequestsPerIp(context, limit, window)
             : RateLimitPartition.GetNoLimiter("get");
+
+    private static RateLimitPartition<string> RequestsPerIp(HttpContext context, int limit, TimeSpan window) =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = limit,
+                Window = window,
+                QueueLimit = 0,
+            });
 }

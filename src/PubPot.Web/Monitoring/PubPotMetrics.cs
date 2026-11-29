@@ -1,4 +1,5 @@
 using System.Diagnostics.Metrics;
+using PubPot.Web.Creators;
 using PubPot.Web.Data;
 
 namespace PubPot.Web.Monitoring;
@@ -23,6 +24,7 @@ public sealed class PubPotMetrics
     private readonly Counter<long> _mailsSent;
     private readonly Counter<long> _mailsFailed;
     private readonly Counter<long> _cleanupDeleted;
+    private readonly Counter<long> _logins;
 
     public PubPotMetrics(IMeterFactory meterFactory)
     {
@@ -39,6 +41,8 @@ public sealed class PubPotMetrics
             "Fehlgeschlagene Versandversuche (die Mail wird später erneut versucht).");
         _cleanupDeleted = meter.CreateCounter<long>("pubpot.cleanup.deleted", "{item}",
             "Vom Aufräumen gelöschte Einträge, nach Typ.");
+        _logins = meter.CreateCounter<long>("pubpot.logins", "{login}",
+            "Logins von Creatorn mit Twitch, nach Ergebnis: success, failed, cancelled.");
     }
 
     public void SignupSaved(SignupKind kind) => _signups.Add(1, Kind(kind));
@@ -48,6 +52,8 @@ public sealed class PubPotMetrics
     public void SpamDropped(SpamReason reason) => _spam.Add(1, Reason(reason));
 
     public void MailSent() => _mailsSent.Add(1);
+
+    public void Login(LoginResult result) => _logins.Add(1, Result(result));
 
     public void MailFailed() => _mailsFailed.Add(1);
 
@@ -83,6 +89,11 @@ public sealed class PubPotMetrics
         {
             _cleanupDeleted.Add(0, Type(type));
         }
+
+        foreach (var result in Enum.GetValues<LoginResult>())
+        {
+            _logins.Add(0, Result(result));
+        }
     }
 
     private static KeyValuePair<string, object?> Kind(SignupKind kind) =>
@@ -96,6 +107,13 @@ public sealed class PubPotMetrics
     });
 
     private static KeyValuePair<string, object?> Type(string type) => new("type", type);
+
+    private static KeyValuePair<string, object?> Result(LoginResult result) => new("result", result switch
+    {
+        LoginResult.Success => "success",
+        LoginResult.Cancelled => "cancelled",
+        _ => "failed",
+    });
 }
 
 /// <summary>Feste Werte für das Label <c>type</c> von <c>pubpot.cleanup.deleted</c>.</summary>

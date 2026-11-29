@@ -103,6 +103,9 @@ services:
       Admin__PasswordHash: ${Admin__PasswordHash:-}
       Notifications__Email: ${Notifications__Email:-}
       Notifications__DiscordWebhookUrl: ${Notifications__DiscordWebhookUrl:-}
+      # Login für Creator mit Twitch (E-062). Eigene Twitch-App, nie die Zugangsdaten des Workers. Leer = aus.
+      TwitchLogin__ClientId: ${TwitchLogin__ClientId:-}
+      TwitchLogin__ClientSecret: ${TwitchLogin__ClientSecret:-}
     depends_on:
       db:
         condition: service_healthy

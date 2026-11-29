@@ -379,6 +379,35 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-062 · Twitch-Login über OpenID Connect, eigenes Cookie, nichts gespeichert (8.1)
+**Entscheidungen:**
+- **OpenID Connect mit dem offiziellen Paket von Microsoft** (`Microsoft.AspNetCore.Authentication.OpenIdConnect`) statt eines Twitch-Pakets von Dritten. OpenID Connect ist der Standard hinter „Anmelden mit …“ (Google, Microsoft, Apple). Was du hier lernst, gilt überall.
+- **Was geprüft wird:**
+  - Das ID-Token: Signatur über die Schlüssel von Twitch, Aussteller, Empfänger (unsere Client-ID), Ablauf und Nonce.
+  - Dazu `state` gegen untergeschobene Rücksprünge und PKCE: Der Code ist ohne den geheimen Verifier wertlos.
+  - Danach einmal `/helix/users` mit dem Token. Die ID muss mit der aus dem signierten Token übereinstimmen.
+- **Login-Name über die Schnittstelle:** Das ID-Token enthält nur den Anzeigenamen. Der Login-Name (Teil von `twitch.tv/…`) kann davon abweichen, etwa bei Namen in anderen Schriften.
+- **Eigenes Cookie `__Host-pubpot-creator`, getrennt vom Admin:**
+  - `SameSite=Lax` statt `Strict`, weil das Cookie beim Rücksprung von twitch.tv entsteht. Ändernde Aktionen sind POST mit Antiforgery-Token.
+  - Sitzung 8 Stunden ohne Aktivität, höchstens 24 Stunden, endet mit dem Browser.
+- **Nichts gespeichert:** Im Cookie stehen Twitch-ID, Login-Name, Anzeigename und E-Mail-Adresse. Zugangs-Tokens werden verworfen (`SaveTokens = false`). In die Datenbank kommt erst etwas mit der Anmeldung als Creator (8.2).
+- **Rücksprungadresse aus `Site:BaseUrl`**, wie bei Links in Mails, nie aus dem Host-Header. Twitch akzeptiert nur `https`. Für `dotnet run` gibt es deshalb zusätzlich `https://localhost:5081`.
+- **Aus ohne Zugangsdaten:** Ohne `TwitchLogin__ClientId` und `TwitchLogin__ClientSecret` gibt es den Handler gar nicht, `/de/me` und `/de/login/twitch` antworten mit 404. Nur einer von beiden gesetzt verhindert den Start (Kopierfehler).
+- **Fehler:**
+  - Abbrechen bei Twitch zeigt einen Hinweis.
+  - Jeder andere Fehler zeigt „hat nicht geklappt“. Ins Log kommt nur die Art des Fehlers, nie Code, Token oder Kontodaten.
+  - Zähler `pubpot.logins` nach Ergebnis, ab dem Start mit 0 (E-059).
+- **Rate-Limit** für den Start des Logins: 20 pro IP in 10 Minuten. Jeder Start erzeugt Cookies und einen Aufruf bei Twitch.
+
+**Gefunden von CodeQL (#4):** Das Ziel einer Weiterleitung enthielt die Sprache aus der Anfrage. Sie war zwar geprüft, aber die Eingabe selbst landete in der Adresse. Jetzt kommt nur ein fester Wert aus `SupportedCultures.All` hinein (`Canonical`). Lieber so beheben als die Meldung wegklicken: Dann bleibt es auch bei späteren Änderungen sicher.
+
+**Gefunden beim Bauen:** Der OpenID-Connect-Handler löscht nach der Prüfung Claims mit bestimmten Namen, darunter `iat`. Die eigene Login-Zeit heißt deshalb `signed_in_at`. Ein Test hätte die Sitzung sonst nie als gültig erkannt.
+
+**Getestet:**
+- Gegen ein nachgebautes Twitch: normaler Ablauf und 8 Arten manipulierter oder kaputter Antworten.
+- Gefälschter Rücksprung, Abbrechen, Abmelden, offene Weiterleitung, Trennung vom Admin-Login, Log ohne persönliche Daten, Rate-Limit, Zähler.
+- Gegen das echte Twitch: Login des Nutzers im Docker-Stack erfolgreich, inklusive PKCE, Tausch des Codes und bestätigter E-Mail-Adresse.
+
 ## E-061 · Erst Twitch-Login und Spiele von Steam, der VPS kommt danach als Phase 9
 **Entscheidung (27.11.):** Bevor wir auf den VPS gehen, kommen Features und Feinschliff: ein echter Twitch-Login für Creator und Spiele von Steam als erster Katalog-Entwurf. Die neue Phase heißt **Phase 8**. Die bisher geplante Phase „VPS und CD“ heißt jetzt **Phase 9**, ihre Schritte heißen 9.1 bis 9.10, und sie wartet auf deinen Start.
 - **Warum:** Ohne Server lässt sich Phase 9 nicht durchgängig testen, ihre Teile lägen bis zum Umzug ungenutzt herum. Login und Katalog zeigen dagegen sofort, wohin die Seite sich entwickeln soll.

@@ -11,12 +11,12 @@ Ich ergänze die Liste, sobald im Projekt etwas Neues dazukommt.
 - [ ] GitHub → Settings → Emails: „Keep my email addresses private“ und „Block command line pushes that expose my email“ aktivieren
 
 ## Für Phase 8 (Twitch-Login)
-- [ ] **Vor Schritt 8.1:** Eine neue Twitch-App nur für den Login anlegen, **nicht** die App deiner Studie verwenden (F-001). https://dev.twitch.tv/console/apps → „Register Your Application“:
+- [x] **Vor Schritt 8.1:** Eine neue Twitch-App nur für den Login anlegen, **nicht** die App deiner Studie verwenden (F-001). https://dev.twitch.tv/console/apps → „Register Your Application“:
   - Name **„PubPot Dev“** (Twitch-weit eindeutig, darf „Twitch“ nicht enthalten; falls vergeben: „PubPot Games Dev“). Für Production kommt später eine zweite App „PubPot“ (F-027)
   - OAuth Redirect URLs (Twitch nimmt nur `https`): `https://localhost/signin-twitch` (Docker über Caddy) und `https://localhost:5081/signin-twitch` (`dotnet run` mit dem Entwicklungszertifikat von .NET, kommt in 8.1)
   - Das Client-Secret zeigt Twitch nur einmal. Später gibt es nur „New Secret“, und das alte wird damit ungültig
   - Kategorie „Website Integration“, Client-Typ „Confidential“
-  - Client-ID und Client-Secret in `deploy/.env` als `TwitchLogin__ClientId` und `TwitchLogin__ClientSecret` eintragen (für `dotnet run` per `dotnet user-secrets`, Anleitung folgt in 8.1). Nie ins Repo
+  - Client-ID und Client-Secret in `deploy/.env` als `TwitchLogin__ClientId` und `TwitchLogin__ClientSecret` eintragen (für `dotnet run` per `dotnet user-secrets`, siehe README „Login für Creator mit Twitch“). Nie ins Repo
 
 ## Bis Phase 6 (CI) bzw. 9 (CD)
 - [x] GitHub-Repo angelegt (öffentlich) und gepusht: https://github.com/TidragoUnity/pubpot

@@ -48,7 +48,7 @@ public sealed class MetricsStartTests
     {
         var measured = await MeasurementsAfterStartAsync(
             "pubpot.signups", "pubpot.signups.confirmed", "pubpot.signups.spam",
-            "pubpot.mails.sent", "pubpot.mails.failed", "pubpot.cleanup.deleted");
+            "pubpot.mails.sent", "pubpot.mails.failed", "pubpot.cleanup.deleted", "pubpot.logins");
 
         Assert.Equal(["creator", "developer"], Labels(measured["pubpot.signups"], "kind"));
         Assert.Equal(["creator", "developer"], Labels(measured["pubpot.signups.confirmed"], "kind"));
@@ -56,5 +56,6 @@ public sealed class MetricsStartTests
         Assert.Equal(0, Assert.Single(measured["pubpot.mails.sent"]).Value);
         Assert.Equal(0, Assert.Single(measured["pubpot.mails.failed"]).Value);
         Assert.Equal(CleanupType.All.Order(StringComparer.Ordinal), Labels(measured["pubpot.cleanup.deleted"], "type"));
+        Assert.Equal(["cancelled", "failed", "success"], Labels(measured["pubpot.logins"], "result"));
     }
 }
