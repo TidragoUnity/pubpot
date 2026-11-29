@@ -36,7 +36,7 @@ Am Ende jeder Sitzung die Abschnitte **Stand** und **Nächste Aufgabe** aktualis
   - Dienst `backup` nachts mit `scripts/restore.sh` (E-056). Restore-Test im Smoke-Test (E-057).
   - Abnahme: jeder Alarm ausgelöst, Mails in Mailpit (E-058). Die README hat den Abschnitt „Monitoring, Alarme und Backups“.
   - 7.10: Eigene Zähler starten mit 0, damit `increase()` das erste Ereignis sieht. „Anmeldungen pro Tag“ als Tagesbalken (E-059).
-- 456 Tests, 15 Regel-Tests, Smoke-Test mit 25 Prüfungen, 5 Migrationen.
+- 470 Tests, 15 Regel-Tests, Smoke-Test mit 25 Prüfungen, 5 Migrationen.
 - **Phase 8 läuft** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061). 8.1 fertig: Login mit Twitch für Creator (E-062). **VPS und CD sind jetzt Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
 - **Offene Rückfragen:** nur zurückgestellte für Phase 9 (F-022 bis F-025, F-027). Ideen für nach V1 stehen in `docs/IDEEN.md` (I-01 bis I-04).
 

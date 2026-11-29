@@ -280,6 +280,32 @@ public sealed class TwitchLoginTests : IClassFixture<TwitchLoginWebFactory>
     }
 }
 
+/// <summary>Ziele von Weiterleitungen bestehen nur aus festen Werten (CodeQL cs/web/unvalidated-url-redirection).</summary>
+public sealed class CreatorRedirectTests
+{
+    [Theory]
+    [InlineData("de", "/de/me")]
+    [InlineData("EN", "/en/me")]
+    [InlineData("fr", "/de/me")]
+    [InlineData("evil.example", "/de/me")]
+    [InlineData("/\\evil.example", "/de/me")]
+    [InlineData(null, "/de/me")]
+    public void My_area_path_only_uses_known_languages(string? culture, string expected) =>
+        Assert.Equal(expected, CreatorAuth.MyAreaPath(culture));
+
+    [Theory]
+    [InlineData("/de/signup/creator", true)]
+    [InlineData("/", true)]
+    [InlineData("//evil.example", false)]
+    [InlineData("/\\evil.example", false)]
+    [InlineData("https://evil.example", false)]
+    [InlineData("de/me", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void Only_local_paths_are_return_targets(string? path, bool local) =>
+        Assert.Equal(local, CreatorAuth.IsLocalPath(path));
+}
+
 /// <summary>Ohne Zugangsdaten gibt es weder den Login noch „Mein Bereich“. Halbe Zugangsdaten verhindern den Start.</summary>
 public sealed class TwitchLoginDisabledTests(PubPotWebFactory factory) : IClassFixture<PubPotWebFactory>
 {

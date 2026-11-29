@@ -107,12 +107,13 @@ public static class CreatorAuth
                     }
 
                     // Nur Pfade dieser Seite, sonst wäre der Login eine offene Weiterleitung auf fremde Seiten.
-                    var target = IsLocalPath(returnUrl) ? returnUrl! : MyAreaPath(culture.ToLowerInvariant());
+                    var target = IsLocalPath(returnUrl) ? returnUrl! : MyAreaPath(culture);
                     return Results.Challenge(new AuthenticationProperties { RedirectUri = target }, [TwitchScheme]);
                 })
             .RequireRateLimiting(RateLimitPolicy);
 
-    public static string MyAreaPath(string culture) => $"/{culture}/me";
+    /// <summary>„/de/me“ oder „/en/me“. Unbekannte Sprachen werden zu Deutsch, die Eingabe landet nie in der Adresse.</summary>
+    public static string MyAreaPath(string? culture) => $"/{SupportedCultures.Canonical(culture) ?? SupportedCultures.Default}/me";
 
     /// <summary>„/de/…“, aber nicht „//fremde.seite“ oder „/\fremde.seite“ (Browser lesen beides als fremde Adresse).</summary>
     public static bool IsLocalPath(string? path) =>
@@ -246,13 +247,9 @@ public static class CreatorAuth
     }
 
     /// <summary>Sprache aus dem Ziel („/en/…“), sonst die gewählte oder die Browsersprache.</summary>
-    private static string CultureOf(HttpContext context, string? path)
-    {
-        var first = path?.TrimStart('/').Split('/', 2)[0];
-        return first is not null && SupportedCultures.IsSupported(first)
-            ? first.ToLowerInvariant()
-            : LanguagePreference.Resolve(context);
-    }
+    private static string? CultureOf(HttpContext context, string? path) =>
+        SupportedCultures.Canonical(path?.TrimStart('/').Split('/', 2)[0])
+        ?? SupportedCultures.Canonical(LanguagePreference.Resolve(context));
 }
 
 /// <summary>Der angemeldete Creator, wie er im Cookie steht.</summary>

@@ -399,6 +399,8 @@ Zwei Funde aus der Abnahme 5.8.
   - Zähler `pubpot.logins` nach Ergebnis, ab dem Start mit 0 (E-059).
 - **Rate-Limit** für den Start des Logins: 20 pro IP in 10 Minuten. Jeder Start erzeugt Cookies und einen Aufruf bei Twitch.
 
+**Gefunden von CodeQL (#4):** Das Ziel einer Weiterleitung enthielt die Sprache aus der Anfrage. Sie war zwar geprüft, aber die Eingabe selbst landete in der Adresse. Jetzt kommt nur ein fester Wert aus `SupportedCultures.All` hinein (`Canonical`). Lieber so beheben als die Meldung wegklicken: Dann bleibt es auch bei späteren Änderungen sicher.
+
 **Gefunden beim Bauen:** Der OpenID-Connect-Handler löscht nach der Prüfung Claims mit bestimmten Namen, darunter `iat`. Die eigene Login-Zeit heißt deshalb `signed_in_at`. Ein Test hätte die Sitzung sonst nie als gültig erkannt.
 
 **Getestet:**

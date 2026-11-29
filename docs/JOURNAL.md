@@ -14,7 +14,8 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 - **25 neue Tests** gegen ein nachgebautes Twitch (`FakeTwitch`). Darunter manipulierte Tokens, ein gefälschter Rücksprung und ein Log ohne Kontodaten.
 - **Stolperstein:** Der Handler löscht Claims namens `iat`. Die Login-Zeit heißt deshalb `signed_in_at`.
 - **Gegen das echte Twitch geprüft:** Discovery geladen, Twitch nimmt Client-ID und Rücksprungadresse an. Der Nutzer hat sich im Docker-Stack echt angemeldet: Kanal, E-Mail-Adresse und „von Twitch bestätigt“ wurden angezeigt. Damit funktionieren auch PKCE und der Tausch des Codes bei Twitch.
-- **Stand:** 456 Tests.
+- **CodeQL** meldete eine ungeprüfte Weiterleitung (#4): Die Sprache im Ziel kam aus der Anfrage. Sie war geprüft, CodeQL sah das aber nicht. Jetzt landet nur noch ein fester Wert aus der Liste der Sprachen in der Adresse (`SupportedCultures.Canonical`), mit Tests.
+- **Stand:** 470 Tests.
 
 ## 2026-11-27 · Phase 8 geplant, VPS wird Phase 9
 - **VPS und CD fein geplant** (jetzt Phase 9, Schritte 9.1 bis 9.10), dazu die Rückfragen F-022 bis F-028.
