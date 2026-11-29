@@ -5,6 +5,22 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-29 · Schritt 8.4 – Spiele von Steam laden
+- **Import über die Store-Schnittstelle von Steam** (E-065):
+  - Texte auf Deutsch und Englisch, Genres, Release, Preis, Entwickler, Bewertungen.
+  - Titelbild und 4 Screenshots in der Datenbank (Migration Nr. 7, zwei neue Tabellen).
+  - Twitch-Kategorie über die Twitch-Schnittstelle.
+- **Admin-Seite „Spiele“** (`/admin/games`): App-IDs oder Steam-Links laden (höchstens 10), aktualisieren, löschen, Twitch-Kategorie korrigieren. Bilder unter `/admin/games/images/<id>` nur für den Admin.
+- **Befehl** `import-steam 730 570 …` für Testdaten.
+- **Sicherheit:**
+  - Bilder nur per https von `*.steamstatic.com`, ohne Weiterleitungen, nur echte Bildtypen bis 2 MB (Schutz vor SSRF).
+  - Ergebnis-Hinweise nur aus festen Codes.
+- **Gefunden:** EF Core hielt neue Bilder mit selbst vergebener ID für vorhandene Zeilen (UPDATE statt INSERT). Jetzt werden sie ausdrücklich als neu markiert.
+- **Tests:** `FakeSteam` mit ausgedachten Texten (nichts von Valve im Repo), das nachgebaute Twitch kennt jetzt auch Kategorien. 33 neue Tests.
+- **Echt im lokalen Stack importiert:** CS2, Dota 2, Stardew Valley, Hollow Knight und Balatro, 300 bis 550 KB Bilder pro Spiel. CS2 fand keine Twitch-Kategorie (heißt dort „Counter-Strike“), dafür gibt es die Korrektur.
+- **Screenshot** der Admin-Seite (gerendert in der Test-App mit echten Steam-Bildern). Nebenbei bestätigt: Die strenge CSP blockt eingebettete `data:`-Bilder.
+- **Stand:** 522 Tests, 7 Migrationen.
+
 ## 2026-11-29 · Schritt 8.3 – „Mein Bereich“ für Creator
 - **„Mein Bereich“** (`/de/me`) zeigt die eigene Anmeldung (E-064):
   - Status: bestätigt am … / noch nicht bestätigt / Änderung wartet auf Bestätigung.

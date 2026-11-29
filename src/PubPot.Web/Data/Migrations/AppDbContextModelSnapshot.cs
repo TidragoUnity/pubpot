@@ -262,6 +262,145 @@ namespace PubPot.Web.Data.Migrations
                     b.ToTable("signup_confirmations", (string)null);
                 });
 
+            modelBuilder.Entity("PubPot.Web.Data.SteamGame", b =>
+                {
+                    b.Property<long>("AppId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("app_id");
+
+                    b.Property<bool>("ComingSoon")
+                        .HasColumnType("boolean")
+                        .HasColumnName("coming_soon");
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("Developers")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("developers");
+
+                    b.Property<string>("GenresDe")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("genres_de");
+
+                    b.Property<string>("GenresEn")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("genres_en");
+
+                    b.Property<DateTimeOffset>("ImportedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("imported_at");
+
+                    b.Property<bool>("IsFree")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_free");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<int?>("PriceCents")
+                        .HasColumnType("integer")
+                        .HasColumnName("price_cents");
+
+                    b.Property<string>("Publishers")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("publishers");
+
+                    b.Property<int?>("Recommendations")
+                        .HasColumnType("integer")
+                        .HasColumnName("recommendations");
+
+                    b.Property<string>("ReleaseDate")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("release_date");
+
+                    b.Property<string>("ShortDescriptionDe")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("short_description_de");
+
+                    b.Property<string>("ShortDescriptionEn")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("short_description_en");
+
+                    b.Property<string>("TwitchCategoryId")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("twitch_category_id");
+
+                    b.Property<string>("TwitchCategoryName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("twitch_category_name");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("Website")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("website");
+
+                    b.HasKey("AppId")
+                        .HasName("pk_steam_games");
+
+                    b.ToTable("steam_games", (string)null);
+                });
+
+            modelBuilder.Entity("PubPot.Web.Data.SteamGameImage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("AppId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("app_id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("content_type");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("data");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.HasKey("Id")
+                        .HasName("pk_steam_game_images");
+
+                    b.HasIndex("AppId", "Kind", "Position")
+                        .IsUnique()
+                        .HasDatabaseName("ix_steam_game_images_app_id_kind_position");
+
+                    b.ToTable("steam_game_images", (string)null);
+                });
+
             modelBuilder.Entity("PubPot.Web.Data.CreatorSignup", b =>
                 {
                     b.HasBaseType("PubPot.Web.Data.Signup");
@@ -370,6 +509,21 @@ namespace PubPot.Web.Data.Migrations
                         .HasConstraintName("fk_signup_confirmations_signups_signup_id");
 
                     b.Navigation("Signup");
+                });
+
+            modelBuilder.Entity("PubPot.Web.Data.SteamGameImage", b =>
+                {
+                    b.HasOne("PubPot.Web.Data.SteamGame", null)
+                        .WithMany("Images")
+                        .HasForeignKey("AppId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_steam_game_images_steam_games_app_id");
+                });
+
+            modelBuilder.Entity("PubPot.Web.Data.SteamGame", b =>
+                {
+                    b.Navigation("Images");
                 });
 #pragma warning restore 612, 618
         }

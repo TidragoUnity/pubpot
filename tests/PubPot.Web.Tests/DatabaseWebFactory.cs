@@ -27,6 +27,9 @@ public sealed class DatabaseWebFactory : WebApplicationFactory<Program>, IAsyncL
     /// <summary>Nachgebautes Twitch: Der Login für Creator ist in diesen Tests an (Schritt 8.2).</summary>
     public FakeTwitch Twitch { get; } = new();
 
+    /// <summary>Nachgebauter Steam-Shop für den Import von Spielen (Schritt 8.4).</summary>
+    public FakeSteam Steam { get; } = new();
+
     /// <summary>Log-Einträge der App, nur zwischen <c>Logs.Start()</c> und <c>Logs.Stop()</c>.</summary>
     public LogCapture Logs { get; } = new();
 
@@ -45,6 +48,7 @@ public sealed class DatabaseWebFactory : WebApplicationFactory<Program>, IAsyncL
         builder.UseSetting("ConnectionStrings:Default", ConnectionString);
         TestSettings.Apply(builder);
         Twitch.UseIn(builder);
+        Steam.UseIn(builder);
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEmailTransport>(Mail);
@@ -58,9 +62,10 @@ public sealed class DatabaseWebFactory : WebApplicationFactory<Program>, IAsyncL
     {
         Mail.Reset();
         Twitch.Reset();
+        Steam.Reset();
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        await db.Database.ExecuteSqlRawAsync("TRUNCATE signups, signup_confirmations, outbox_emails CASCADE");
+        await db.Database.ExecuteSqlRawAsync("TRUNCATE signups, signup_confirmations, outbox_emails, steam_games, steam_game_images CASCADE");
     }
 
     /// <summary>Führt Code mit einem frischen DbContext aus, z. B. um in Tests die Datenbank zu prüfen.</summary>

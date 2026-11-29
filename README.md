@@ -338,6 +338,26 @@ Was die App von Twitch bekommt: Twitch-ID, Login-Name, Anzeigename und E-Mail-Ad
 bestätigt hat). Das steht nur im Login-Cookie `__Host-pubpot-creator`. Gespeichert wird erst mit der Anmeldung als
 Creator (ab Schritt 8.2). Zugangs-Tokens von Twitch verwirft die App sofort.
 
+### Spiele von Steam (Katalog-Entwurf, nur Admin)
+
+Unter `/admin/games` lädt der Admin Spiele aus dem Steam-Shop: App-ID oder Steam-Link eingeben, höchstens 10 auf
+einmal (E-065). Texte kommen auf Deutsch und Englisch, Titelbild und 4 Screenshots landen in der Datenbank. Die
+Twitch-Kategorie sucht die App über den Namen (nur mit Twitch-Login, siehe oben). Passt sie nicht, lässt sich die ID
+von Hand setzen.
+
+Testdaten von der Kommandozeile:
+
+```bash
+dotnet run --project src/PubPot.Web -- import-steam 730 570 413150 367520 2379780
+# im Docker-Stack:
+cd deploy && docker compose exec web dotnet PubPot.Web.dll import-steam 730 570 413150 367520 2379780
+```
+
+| Einstellung | Umgebungsvariable | Bedeutung |
+|---|---|---|
+| `Steam:DelayBetweenApps` | `Steam__DelayBetweenApps` | Pause zwischen zwei Spielen, Standard `00:00:01.5` (Limit von Steam) |
+| `Steam:MaxScreenshots` / `Steam:MaxImageBytes` | `Steam__MaxScreenshots` / `Steam__MaxImageBytes` | Standard 4 Screenshots, höchstens 2 MB pro Bild |
+
 ### Hinweise auf neue Anmeldungen (optional)
 
 | Einstellung | Umgebungsvariable | Bedeutung |

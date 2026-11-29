@@ -1,6 +1,7 @@
 using System.Diagnostics.Metrics;
 using PubPot.Web.Creators;
 using PubPot.Web.Data;
+using PubPot.Web.Games;
 
 namespace PubPot.Web.Monitoring;
 
@@ -25,6 +26,7 @@ public sealed class PubPotMetrics
     private readonly Counter<long> _mailsFailed;
     private readonly Counter<long> _cleanupDeleted;
     private readonly Counter<long> _logins;
+    private readonly Counter<long> _steamImports;
 
     public PubPotMetrics(IMeterFactory meterFactory)
     {
@@ -43,6 +45,8 @@ public sealed class PubPotMetrics
             "Vom Aufräumen gelöschte Einträge, nach Typ.");
         _logins = meter.CreateCounter<long>("pubpot.logins", "{login}",
             "Logins von Creatorn mit Twitch, nach Ergebnis: success, failed, cancelled.");
+        _steamImports = meter.CreateCounter<long>("pubpot.steam.imports", "{game}",
+            "Importe von Steam, nach Ergebnis: imported, updated, not_found, not_a_game, failed.");
     }
 
     public void SignupSaved(SignupKind kind) => _signups.Add(1, Kind(kind));
@@ -54,6 +58,8 @@ public sealed class PubPotMetrics
     public void MailSent() => _mailsSent.Add(1);
 
     public void Login(LoginResult result) => _logins.Add(1, Result(result));
+
+    public void SteamImport(SteamImportResult result) => _steamImports.Add(1, Result(result));
 
     public void MailFailed() => _mailsFailed.Add(1);
 
@@ -94,6 +100,11 @@ public sealed class PubPotMetrics
         {
             _logins.Add(0, Result(result));
         }
+
+        foreach (var result in Enum.GetValues<SteamImportResult>())
+        {
+            _steamImports.Add(0, Result(result));
+        }
     }
 
     private static KeyValuePair<string, object?> Kind(SignupKind kind) =>
@@ -107,6 +118,15 @@ public sealed class PubPotMetrics
     });
 
     private static KeyValuePair<string, object?> Type(string type) => new("type", type);
+
+    private static KeyValuePair<string, object?> Result(SteamImportResult result) => new("result", result switch
+    {
+        SteamImportResult.Imported => "imported",
+        SteamImportResult.Updated => "updated",
+        SteamImportResult.NotFound => "not_found",
+        SteamImportResult.NotAGame => "not_a_game",
+        _ => "failed",
+    });
 
     private static KeyValuePair<string, object?> Result(LoginResult result) => new("result", result switch
     {

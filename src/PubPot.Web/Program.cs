@@ -13,6 +13,7 @@ using PubPot.Web.Creators;
 using PubPot.Web.Data;
 using PubPot.Web.Email;
 using PubPot.Web.Forms;
+using PubPot.Web.Games;
 using PubPot.Web.Localization;
 using PubPot.Web.Monitoring;
 using PubPot.Web.Notifications;
@@ -162,6 +163,21 @@ builder.Services.AddCreatorAuthentication(builder.Configuration);
 // „Mein Bereich“: eigene Anmeldung ansehen, herunterladen, löschen (Schritt 8.3, E-064).
 builder.Services.AddScoped<CreatorAccount>();
 
+// --- Spiele von Steam, Katalog-Entwurf im Admin-Bereich (Schritt 8.4, E-065) ---
+builder.Services.AddOptions<SteamOptions>().Bind(builder.Configuration.GetSection(SteamOptions.SectionName));
+builder.Services.AddHttpClient<SteamStoreClient>(c =>
+    {
+        c.Timeout = TimeSpan.FromSeconds(20);
+        // Allgemeiner Name ohne Kontaktdaten (keine persönlichen Angaben an Dritte).
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("PubPot-Katalog/1.0");
+    })
+    // Keine Weiterleitungen: Sonst könnte eine erlaubte Steam-Adresse auf ein beliebiges Ziel umleiten (SSRF).
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false })
+    .RemoveAllLoggers();
+builder.Services.AddSingleton<TwitchAppToken>();
+builder.Services.AddHttpClient<TwitchCategories>(c => c.Timeout = TimeSpan.FromSeconds(10)).RemoveAllLoggers();
+builder.Services.AddScoped<SteamImporter>();
+
 // --- Sicherheit ---
 // Kein "Server: Kestrel"-Header: verrät unnötig, welche Software läuft.
 builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
@@ -213,6 +229,12 @@ builder.Services.AddHealthChecks()
 builder.Services.AddPubPotMetrics();
 
 var app = builder.Build();
+
+// Hilfsbefehl statt Webserver: Spiele von Steam laden (Testdaten für den Katalog), siehe SteamImportCommand.
+if (args is [SteamImportCommand.Name, .. var steamArgs])
+{
+    return await SteamImportCommand.RunAsync(app.Services, steamArgs, Console.Out, CancellationToken.None);
+}
 
 // Ganz vorne: Abfragen auf dem Metrik-Port durchlaufen nichts von der Website (Sprachen, Rate-Limiting, Admin).
 app.UseMetricsPort(MetricsEndpoint.Port(app.Configuration));
@@ -288,6 +310,7 @@ app.MapGet("/lang/{culture}", (string culture, string? returnPath, HttpContext c
 });
 
 app.MapCreatorLogin();
+app.MapGameImages();
 
 app.MapRazorPages().WithStaticAssets();
 

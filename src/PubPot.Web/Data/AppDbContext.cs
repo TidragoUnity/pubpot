@@ -30,6 +30,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     public DbSet<OutboxEmail> OutboxEmails => Set<OutboxEmail>();
 
+    public DbSet<SteamGame> SteamGames => Set<SteamGame>();
+
+    public DbSet<SteamGameImage> SteamGameImages => Set<SteamGameImage>();
+
     /// <summary>
     /// Schlüssel von ASP.NET Data Protection (Antiforgery, Formular-Zeitstempel, später Admin-Login).
     /// In der Datenbank statt im Container, damit sie Neustarts und Deploys überleben.
@@ -103,6 +107,36 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.Property(m => m.LastError).HasMaxLength(1000);
             // Der Versanddienst sucht "noch nicht versendet und fällig".
             e.HasIndex(m => new { m.SentAt, m.NextAttemptAt });
+        });
+
+        // Spiele von Steam (Schritt 8.4, E-065). Die App-ID kommt von Steam, nicht aus der Datenbank.
+        modelBuilder.Entity<SteamGame>(e =>
+        {
+            e.ToTable("steam_games");
+            e.HasKey(g => g.AppId);
+            e.Property(g => g.AppId).ValueGeneratedNever();
+            e.Property(g => g.Name).HasMaxLength(200);
+            e.Property(g => g.ShortDescriptionDe).HasMaxLength(2000);
+            e.Property(g => g.ShortDescriptionEn).HasMaxLength(2000);
+            e.Property(g => g.GenresDe).HasMaxLength(500);
+            e.Property(g => g.GenresEn).HasMaxLength(500);
+            e.Property(g => g.Developers).HasMaxLength(500);
+            e.Property(g => g.Publishers).HasMaxLength(500);
+            e.Property(g => g.ReleaseDate).HasMaxLength(100);
+            e.Property(g => g.Currency).HasMaxLength(3);
+            e.Property(g => g.Website).HasMaxLength(500);
+            e.Property(g => g.TwitchCategoryId).HasMaxLength(32);
+            e.Property(g => g.TwitchCategoryName).HasMaxLength(200);
+            e.Ignore(g => g.StoreUrl);
+            e.HasMany(g => g.Images).WithOne().HasForeignKey(i => i.AppId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SteamGameImage>(e =>
+        {
+            e.ToTable("steam_game_images");
+            e.Property(i => i.Kind).HasConversion<string>().HasMaxLength(20);
+            e.Property(i => i.ContentType).HasMaxLength(50);
+            e.HasIndex(i => new { i.AppId, i.Kind, i.Position }).IsUnique();
         });
     }
 }

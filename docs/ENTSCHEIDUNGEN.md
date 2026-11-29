@@ -379,6 +379,41 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-065 · Spiele von Steam: öffentliche Store-Schnittstelle, Bilder auf dem eigenen Server, Twitch-Kategorie (8.4)
+**Entscheidungen:**
+- **Quelle `store.steampowered.com/api/appdetails`:**
+  - Ohne API-Schlüssel, Texte auf Deutsch (`l=german`) und Englisch, Preis aus dem deutschen Shop (`cc=de`).
+  - Die Schnittstelle ist nicht offiziell dokumentiert, aber seit Jahren stabil und weit verbreitet. Für einen Entwurf reicht das.
+  - Steam begrenzt auf etwa 200 Abfragen in 5 Minuten. Deshalb 1,5 Sekunden Pause zwischen Spielen und höchstens 10 Spiele pro Import.
+- **Nur Spiele** (`type = game`): keine DLCs, Soundtracks oder Demos. Unbekannte IDs liefern `success: false` und werden nicht gespeichert.
+- **Bilder liegen bei uns in der Datenbank** (Titelbild und bis zu 4 Vorschaubilder der Screenshots, etwa 300 bis 550 KB pro Spiel).
+  - So lädt kein Besucher Bilder direkt bei Valve und gibt dabei seine IP-Adresse weiter, und die CSP bleibt bei `img-src 'self'`.
+  - In der Datenbank sind sie automatisch im Backup.
+  - Ausgeliefert unter `/admin/games/images/<id>`, nur für den Admin (F-030).
+- **Schutz vor SSRF:** Die Bild-Adressen stehen in der Antwort von Steam. Geladen wird nur, was alle Bedingungen erfüllt:
+  - `https` auf Port 443 von einem Host, der auf `.steamstatic.com` endet,
+  - ohne Weiterleitungen,
+  - mit Inhaltstyp jpeg, png oder webp,
+  - höchstens 2 MB, auch wenn Steam keine Größe angibt.
+- **Texte bereinigt:** HTML-Entities aufgelöst und Tags entfernt. Razor kodiert bei der Ausgabe ohnehin alles.
+- **Preis aus den Cent-Werten:** Den fertig formatierten Preis liefert Steam teils mit kaputter Kodierung.
+- **Twitch-Kategorie automatisch über den englischen Namen,** mit einem App-Token der Login-App (client credentials, nur im Arbeitsspeicher, gehört zu keiner Person). Eine von Hand gesetzte Kategorie bleibt bei jedem erneuten Import erhalten.
+  - Gefunden beim echten Import: CS2 heißt bei Twitch nur „Counter-Strike“, deshalb gibt es die Korrektur im Admin-Bereich.
+  - Gespeichert wird nur eine ID, die Twitch kennt.
+- **Erneuter Import ersetzt die Bilder nur, wenn neue geladen wurden.** Ein kurzer Ausfall der Bild-Server löscht nichts.
+- **Befehl `import-steam 730 570 …`** für Testdaten, lokal per `dotnet run` oder im Container per `docker compose exec`.
+- **Zähler `pubpot.steam.imports`** nach Ergebnis, ab dem Start mit 0 (E-059).
+
+**Getestet** gegen einen nachgebauten Steam-Shop mit ausgedachten Texten, damit keine Texte von Valve im öffentlichen Repo landen:
+- beide Sprachen, Preis, Bilder, Kategorie
+- erneuter Import mit Bildern, ohne Bilder und mit Kategorie von Hand
+- unbekannte ID, DLC, Steam nicht erreichbar
+- 6 Arten fremder Bild-Adressen, zu große Bilder und Nicht-Bilder
+- Admin-Seite: Anmeldung nötig, Import, Fehleingaben, Bilder nur für Admins, Kategorie setzen und löschen, keine Texte aus der Adresse
+- der Befehl `import-steam`
+
+**Echt geprüft:** CS2, Dota 2, Stardew Valley, Hollow Knight und Balatro im lokalen Stack importiert.
+
 ## E-064 · „Mein Bereich“: eigene Anmeldung ansehen, ändern, herunterladen, löschen (8.3)
 **Entscheidungen:**
 - **Gefunden wird nur die Anmeldung zum eigenen Twitch-Konto** (Twitch-ID aus dem Login-Cookie). Es gibt keine ID in der Adresse, die man austauschen könnte. Ein anderes Konto sieht nie fremde Daten (Test).
