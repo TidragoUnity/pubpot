@@ -44,4 +44,6 @@ Ich ergänze die Liste, sobald im Projekt etwas Neues dazukommt.
 - [x] Aufbewahrungsfrist für bestätigte Anmeldungen festgelegt: 12 Monate Inaktivität, Warnmail, Löschung nach 30 Tagen (F-013, E-023)
 - [ ] Diese Frist, die Warnmail (Texte `Mail.Retention.*` und `Mail.Kept.*` in `SharedResource.resx`) und den Abschnitt „Aufbewahrung“ der Datenschutzerklärung anwaltlich prüfen lassen
 - [ ] Datenschutzerklärung: Notiz-Feld und Pipeline-Status im Admin-Bereich erwähnen (interne Akquise-Daten) und anwaltlich prüfen lassen
+- [ ] Anwaltlich prüfen lassen: Muss der Download in „Mein Bereich“ (Auskunft, Art. 15 DSGVO) auch Akquise-Status, interne Notiz und Termin enthalten? Bisher nicht enthalten (E-064)
+- [ ] Datenschutzerklärung, Absatz „Anmeldung mit Twitch“, anwaltlich prüfen lassen (E-063, E-064)
 - [ ] Backup-Ziel wählen und buchen (F-008, noch offen) und einen Restore-Test selbst einmal durchführen

@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using PubPot.Web.Creators;
@@ -220,20 +219,5 @@ public sealed class FakeTwitch : HttpMessageHandler
         protected override void Dispose(bool disposing)
         {
         }
-    }
-}
-
-/// <summary>Test-App mit eingeschaltetem Twitch-Login gegen <see cref="FakeTwitch"/>, ohne Datenbank.</summary>
-public sealed class TwitchLoginWebFactory : PubPotWebFactory
-{
-    public FakeTwitch Twitch { get; } = new();
-
-    public LogCapture Logs { get; } = new();
-
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
-        base.ConfigureWebHost(builder);
-        Twitch.UseIn(builder);
-        builder.ConfigureLogging(logging => logging.AddProvider(Logs));
     }
 }

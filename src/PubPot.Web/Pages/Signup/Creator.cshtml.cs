@@ -23,6 +23,7 @@ public sealed class CreatorModel(
     IStringLocalizer<SharedResource> text,
     PubPotMetrics metrics,
     IOptions<TwitchLoginOptions> twitchLogin,
+    CreatorAccount account,
     TimeProvider time,
     ILogger<CreatorModel> logger) : SignupFormPageModel(timing, spam, language, text, metrics, logger)
 {
@@ -43,16 +44,38 @@ public sealed class CreatorModel(
     /// <summary>Login starten und danach zurück zu diesem Formular.</summary>
     public string TwitchLoginUrl => $"/{Language.Code}/login/twitch?returnUrl={Uri.EscapeDataString($"/{Language.Code}/signup/creator")}";
 
-    public async Task OnGetAsync()
+    /// <summary>Mit Twitch angemeldet und schon angemeldet: Das Formular dient zum Ändern (aus „Mein Bereich“).</summary>
+    public bool IsChange { get; private set; }
+
+    public async Task OnGetAsync(CancellationToken ct)
     {
         IssueFormToken();
         Twitch = await CurrentTwitchAsync();
-        if (Twitch is not null)
+        if (Twitch is null)
         {
-            // Vorschläge aus dem Twitch-Konto, beide änderbar.
-            Input.Name ??= Twitch.DisplayName;
-            Input.Email ??= Twitch.Email;
+            return;
         }
+
+        if (await account.FindAsync(Twitch, ct) is { } existing)
+        {
+            // Die gespeicherten Angaben zum Ändern. Wartet eine Änderung noch auf die Bestätigung, steht hier der alte Stand.
+            IsChange = true;
+            Input = new CreatorInput
+            {
+                Name = existing.Name,
+                Email = existing.Email,
+                Platforms = [.. AllPlatforms.Where(p => existing.Platforms.HasFlag(p))],
+                AudienceSize = existing.AudienceSize,
+                Genres = existing.Genres,
+                Adult = existing.ConfirmedAdult,
+                Message = existing.Message,
+            };
+            return;
+        }
+
+        // Vorschläge aus dem Twitch-Konto, beide änderbar.
+        Input.Name ??= Twitch.DisplayName;
+        Input.Email ??= Twitch.Email;
     }
 
     public async Task<IActionResult> OnPostAsync(CancellationToken ct)

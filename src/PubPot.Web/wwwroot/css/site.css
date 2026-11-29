@@ -870,6 +870,37 @@ main {
   overflow-wrap: anywhere;
 }
 
+/* „Mein Bereich“: eigene Angaben als Liste (Schritt 8.3) */
+.my-data {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) 1fr;
+  gap: 0.4rem 1.25rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.my-data dt {
+  font-weight: 600;
+}
+
+.my-data dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.my-data__message {
+  white-space: pre-line;
+}
+
+@media (max-width: 30rem) {
+  .my-data {
+    grid-template-columns: 1fr;
+  }
+
+  .my-data dd {
+    margin-bottom: 0.5rem;
+  }
+}
+
 /* Hinweis „Mit Twitch verbinden“ über dem Creator-Formular */
 .twitch-connect {
   margin-bottom: 2rem;

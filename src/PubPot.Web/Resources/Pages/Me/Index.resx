@@ -42,9 +42,6 @@
   <data name="Email.None" xml:space="preserve">
     <value>Twitch hat uns keine Adresse genannt.</value>
   </data>
-  <data name="Soon" xml:space="preserve">
-    <value>Hier siehst du bald deine Anmeldung bei PubPot und wie viele Zuschauer du für welche Spiele gebracht hast.</value>
-  </data>
   <data name="Data.Login" xml:space="preserve">
     <value>Für die Anmeldung schickt uns Twitch deine Twitch-ID, deinen Kanalnamen und deine E-Mail-Adresse. Dein Twitch-Passwort sehen wir nie.</value>
   </data>
@@ -68,5 +65,86 @@
   </data>
   <data name="NoTwitch.Link" xml:space="preserve">
     <value>Hier geht es zum Formular für Creator.</value>
+  </data>
+  <data name="Signup.Heading" xml:space="preserve">
+    <value>Deine Anmeldung bei PubPot</value>
+  </data>
+  <data name="Signup.Confirmed" xml:space="preserve">
+    <value>Bestätigt am {0}. Wir melden uns, sobald es losgeht.</value>
+  </data>
+  <data name="Signup.Unconfirmed" xml:space="preserve">
+    <value>Noch nicht bestätigt: Bitte klick auf den Link in unserer E-Mail. Keine Mail bekommen? Schick das Formular über „Angaben ändern“ noch einmal ab.</value>
+  </data>
+  <data name="Signup.Pending" xml:space="preserve">
+    <value>Du hast Änderungen abgeschickt. Sie gelten, sobald du den Link in unserer E-Mail anklickst. Bis dahin siehst du hier den alten Stand.</value>
+  </data>
+  <data name="Signup.Verified" xml:space="preserve">
+    <value>über Twitch nachgewiesen</value>
+  </data>
+  <data name="Signup.Since" xml:space="preserve">
+    <value>Angemeldet seit</value>
+  </data>
+  <data name="Signup.Change" xml:space="preserve">
+    <value>Angaben ändern</value>
+  </data>
+  <data name="Signup.Change.Hint" xml:space="preserve">
+    <value>Änderungen schickst du wie die Anmeldung über das Formular ab. Sie gelten nach dem Klick in unserer E-Mail.</value>
+  </data>
+  <data name="Signup.None" xml:space="preserve">
+    <value>Mit diesem Twitch-Konto bist du noch nicht als Creator angemeldet.</value>
+  </data>
+  <data name="Signup.Start" xml:space="preserve">
+    <value>Jetzt als Creator anmelden</value>
+  </data>
+  <data name="Download.Button" xml:space="preserve">
+    <value>Meine Daten herunterladen</value>
+  </data>
+  <data name="Twitch.Heading" xml:space="preserve">
+    <value>Dein Twitch-Konto</value>
+  </data>
+  <data name="Delete.Heading" xml:space="preserve">
+    <value>Alles löschen</value>
+  </data>
+  <data name="Delete.Text" xml:space="preserve">
+    <value>Wir löschen deine Anmeldung und alle E-Mails an dich, die noch bei uns liegen. Danach bist du abgemeldet. Das lässt sich nicht rückgängig machen. In Backups bleiben die Angaben noch höchstens 4 Wochen.</value>
+  </data>
+  <data name="Delete.TextNoSignup" xml:space="preserve">
+    <value>Wir haben zu diesem Twitch-Konto nichts gespeichert. Löschen meldet dich ab und entfernt das Login-Cookie.</value>
+  </data>
+  <data name="Delete.Confirm" xml:space="preserve">
+    <value>Ja, ich möchte meine Anmeldung endgültig löschen.</value>
+  </data>
+  <data name="Delete.NotConfirmed" xml:space="preserve">
+    <value>Bitte setz das Häkchen, wenn du wirklich löschen möchtest.</value>
+  </data>
+  <data name="Delete.Button" xml:space="preserve">
+    <value>Endgültig löschen</value>
+  </data>
+  <data name="Notice.Deleted" xml:space="preserve">
+    <value>Erledigt: Deine Anmeldung ist gelöscht, und du bist abgemeldet.</value>
+  </data>
+  <data name="Field.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Field.Email" xml:space="preserve">
+    <value>E-Mail-Adresse</value>
+  </data>
+  <data name="Field.Platforms" xml:space="preserve">
+    <value>Plattformen</value>
+  </data>
+  <data name="Field.Channel" xml:space="preserve">
+    <value>Kanal</value>
+  </data>
+  <data name="Field.Audience" xml:space="preserve">
+    <value>Zuschauer</value>
+  </data>
+  <data name="Field.Genres" xml:space="preserve">
+    <value>Genres</value>
+  </data>
+  <data name="Field.Message" xml:space="preserve">
+    <value>Nachricht</value>
+  </data>
+  <data name="Data.SignedInStored" xml:space="preserve">
+    <value>Mit deiner Anmeldung haben wir Twitch-ID und Kanalnamen als Nachweis gespeichert. Die E-Mail-Adresse bei Twitch steht nur im Login-Cookie, bis du dich abmeldest.</value>
   </data>
 </root>

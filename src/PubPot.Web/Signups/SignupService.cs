@@ -60,8 +60,8 @@ public sealed class SignupService(
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
 
-        var signup = await db.Signups.SingleOrDefaultAsync(
-            s => s.Kind == submission.Kind && s.NormalizedEmail == normalized, ct);
+        var signup = await FindForTwitchAsync(submission, normalized, ct)
+            ?? await db.Signups.SingleOrDefaultAsync(s => s.Kind == submission.Kind && s.NormalizedEmail == normalized, ct);
 
         var isUpdateOfConfirmed = signup is { IsConfirmed: true };
         var sendMail = true;
@@ -177,6 +177,33 @@ public sealed class SignupService(
         log.LogInformation("Anmeldung {SignupId} bestätigt{Kind}.", signup.Id,
             firstConfirmation ? "" : " (Änderungen übernommen)");
         return ConfirmationStatus.Valid;
+    }
+
+    /// <summary>
+    /// Mit Twitch angemeldet und schon eine Anmeldung mit diesem Konto? Dann ist das dieselbe Person, auch wenn sie
+    /// jetzt eine andere E-Mail-Adresse angibt („Angaben ändern“ in „Mein Bereich“, E-064). Die neue Adresse wird
+    /// wie jede Änderung erst mit dem Link in der Mail an diese Adresse wirksam.
+    /// </summary>
+    /// <remarks>
+    /// Gehört die neue Adresse schon zu einer anderen Creator-Anmeldung, gewinnt diese (wie bisher über die Adresse),
+    /// und der Twitch-Nachweis wandert dorthin. Sonst entstünden zwei Anmeldungen mit derselben Adresse.
+    /// </remarks>
+    private async Task<Signup?> FindForTwitchAsync(SignupSubmission submission, string normalizedEmail, CancellationToken ct)
+    {
+        if (submission is not CreatorSubmission { Twitch: { } twitch })
+        {
+            return null;
+        }
+
+        var byTwitch = await db.Signups.OfType<CreatorSignup>().SingleOrDefaultAsync(c => c.TwitchUserId == twitch.UserId, ct);
+        if (byTwitch is null || byTwitch.NormalizedEmail == normalizedEmail)
+        {
+            return byTwitch;
+        }
+
+        var emailTaken = await db.Signups.AnyAsync(
+            s => s.Kind == SignupKind.Creator && s.NormalizedEmail == normalizedEmail && s.Id != byTwitch.Id, ct);
+        return emailTaken ? null : byTwitch;
     }
 
     /// <summary>

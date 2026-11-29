@@ -40,7 +40,7 @@
     <value>Anmeldeformulare: Die Angaben werden zur Kontaktaufnahme gespeichert, zusammen mit der Einwilligung (Version des Textes und Zeitpunkt). Die Anmeldung gilt erst nach Bestätigung per E-Mail (Double-Opt-in). Unbestätigte Anmeldungen werden nach 30 Tagen automatisch gelöscht. Löschung auf Anfrage ist jederzeit möglich.</value>
   </data>
   <data name="Facts.Twitch" xml:space="preserve">
-    <value>Anmeldung mit Twitch (freiwillig, nur für Creator): Twitch übermittelt uns deine Twitch-ID, deinen Kanalnamen und deine E-Mail-Adresse. Solange du dich nicht als Creator anmeldest, stehen diese Angaben nur im Login-Cookie in deinem Browser (bis zum Abmelden, höchstens 24 Stunden). Mit der Anmeldung speichern wir Twitch-ID und Kanalnamen als Nachweis, dass der Kanal dir gehört. Zugangsschlüssel von Twitch speichern wir nicht. TODO: anwaltlich prüfen lassen.</value>
+    <value>Anmeldung mit Twitch (freiwillig, nur für Creator): Twitch übermittelt uns deine Twitch-ID, deinen Kanalnamen und deine E-Mail-Adresse. Solange du dich nicht als Creator anmeldest, stehen diese Angaben nur im Login-Cookie in deinem Browser (bis zum Abmelden, höchstens 24 Stunden). Mit der Anmeldung speichern wir Twitch-ID und Kanalnamen als Nachweis, dass der Kanal dir gehört. Zugangsschlüssel von Twitch speichern wir nicht. In „Mein Bereich“ siehst du deine Angaben, lädst sie als Datei herunter und löschst sie selbst. TODO: anwaltlich prüfen lassen.</value>
   </data>
   <data name="Facts.Mail" xml:space="preserve">
     <value>E-Mail-Versand über einen SMTP-Anbieter in der EU (TODO: Anbieter festlegen).</value>

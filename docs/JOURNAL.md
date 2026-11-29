@@ -5,6 +5,19 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-29 · Schritt 8.3 – „Mein Bereich“ für Creator
+- **„Mein Bereich“** (`/de/me`) zeigt die eigene Anmeldung (E-064):
+  - Status: bestätigt am … / noch nicht bestätigt / Änderung wartet auf Bestätigung.
+  - Alle Angaben mit kurzen Bezeichnungen und das Twitch-Konto.
+- **Angaben ändern:** über das normale Formular, vorausgefüllt mit den gespeicherten Angaben. Eine neue E-Mail-Adresse ändert dieselbe Anmeldung, statt eine zweite anzulegen.
+- **Meine Daten herunterladen** als JSON-Datei, ohne die internen Angaben aus dem Admin-Bereich (TODO in der Checkliste).
+- **Alles löschen** mit Häkchen: Anmeldung und Mails weg, danach abgemeldet.
+- **Tests:**
+  - Die Login-Tests aus 8.1 laufen jetzt mit Datenbank, weil „Mein Bereich“ sie braucht.
+  - 10 neue Tests, darunter: fremde Anmeldung nie sichtbar, Download nur mit Login, Löschen nur mit Häkchen, neue Adresse wartet auf Bestätigung.
+- **Screenshots** (Desktop und Handy): Die langen Fragen als Bezeichnungen quetschten die Werte, der Löschknopf war über die ganze Breite gezogen, und ein Satz zur Speicherung stimmte für Angemeldete nicht. Alles behoben.
+- **Stand:** 489 Tests.
+
 ## 2026-11-29 · Schritt 8.2 – Creator-Anmeldung mit Twitch
 - **Kasten „Mit Twitch verbinden“** über dem Creator-Formular. Nach dem Login:
   - Name und E-Mail-Adresse sind vorausgefüllt.

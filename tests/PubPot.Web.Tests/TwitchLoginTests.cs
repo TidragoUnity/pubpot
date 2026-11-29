@@ -13,17 +13,15 @@ namespace PubPot.Web.Tests;
 /// Login für Creator mit Twitch über OpenID Connect, gegen ein nachgebautes Twitch (Schritt 8.1, E-062):
 /// der normale Ablauf, manipulierte Antworten, Cookies, Abmelden und Trennung vom Admin-Login.
 /// </summary>
-public sealed class TwitchLoginTests : IClassFixture<TwitchLoginWebFactory>
+[Collection("Database")]
+public sealed class TwitchLoginTests(DatabaseWebFactory factory) : IAsyncLifetime
 {
-    private readonly TwitchLoginWebFactory _factory;
-    private readonly HttpClient _client;
+    private readonly DatabaseWebFactory _factory = factory;
+    private readonly HttpClient _client = CreateClient(factory);
 
-    public TwitchLoginTests(TwitchLoginWebFactory factory)
-    {
-        _factory = factory;
-        _factory.Twitch.Reset();
-        _client = CreateClient(factory);
-    }
+    public async ValueTask InitializeAsync() => await _factory.ResetAsync();
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     private FakeTwitch Twitch => _factory.Twitch;
 

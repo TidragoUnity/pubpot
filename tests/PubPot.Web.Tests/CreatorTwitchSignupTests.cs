@@ -119,17 +119,19 @@ public sealed partial class CreatorTwitchSignupTests(DatabaseWebFactory factory)
         Assert.Equal("kim_streamt", saved.Channel);
     }
 
-    /// <summary>Ein Twitch-Konto gehört zu höchstens einer Anmeldung: Der Nachweis wandert zur neuen.</summary>
+    /// <summary>
+    /// Dasselbe Twitch-Konto mit neuer Adresse ändert die eigene Anmeldung, statt eine zweite anzulegen (E-064).
+    /// Dass der Nachweis zu einer schon vorhandenen fremden Adresse wandert, prüft <see cref="MyAreaTests"/>.
+    /// </summary>
     [Fact]
-    public async Task Same_twitch_account_with_another_email_moves_the_verification()
+    public async Task Same_twitch_account_with_another_email_changes_its_own_signup()
     {
-        await SubmitWithTwitchAsync("alt@example.com");
-        var moved = await SubmitWithTwitchAsync("neu@example.com");
+        var first = await SubmitWithTwitchAsync("alt@example.com");
+        var changed = await SubmitWithTwitchAsync("neu@example.com");
 
-        var old = await SignupAsync("alt@example.com");
-        Assert.Null(old.TwitchUserId);
-        Assert.Null(old.TwitchVerifiedAt);
-        Assert.Equal("123456789", moved.TwitchUserId);
+        Assert.Equal(first.Id, changed.Id);
+        Assert.Equal("123456789", changed.TwitchUserId);
+        Assert.Single(await factory.WithDbAsync(db => db.Signups.ToListAsync(Ct)));
     }
 
     [Fact]
