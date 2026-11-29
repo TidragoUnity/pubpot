@@ -26,6 +26,11 @@
         <p class="admin-notice admin-notice--warn">Noch nicht bestätigt. Ohne Bestätigung wird die Anmeldung 30 Tage nach der letzten Einreichung automatisch gelöscht.</p>
     }
 
+    @if (Model.SteamMessage is { } steamMessage)
+    {
+        <p class="admin-notice" role="status">@steamMessage</p>
+    }
+
     @if (Model.HasPendingChanges)
     {
         <p class="admin-notice">Eine Änderung der Angaben wartet auf die Bestätigung per Mail. Angezeigt wird der bestätigte Stand.</p>
@@ -90,7 +95,25 @@
                     <dt>Spiel</dt>
                     <dd>@dev.GameTitle</dd>
                     <dt>Steam</dt>
-                    <dd><a href="@dev.SteamUrl" rel="noreferrer">App @dev.SteamAppId</a></dd>
+                    <dd>
+                        <a href="@dev.SteamUrl" rel="noreferrer">App @dev.SteamAppId</a>
+                        @if (Model.Game is { } game)
+                        {
+                            <a class="signup-game" href="/admin/catalog/@game.AppId">
+                                @if (game.HeaderImageId is { } imageId)
+                                {
+                                    <img src="@PubPot.Web.Games.GameImageEndpoint.Url(imageId)" alt="" width="184" height="86" />
+                                }
+                                <span>@game.Name im Katalog</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <form method="post" asp-page-handler="Steam" class="signup-game__load">
+                                <button type="submit" class="btn btn-secondary btn-small">Von Steam laden</button>
+                            </form>
+                        }
+                    </dd>
                     <dt>Release</dt>
                     <dd>@(dev.AlreadyReleased ? "bereits veröffentlicht" : dev.PlannedRelease is { } month ? AdminText.Month(month) : "–")</dd>
                     <dt>Demo</dt>

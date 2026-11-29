@@ -379,6 +379,31 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-066 · Katalog-Vorschau: Kacheln, Spieleseite, Beispielzahlen deutlich markiert (8.5)
+**Entscheidungen:**
+- **Zwei Seiten im Admin-Bereich** (F-030):
+  - `/admin/catalog`: Kacheln wie im Steam-Shop mit Bild, Name, Release, Preis, Genres und Kurztext.
+  - `/admin/catalog/<App-ID>`: Spieleseite mit großem Titelbild, Screenshots, Fakten, englischem Text und den Entwickler-Anmeldungen zu diesem Spiel.
+  - Ein Link „Katalog“ in der Admin-Navigation.
+- **Beispielzahlen sind immer als solche erkennbar:** Abzeichen „Entwurf“ bzw. „Beispiel“ und gestrichelter Rahmen. So hält niemand ausgedachte Zahlen für echte, auch nicht auf einem Screenshot.
+- **Pot als Beispielrechnung** nach dem Modell aus dem Auftrag:
+  - 1.000 verkaufte Exemplare zum echten Preis.
+  - Netto vereinfacht: ohne 19 % Umsatzsteuer, abzüglich 30 % für Steam.
+  - Davon 25 % für 3 Monate, beim Beispiel Stardew Valley 2.057,35 €.
+  - Kostenlose Spiele bekommen den Hinweis, dass aus Verkäufen kein Pot entsteht.
+- **„Creator dabei“ als Ring:** 12 von 30 Plätzen, ein Beispiel.
+  - Gezeichnet als SVG über das Attribut `stroke-dasharray`: Ein Kreis mit Umfang 100, die Prozentzahl ist direkt die Strichlänge.
+  - Kein Inline-Style, die CSP bleibt streng. Ein Test prüft, dass die Seite kein `style=` enthält.
+- **Entwickler-Anmeldung ↔ Spiel über die Steam-App-ID:**
+  - Die Detailseite einer Entwickler-Anmeldung zeigt das Spiel mit Bild und Link in den Katalog.
+  - Ist es noch nicht geladen, gibt es den Knopf „Von Steam laden“.
+  - Kacheln zeigen „Entwickler angemeldet“, wenn es eine passende Anmeldung gibt.
+- **Bilddaten nur dort laden, wo sie gebraucht werden:** Die Seiten fragen nur Bild-IDs ab, die Bilder holt der Browser einzeln über `/admin/games/images/<id>`.
+
+**Geprüft:**
+- 16 neue Tests: Anmeldung nötig, Kacheln, Spieleseite, Rechnung auf den Cent, Ring, keine Inline-Styles, Verbindung zur Entwickler-Anmeldung, unbekanntes Spiel.
+- Screenshots mit echten Steam-Bildern (Desktop und Handy). Dabei aufgefallen: Der Ring begann bei 9 Uhr statt bei 12 Uhr (doppelt gedreht), behoben.
+
 ## E-065 · Spiele von Steam: öffentliche Store-Schnittstelle, Bilder auf dem eigenen Server, Twitch-Kategorie (8.4)
 **Entscheidungen:**
 - **Quelle `store.steampowered.com/api/appdetails`:**

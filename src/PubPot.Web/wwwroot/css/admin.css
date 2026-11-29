@@ -151,6 +151,182 @@
   font: inherit;
 }
 
+/* Katalog-Vorschau (Schritt 8.5) */
+.example-badge {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 0.1rem 0.6rem;
+  border: 1px dashed var(--text-muted);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.status--example {
+  border: 1px dashed var(--text-muted);
+  background: transparent;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1.25rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.catalog-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.catalog-card__link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+
+.catalog-card__link:hover .catalog-card__title,
+.catalog-card__link:focus-visible .catalog-card__title {
+  text-decoration: underline;
+}
+
+.catalog-card__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 460 / 215;
+  object-fit: cover;
+}
+
+.catalog-card__image--empty {
+  background: var(--surface-2);
+}
+
+.catalog-card__body {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1rem 0.5rem;
+}
+
+.catalog-card__title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.catalog-card__meta,
+.catalog-card__genres {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.catalog-card__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-size: 0.95rem;
+}
+
+.catalog-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem 1rem;
+}
+
+.catalog-game__head {
+  display: grid;
+  grid-template-columns: minmax(0, 460px) 1fr;
+  gap: 1.5rem;
+  align-items: start;
+  margin-bottom: 1.5rem;
+}
+
+.catalog-game__header {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+}
+
+.catalog-game__price {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.catalog-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.catalog-shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.catalog-example {
+  border: 1px dashed var(--text-muted);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+}
+
+.catalog-ring {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.catalog-ring svg {
+  flex: none;
+  transform: rotate(-90deg);
+}
+
+.catalog-ring__track {
+  stroke: var(--surface-2);
+}
+
+.catalog-ring__value {
+  stroke: var(--accent);
+}
+
+.signup-game {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.signup-game img {
+  border-radius: var(--radius);
+}
+
+.signup-game__load {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 48rem) {
+  .catalog-game__head {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 .admin-muted {
   color: var(--text-muted);
 }
