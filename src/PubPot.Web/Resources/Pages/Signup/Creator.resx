@@ -57,4 +57,7 @@
   <data name="Twitch.Channel.Hint" xml:space="preserve">
     <value>Aus deinem Twitch-Login. Weitere Kanäle (z. B. YouTube) kannst du unten unter Nachricht angeben.</value>
   </data>
+  <data name="Twitch.Change" xml:space="preserve">
+    <value>Du bist schon angemeldet. Hier änderst du deine Angaben. Sie gelten nach dem Klick in unserer E-Mail.</value>
+  </data>
 </root>

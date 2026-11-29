@@ -1,4 +1,5 @@
 @page
+@using PubPot.Web.Data
 @model PubPot.Web.Pages.Me.IndexModel
 @using static PubPot.Web.Pages.Me.IndexModel
 @{
@@ -9,8 +10,12 @@
         Notice.LoginFailed => L["Notice.Failed"].Value,
         Notice.LoginCancelled => L["Notice.Cancelled"].Value,
         Notice.LoggedOut => L["Notice.LoggedOut"].Value,
+        Notice.Deleted => L["Notice.Deleted"].Value,
         _ => null,
     };
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+    // Daten in deutscher Zeit, im Format der Seitensprache (z. B. 29.11.2026 bzw. 11/29/2026).
+    string Date(DateTimeOffset value) => PubPot.Web.Admin.AdminText.InBerlin(value).ToString("d", culture);
 }
 
 <div class="container page-header">
@@ -35,28 +40,107 @@
 <div class="container prose">
     @if (Model.Creator is { } me)
     {
-        <dl>
-            <dt>@L["Channel"]</dt>
-            <dd><a href="@me.ChannelUrl" rel="noopener noreferrer">twitch.tv/@me.Login</a></dd>
-            <dt>@L["Email"]</dt>
-            <dd>
-                @if (me.Email is { } email)
+        <section aria-labelledby="signup-heading">
+            <h2 id="signup-heading">@L["Signup.Heading"]</h2>
+            @if (Model.Signup is { } signup)
+            {
+                @if (signup.ConfirmedAt is { } confirmed)
                 {
-                    @email
-                    @(" ")
-                    @(me.EmailVerified ? L["Email.Verified"] : L["Email.Unverified"])
+                    <p>@L["Signup.Confirmed", Date(confirmed)]</p>
                 }
                 else
                 {
-                    @L["Email.None"]
+                    <p>@L["Signup.Unconfirmed"]</p>
                 }
-            </dd>
-        </dl>
-        <p>@L["Soon"]</p>
-        <p>@L["Data.SignedIn"]</p>
-        <form method="post" asp-page-handler="Logout">
-            <button type="submit" class="btn btn-secondary">@L["Logout.Button"]</button>
-        </form>
+
+                @if (Model.HasPendingChanges)
+                {
+                    <p role="status">@L["Signup.Pending"]</p>
+                }
+
+                <dl class="my-data">
+                    @* Kurze Bezeichnungen statt der Fragen aus dem Formular, damit die Werte Platz haben. *@
+                    <dt>@L["Field.Name"]</dt>
+                    <dd>@signup.Name</dd>
+                    <dt>@L["Field.Email"]</dt>
+                    <dd>@signup.Email</dd>
+                    <dt>@L["Field.Platforms"]</dt>
+                    <dd>@string.Join(", ", CreatorPlatformsList(signup.Platforms))</dd>
+                    <dt>@L["Field.Channel"]</dt>
+                    <dd><a href="@signup.Channel" rel="noopener noreferrer">twitch.tv/@signup.TwitchLogin</a> (@L["Signup.Verified"])</dd>
+                    <dt>@L["Field.Audience"]</dt>
+                    <dd>@S[$"Form.Audience.{signup.AudienceSize}"]</dd>
+                    <dt>@L["Field.Genres"]</dt>
+                    <dd>@signup.Genres</dd>
+                    @if (signup.Message is { } message)
+                    {
+                        <dt>@L["Field.Message"]</dt>
+                        <dd class="my-data__message">@message</dd>
+                    }
+                    <dt>@L["Signup.Since"]</dt>
+                    <dd>@Date(signup.CreatedAt)</dd>
+                </dl>
+
+                <div class="btn-group">
+                    <a class="btn btn-primary" asp-page="/Signup/Creator" asp-route-culture="@Lang.Code">@L["Signup.Change"]</a>
+                    <a class="btn btn-secondary" asp-page="/Me/Index" asp-page-handler="Download" asp-route-culture="@Lang.Code">@L["Download.Button"]</a>
+                </div>
+                <p class="field-hint">@L["Signup.Change.Hint"]</p>
+            }
+            else
+            {
+                <p>@L["Signup.None"]</p>
+                <div class="btn-group">
+                    <a class="btn btn-primary" asp-page="/Signup/Creator" asp-route-culture="@Lang.Code">@L["Signup.Start"]</a>
+                    <a class="btn btn-secondary" asp-page="/Me/Index" asp-page-handler="Download" asp-route-culture="@Lang.Code">@L["Download.Button"]</a>
+                </div>
+            }
+        </section>
+
+        <section aria-labelledby="twitch-heading">
+            <h2 id="twitch-heading">@L["Twitch.Heading"]</h2>
+            <dl class="my-data">
+                <dt>@L["Channel"]</dt>
+                <dd><a href="@me.ChannelUrl" rel="noopener noreferrer">twitch.tv/@me.Login</a></dd>
+                <dt>@L["Email"]</dt>
+                <dd>
+                    @if (me.Email is { } email)
+                    {
+                        @email
+                        @(" ")
+                        @(me.EmailVerified ? L["Email.Verified"] : L["Email.Unverified"])
+                    }
+                    else
+                    {
+                        @L["Email.None"]
+                    }
+                </dd>
+            </dl>
+            <p>@(Model.Signup is null ? L["Data.SignedIn"] : L["Data.SignedInStored"])</p>
+            <form method="post" asp-page-handler="Logout">
+                <button type="submit" class="btn btn-secondary">@L["Logout.Button"]</button>
+            </form>
+        </section>
+
+        <section aria-labelledby="delete-heading">
+            <h2 id="delete-heading">@L["Delete.Heading"]</h2>
+            <p>@(Model.Signup is null ? L["Delete.TextNoSignup"] : L["Delete.Text"])</p>
+            <form method="post" asp-page-handler="Delete">
+                <div class="field consent">
+                    <label class="choice">
+                        <input type="checkbox" name="ConfirmDelete" value="true" required
+                               aria-invalid="@(Model.DeleteNotConfirmed ? "true" : null)"
+                               aria-describedby="@(Model.DeleteNotConfirmed ? "delete-error" : null)" />
+                        <span>@L["Delete.Confirm"]</span>
+                    </label>
+                    @if (Model.DeleteNotConfirmed)
+                    {
+                        <p id="delete-error" class="field-error" role="alert">@L["Delete.NotConfirmed"]</p>
+                    }
+                </div>
+                <button type="submit" class="btn btn-secondary">@L["Delete.Button"]</button>
+            </form>
+        </section>
     }
     else
     {
@@ -64,3 +148,8 @@
         <p>@L["NoTwitch"] <a asp-page="/Signup/Creator" asp-route-culture="@Lang.Code">@L["NoTwitch.Link"]</a></p>
     }
 </div>
+
+@functions {
+    private static IEnumerable<string> CreatorPlatformsList(CreatorPlatforms platforms) =>
+        Enum.GetValues<CreatorPlatforms>().Where(p => p != CreatorPlatforms.None && platforms.HasFlag(p)).Select(p => p.ToString());
+}

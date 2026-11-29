@@ -379,6 +379,28 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-064 · „Mein Bereich“: eigene Anmeldung ansehen, ändern, herunterladen, löschen (8.3)
+**Entscheidungen:**
+- **Gefunden wird nur die Anmeldung zum eigenen Twitch-Konto** (Twitch-ID aus dem Login-Cookie). Es gibt keine ID in der Adresse, die man austauschen könnte. Ein anderes Konto sieht nie fremde Daten (Test).
+- **Ändern läuft über das normale Formular,** vorausgefüllt mit den gespeicherten Angaben:
+  - Es gibt keine zweite Logik, die vom Formular abweicht: Spam-Schutz, Prüfungen und Double-Opt-in gelten wie immer.
+  - Bei bestätigten Anmeldungen wartet die Änderung auf den Klick in der Mail, „Mein Bereich“ zeigt das an.
+  - Die Einwilligung muss bei jeder Änderung neu angehakt werden.
+- **Neue E-Mail-Adresse:**
+  - Mit Twitch-Login gilt die Anmeldung mit diesem Twitch-Konto als „meine“, auch unter neuer Adresse. Es entsteht keine zweite Anmeldung, und die neue Adresse wird erst nach dem Klick in der Mail an sie wirksam.
+  - Gehört die neue Adresse schon einer anderen Creator-Anmeldung, gewinnt diese, und der Nachweis wandert dorthin (wie E-063).
+  - Die E-Mail-Adresse bleibt für alle ohne Login der Schlüssel (E-020).
+- **Herunterladen als JSON-Datei** (Auskunft, Art. 15 DSGVO, und Mitnahme, Art. 20): alle gespeicherten Angaben der Anmeldung und die Angaben aus dem Login-Cookie.
+  - **Nicht enthalten:** Akquise-Status, interne Notiz und Termin aus dem Admin-Bereich. Die Notiz ist als intern gedacht („wird nie an die angemeldete Person geschickt“, `Signup.AdminNote`).
+  - Eine vollständige Auskunft mit diesen Angaben kann der Admin über den CSV-Export geben (E-029).
+  - Ob schon der Download sie enthalten muss, steht als TODO in der Checkliste („anwaltlich prüfen lassen“).
+- **Löschen mit Häkchen „Ja, endgültig“:**
+  - Nutzt dieselbe Löschung wie der Admin-Bereich, Mails im Mail-Ausgang werden also mit entfernt.
+  - Danach ist die Person abgemeldet, damit Twitch-ID und E-Mail-Adresse auch nicht mehr im Cookie stehen.
+  - Der Hinweis auf Backups (höchstens 4 Wochen) steht direkt dabei.
+- **Ein Besuch in „Mein Bereich“ zählt nicht als Aktivität** für die Aufbewahrungsfrist. Das bleibt wie in F-013 entschieden. Dafür gibt es den Link „Ich möchte dabei bleiben“.
+- **Kurze Bezeichnungen** in der Übersicht statt der langen Fragen aus dem Formular. Mit den Fragen war die Spalte für die Werte auf dem Desktop zu schmal (Screenshot).
+
 ## E-063 · Creator-Anmeldung mit Twitch: Kanal aus dem Login, ein Konto pro Anmeldung (8.2)
 **Entscheidungen:**
 - **Der Nachweis kommt nur aus dem Login-Cookie, nie aus dem Formular.**

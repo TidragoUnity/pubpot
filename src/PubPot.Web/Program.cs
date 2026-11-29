@@ -159,6 +159,8 @@ builder.Services.AddScoped<AdminSignups>();
 // --- Login für Creator mit Twitch (Schritt 8.1, E-062) ---
 // Eigene Twitch-App, eigenes Cookie. Ohne TwitchLogin__ClientId und TwitchLogin__ClientSecret ist der Login aus.
 builder.Services.AddCreatorAuthentication(builder.Configuration);
+// „Mein Bereich“: eigene Anmeldung ansehen, herunterladen, löschen (Schritt 8.3, E-064).
+builder.Services.AddScoped<CreatorAccount>();
 
 // --- Sicherheit ---
 // Kein "Server: Kestrel"-Header: verrät unnötig, welche Software läuft.

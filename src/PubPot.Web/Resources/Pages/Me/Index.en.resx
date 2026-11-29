@@ -42,9 +42,6 @@
   <data name="Email.None" xml:space="preserve">
     <value>Twitch did not share an address with us.</value>
   </data>
-  <data name="Soon" xml:space="preserve">
-    <value>Soon you will see your PubPot signup here and how many viewers you brought to which games.</value>
-  </data>
   <data name="Data.Login" xml:space="preserve">
     <value>To sign you in, Twitch sends us your Twitch ID, your channel name and your email address. We never see your Twitch password.</value>
   </data>
@@ -68,5 +65,86 @@
   </data>
   <data name="NoTwitch.Link" xml:space="preserve">
     <value>Here is the form for creators.</value>
+  </data>
+  <data name="Signup.Heading" xml:space="preserve">
+    <value>Your PubPot signup</value>
+  </data>
+  <data name="Signup.Confirmed" xml:space="preserve">
+    <value>Confirmed on {0}. We will get in touch as soon as things start.</value>
+  </data>
+  <data name="Signup.Unconfirmed" xml:space="preserve">
+    <value>Not confirmed yet: please click the link in our email. Did not get one? Send the form again via “Change details”.</value>
+  </data>
+  <data name="Signup.Pending" xml:space="preserve">
+    <value>You sent changes. They apply as soon as you click the link in our email. Until then you see the previous details here.</value>
+  </data>
+  <data name="Signup.Verified" xml:space="preserve">
+    <value>verified via Twitch</value>
+  </data>
+  <data name="Signup.Since" xml:space="preserve">
+    <value>Signed up since</value>
+  </data>
+  <data name="Signup.Change" xml:space="preserve">
+    <value>Change details</value>
+  </data>
+  <data name="Signup.Change.Hint" xml:space="preserve">
+    <value>You send changes through the form, just like the signup. They apply after you click the link in our email.</value>
+  </data>
+  <data name="Signup.None" xml:space="preserve">
+    <value>You have not signed up as a creator with this Twitch account yet.</value>
+  </data>
+  <data name="Signup.Start" xml:space="preserve">
+    <value>Sign up as a creator now</value>
+  </data>
+  <data name="Download.Button" xml:space="preserve">
+    <value>Download my data</value>
+  </data>
+  <data name="Twitch.Heading" xml:space="preserve">
+    <value>Your Twitch account</value>
+  </data>
+  <data name="Delete.Heading" xml:space="preserve">
+    <value>Delete everything</value>
+  </data>
+  <data name="Delete.Text" xml:space="preserve">
+    <value>We delete your signup and all emails to you that we still keep. You are signed out afterwards. This cannot be undone. Backups keep the details for at most 4 more weeks.</value>
+  </data>
+  <data name="Delete.TextNoSignup" xml:space="preserve">
+    <value>We have not stored anything for this Twitch account. Deleting signs you out and removes the login cookie.</value>
+  </data>
+  <data name="Delete.Confirm" xml:space="preserve">
+    <value>Yes, I want to delete my signup for good.</value>
+  </data>
+  <data name="Delete.NotConfirmed" xml:space="preserve">
+    <value>Please tick the box if you really want to delete.</value>
+  </data>
+  <data name="Delete.Button" xml:space="preserve">
+    <value>Delete for good</value>
+  </data>
+  <data name="Notice.Deleted" xml:space="preserve">
+    <value>Done: your signup is deleted and you are signed out.</value>
+  </data>
+  <data name="Field.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Field.Email" xml:space="preserve">
+    <value>Email address</value>
+  </data>
+  <data name="Field.Platforms" xml:space="preserve">
+    <value>Platforms</value>
+  </data>
+  <data name="Field.Channel" xml:space="preserve">
+    <value>Channel</value>
+  </data>
+  <data name="Field.Audience" xml:space="preserve">
+    <value>Viewers</value>
+  </data>
+  <data name="Field.Genres" xml:space="preserve">
+    <value>Genres</value>
+  </data>
+  <data name="Field.Message" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="Data.SignedInStored" xml:space="preserve">
+    <value>With your signup we stored your Twitch ID and channel name as proof. The email address at Twitch is only kept in the login cookie until you sign out.</value>
   </data>
 </root>

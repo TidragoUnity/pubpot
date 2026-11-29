@@ -19,6 +19,10 @@
     {
         <div class="card twitch-connect" role="status">
             <p><strong>@L["Twitch.Connected", twitch.DisplayName]</strong> @L["Twitch.Connected.Text"]</p>
+            @if (Model.IsChange)
+            {
+                <p>@L["Twitch.Change"]</p>
+            }
             <p>@L["Twitch.NotYou"] <a asp-page="/Me/Index" asp-route-culture="@Lang.Code">@L["Twitch.NotYou.Link"]</a></p>
         </div>
     }

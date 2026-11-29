@@ -57,4 +57,7 @@
   <data name="Twitch.Channel.Hint" xml:space="preserve">
     <value>From your Twitch login. You can mention other channels (e.g. YouTube) below in the message.</value>
   </data>
+  <data name="Twitch.Change" xml:space="preserve">
+    <value>You are already signed up. Change your details here. They apply after you click the link in our email.</value>
+  </data>
 </root>
