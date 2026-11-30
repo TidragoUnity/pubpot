@@ -216,6 +216,19 @@ Veränderung des Anteils am Pot gegenüber „ohne Kurve“.
 - **In einer echten Kampagne wirkt die Kurve viel stärker.** Hier sind es nur 3,5 Tage. In 3 Monaten liegen viele Kanäle weit über 17 Stunden, also auf der Untergrenze. Dann entscheidet vor allem die Untergrenze (20 % bei A, 50 % bei B) über die Verteilung. Das spricht dafür, die Zählung pro Woche neu zu beginnen oder die Untergrenze höher zu setzen.
 - **Offen bleibt:** Einstieg 75 % ja oder nein, Untergrenze, Zählung pro Kampagne oder pro Woche. Die Werte lassen sich in `appsettings.json` ändern und auf der Spieleseite direkt vergleichen.
 
+**Umgestellt in 10.5: Stufen nach Zuschauerstunden** (E-074). Die Tabelle oben gilt für die alte Kurve nach Stunden. Problem dort: Bei gleich vielen Stunden behält ein großer Kanal seinen Vorsprung. Jetzt zählen die ersten 100 Zuschauerstunden mit dem ersten Wert, die nächsten 100 mit dem zweiten usw., wie Steuerstufen. Gleiche Daten wie oben, Anteil am Pot:
+
+| | ohne Kurve | Kurve A | Kurve B |
+|---|---|---|---|
+| Größter Kanal (19.650 Zuschauerstunden) | 26,6 % | 16,7 % | 22,9 % |
+| Kanal mit 3.266 | 4,4 % | 5,3 % | 4,9 % |
+| Kleinster (531) | 0,7 % | 1,4 % | 0,9 % |
+| Die drei größten zusammen | 69 % | **44 %** | 60 % |
+
+- Kurve A verteilt jetzt deutlich zu den kleineren Kanälen um. Kurve B ist dafür zu sanft.
+- Die Stufe muss zur Größe des Spiels passen. Mit Stufe 500 hätten die drei größten bei A noch 57 %.
+- Neue offene Frage: Stufe pro Kampagne festlegen, z. B. abhängig vom Pot oder von den erwarteten Zuschauerstunden.
+
 ---
 
 ## Vorlage für neue Ideen

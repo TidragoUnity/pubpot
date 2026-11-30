@@ -379,6 +379,23 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-074 · Abnahmekurve nach Zuschauerstunden statt nach Stunden (10.5)
+**Problem (Hinweis des Nutzers, 30.11.):** Die Kurve aus 10.3 stuft nach gestreamten Stunden ab. Zwei Kanäle mit gleich vielen Stunden bekommen dieselben Prozente, egal ob 10 oder 1.000 Zuschauer zusehen. Ihr Verhältnis bleibt gleich, der große Kanal behält seinen Vorsprung.
+
+**Entscheidungen des Nutzers:**
+- **Stufen in Zuschauerstunden, wie Steuerstufen.** Die ersten 100 Zuschauerstunden eines Creators zählen mit dem ersten Wert der Kurve, die nächsten 100 mit dem zweiten usw. Nach dem letzten Wert gilt dieser weiter. Große Kanäle erreichen die unteren Stufen schnell, kleine bleiben lange bei 100 %.
+- **100 Zuschauerstunden pro Stufe**, pro Kurve einstellbar (`PayoutCurves:Curves:A:Step`). Die Stufe muss zur Größe des Spiels passen: 100 passt zu Counter-Strike, für kleine Spiele eher weniger. Später pro Kampagne.
+- **Die Kurve nach Stunden fällt weg**, eine klare Regel statt zwei.
+
+**Probe mit den Daten der Studie** (Counter-Strike, 20 Kanäle, Kurve A): Die drei größten Kanäle haben ohne Kurve 69 % des Pots, mit Kurve 44 %. Der kleinste steigt von 0,7 % auf 1,4 %. Mit Stufe 500 wären es noch 57 %, darum die kleinere Stufe.
+
+**Umsetzung:**
+- Nur die Summe der Zuschauerstunden eines Creators zählt, nicht, wann er sie hatte. Darum rechnet `PayoutCurve.Apply` in C# aus der Summe, die Abfrage pro Probe aus 10.3 (`WeightedViewerHoursAsync`) ist weg.
+- Ein Nebeneffekt, der gut ist: Durch geschicktes Timing lässt sich nichts herausholen.
+- Kaputte Stufen verhindern den Start (über 0 bis 1.000.000).
+
+**Beobachtung:** Der Einstieg mit 75 % trifft jetzt die kleinsten Kanäle, weil sie ganz im Einstieg bleiben. Sie gewinnen trotzdem, weil die großen viel tiefer fallen. Ob der Einstieg bleibt, ist offen (I-06).
+
 ## E-073 · Abnahme Phase 10 ohne eigenen Live-Test (10.4)
 **Entscheidung des Nutzers (29.11.):** Kein eigener Live-Test. Er hat das Zuschalten schon während 10.1 bis 10.3 ausprobiert („die Liste mit Zuschalten scheint zu gehen“), und die vorhandenen Daten reichen ihm.
 

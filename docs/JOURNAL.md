@@ -5,6 +5,12 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-30 · Schritt 10.5 – Kurve nach Zuschauerstunden
+- **Hinweis des Nutzers:** Die Kurve nach Stunden lässt großen Kanälen ihren Vorsprung, weil 20 Stunden mit 10 oder mit 1.000 Zuschauern gleich abgestuft werden.
+- **Neu** (E-074): Stufen in Zuschauerstunden wie bei einer Steuer, 100 pro Stufe, pro Kurve einstellbar. Die alte Kurve nach Stunden und ihre Abfrage pro Probe sind weg, gerechnet wird aus der Summe in C#.
+- **Probe mit den Daten der Studie** (Counter-Strike, 20 Kanäle, Kurve A): Die drei größten Kanäle fallen von 69 % auf 44 % des Pots, der kleinste verdoppelt seinen Anteil.
+- **Geprüft:** Screenshots (Desktop und Handy), Diagramm mit Achse „Zuschauerstunden“. Tests mit genauen Zahlen, z. B. 2.000 Zuschauerstunden mit Kurve A = 1.285, mit B = 1.600. **Stand:** 600 Tests.
+
 ## 2026-11-29 · Schritt 10.4 – Abnahme Phase 10
 - **Kein eigener Live-Test** (E-073): Der Nutzer hat das Zuschalten schon während der Schritte ausprobiert, und die vorhandenen Daten reichen ihm.
 - **Wirkung der Kurven ausgewertet** mit der lokalen Kopie der Studie (Counter-Strike, die 20 größten Kanäle), nachzulesen in `IDEEN.md`, I-06:

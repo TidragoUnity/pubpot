@@ -4,9 +4,10 @@ using System.Text;
 namespace PubPot.Web.Games;
 
 /// <summary>
-/// Stufendiagramm einer Abnahmekurve als SVG (Schritt 10.3, E-072): x = Stunden, die ein Creator ein Spiel zeigt,
-/// y = Wert dieser Stunde. Nur Attribute, kein Inline-Style (CSP). Jede Stunde hat eine unsichtbare Fläche mit
-/// <c>&lt;title&gt;</c>, damit der Browser beim Darüberfahren „Stunde 12: 70 %“ zeigt, ganz ohne Skript.
+/// Stufendiagramm einer Abnahmekurve als SVG (Schritte 10.3 und 10.5, E-072, E-074): x = Zuschauerstunden eines
+/// Creators mit dem Spiel, y = Wert dieser Stufe. Nur Attribute, kein Inline-Style (CSP). Jede Stufe hat eine
+/// unsichtbare Fläche mit <c>&lt;title&gt;</c>, damit der Browser beim Darüberfahren
+/// „1.100–1.200 Zuschauerstunden: 70 %“ zeigt, ganz ohne Skript.
 /// </summary>
 public sealed class CurveChart
 {
@@ -20,16 +21,16 @@ public sealed class CurveChart
 
     public sealed record Tick(double Position, string Label);
 
-    public sealed record HourArea(double X, double Width, string Title);
+    public sealed record StepArea(double X, double Width, string Title);
 
-    private CurveChart(int hours, double maxWeight)
+    private CurveChart(int steps, double maxWeight)
     {
-        Hours = hours;
+        Steps = steps;
         MaxWeight = maxWeight;
     }
 
-    /// <summary>Gezeigte Stunden: alle Werte der Kurve und ein paar danach, damit die Untergrenze sichtbar ist.</summary>
-    public int Hours { get; }
+    /// <summary>Gezeigte Stufen: alle Werte der Kurve und ein paar danach, damit die Untergrenze sichtbar ist.</summary>
+    public int Steps { get; }
 
     public double MaxWeight { get; }
 
@@ -39,7 +40,7 @@ public sealed class CurveChart
 
     public IReadOnlyList<Tick> YTicks { get; private init; } = [];
 
-    public IReadOnlyList<HourArea> Areas { get; private init; } = [];
+    public IReadOnlyList<StepArea> Areas { get; private init; } = [];
 
     public static double PlotLeft => Left;
 
@@ -51,32 +52,34 @@ public sealed class CurveChart
 
     public static CurveChart For(PayoutCurve curve, CultureInfo culture)
     {
-        var hours = Math.Min(Math.Max(curve.Weights.Count + 4, 20), 40);
+        var steps = Math.Min(Math.Max(curve.Weights.Count + 4, 20), 40);
         var maxWeight = Math.Max(1, curve.Weights.DefaultIfEmpty(1).Max());
-        var chart = new CurveChart(hours, maxWeight);
+        var chart = new CurveChart(steps, maxWeight);
         var path = new StringBuilder();
-        var areas = new List<HourArea>();
-        for (var hour = 1; hour <= hours; hour++)
+        var areas = new List<StepArea>();
+        for (var step = 1; step <= steps; step++)
         {
-            var weight = curve.WeightForHour(hour);
-            var x0 = chart.X(hour - 1);
-            var x1 = chart.X(hour);
+            var weight = curve.WeightForStep(step);
+            var x0 = chart.X(step - 1);
+            var x1 = chart.X(step);
             var y = chart.Y(weight);
-            path.Append(hour == 1 ? $"M{F(x0)} {F(y)}" : $" V{F(y)}").Append($" H{F(x1)}");
-            areas.Add(new HourArea(x0, x1 - x0, $"Stunde {hour}: {PayoutCurve.Percent(weight, culture)}"));
+            path.Append(step == 1 ? $"M{F(x0)} {F(y)}" : $" V{F(y)}").Append($" H{F(x1)}");
+            var from = PayoutCurve.Amount((step - 1) * curve.Step, culture);
+            var to = PayoutCurve.Amount(step * curve.Step, culture);
+            areas.Add(new StepArea(x0, x1 - x0, $"{from}–{to} Zuschauerstunden: {PayoutCurve.Percent(weight, culture)}"));
         }
 
-        var xTicks = Enumerable.Range(0, (hours / 5) + 1).Select(i => i * 5)
-            .Select(h => new Tick(chart.X(h), h == 0 ? "0" : $"{h} h")).ToList();
+        var xTicks = Enumerable.Range(0, (steps / 5) + 1).Select(i => i * 5)
+            .Select(s => new Tick(chart.X(s), PayoutCurve.Amount(s * curve.Step, culture))).ToList();
         var yTicks = new[] { 0, 0.5, 1 }.Concat(maxWeight > 1 ? [maxWeight] : [])
             .Select(w => new Tick(chart.Y(w), PayoutCurve.Percent(w, culture))).ToList();
-        return new CurveChart(hours, maxWeight) { LinePath = path.ToString(), XTicks = xTicks, YTicks = yTicks, Areas = areas };
+        return new CurveChart(steps, maxWeight) { LinePath = path.ToString(), XTicks = xTicks, YTicks = yTicks, Areas = areas };
     }
 
     /// <summary>Zahl für SVG-Attribute: immer mit Punkt, egal welche Sprache die Seite hat.</summary>
     public static string F(double value) => Math.Round(value, 1).ToString("0.#", CultureInfo.InvariantCulture);
 
-    private double X(double hour) => Left + (hour / Hours * (Right - Left));
+    private double X(double step) => Left + (step / Steps * (Right - Left));
 
     private double Y(double weight) => Bottom - (weight / MaxWeight * (Bottom - Top));
 }

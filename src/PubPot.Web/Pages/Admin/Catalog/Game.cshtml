@@ -214,7 +214,7 @@
         {
             var chart = CurveChart.For(curve, german);
             <figure class="curve-chart">
-                @* Stufendiagramm, nur Attribute (CSP). Die Flächen pro Stunde tragen einen title als Tooltip. *@
+                @* Stufendiagramm, nur Attribute (CSP). Die Flächen pro Stufe tragen einen title als Tooltip. *@
                 <svg viewBox="0 0 @CurveChart.F(CurveChart.Width) @CurveChart.F(CurveChart.Height)" width="@CurveChart.F(CurveChart.Width)" height="@CurveChart.F(CurveChart.Height)"
                      role="img" aria-labelledby="curve-title curve-desc">
                     <title id="curve-title">@curve.Name</title>
@@ -230,7 +230,7 @@
                     {
                         <g><text class="curve-chart__label" x="@CurveChart.F(tick.Position)" y="@CurveChart.F(CurveChart.PlotBottom + 14)" text-anchor="middle">@tick.Label</text></g>
                     }
-                    <text class="curve-chart__label" x="@CurveChart.F((CurveChart.PlotLeft + CurveChart.PlotRight) / 2)" y="@CurveChart.F(CurveChart.Height - 2)" text-anchor="middle">Stunden, die ein Creator das Spiel zeigt</text>
+                    <text class="curve-chart__label" x="@CurveChart.F((CurveChart.PlotLeft + CurveChart.PlotRight) / 2)" y="@CurveChart.F(CurveChart.Height - 2)" text-anchor="middle">Zuschauerstunden eines Creators mit dem Spiel</text>
                     @foreach (var area in chart.Areas)
                     {
                         <rect class="curve-chart__hit" x="@CurveChart.F(area.X)" y="@CurveChart.F(CurveChart.PlotTop)" width="@CurveChart.F(area.Width)" height="@CurveChart.F(CurveChart.PlotBottom - CurveChart.PlotTop)"><title>@area.Title</title></rect>
@@ -389,7 +389,7 @@
                 genau den Pot. Die Daten umfassen den ganzen Zeitraum, den der Worker gesammelt hat.
                 @if (Model.Curve is not null)
                 {
-                    @:Mit Kurve zählt jede Stunde eines Creators mit ihrem Wert aus der Kurve, seine bisherige Zeit mit diesem Spiel zählt mit.
+                    @:Mit Kurve zählen die Zuschauerstunden eines Creators in Stufen wie bei einer Steuer: die ersten mit dem ersten Wert der Kurve, die nächsten mit dem zweiten usw. Große Kanäle erreichen die unteren Stufen schneller.
                 }
             </p>
             <form method="post" asp-page-handler="RemoveAll" class="test-creators__clear">

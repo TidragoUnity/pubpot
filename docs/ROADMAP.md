@@ -201,6 +201,7 @@ Ziel: Im Admin-Katalog schaltest du einem Spiel echte Twitch-Kanäle aus den Wor
   - **Kurve A, streng:** Stunden 1 bis 5 zählen 75 %, Stunden 6 bis 10 zählen 100 %, ab Stunde 11 dann 80 %, 70 %, 60 % … bis mindestens 20 %.
   - **Kurve B, sanft:** Stunden 1 bis 5 zählen 75 %, Stunden 6 bis 10 zählen 100 %, ab Stunde 11 dann 95 %, 90 % … bis mindestens 50 %.
   - Gerechnet wird pro Probe (alle 5 Minuten): Jede Probe bekommt den Wert der Stunde, in der der Creator mit diesem Spiel gerade ist. Seine bisherige Zeit zählt mit.
+  - **Seit 10.5 (E-074) zählen die Stufen Zuschauerstunden statt Stunden** (100 Zuschauerstunden pro Stufe), wie Steuerstufen. Sonst behält ein großer Kanal seinen Vorsprung.
 - **Daten:** die lokale Worker-Datenbank. Zum Testen liegt dort eine **lesende Kopie der Studie** (26. bis 29.11., 448 Runden, rund 2,5 Mio. Proben, F-035). Die Studie selbst bleibt unberührt, die Kopie nur lokal, nie im Repo.
 
 | # | Schritt | Status |
@@ -209,6 +210,7 @@ Ziel: Im Admin-Katalog schaltest du einem Spiel echte Twitch-Kanäle aus den Wor
 | 10.2 | **Beitrag pro Creator:** Tabelle mit Streams, Stunden live, Ø-Zuschauer, Zuschauerstunden, Anteil und Beispiel-Einnahmen, dazu eine Summenzeile. Der Beispiel-Pot ist auf der Seite änderbar (Vorgabe aus Preis × 1.000 Kopien wie in 8.5; bei kostenlosen Spielen ein fester Betrag zum Ausprobieren). Der Ring „Creator dabei“ zeigt die echte Zahl | ✅ |
 | 10.3 | **Abnahmekurve (I-06):** Kurven A und B aus der Konfiguration, auf der Seite umschaltbar. Neben „ohne Kurve“ stehen gewichtete Zuschauerstunden, Anteil und Einnahmen mit Kurve, dazu die Veränderung in Prozent. Die Kurve selbst als kleines Diagramm (SVG, ohne Inline-Style). Tests mit genauen Zahlen, z. B. 20 Stunden mit Kurve A zählen wie 12,85 Stunden | ✅ |
 | 10.4 | **Abnahme:** mit der Kopie der Studie für einige Spiele Test-Creator zuschalten, ohne und mit beiden Kurven vergleichen. Screenshots. In `IDEEN.md` (I-06) notieren, welche Kurve wie wirkt. **Ohne Live-Test:** Der Nutzer hat die Seiten schon während 10.1 bis 10.3 ausprobiert, die Wirkung der Kurven ist mit den Daten der Studie ausgewertet (E-073) | ✅ |
+| 10.5 | **Kurve nach Zuschauerstunden** (Wunsch des Nutzers nach der Abnahme, E-074): Die Stufen zählen Zuschauerstunden statt gestreamter Stunden, 100 pro Stufe, einstellbar pro Kurve (`Step`). Die Kurve nach Stunden fällt weg. Diagramm mit Achse „Zuschauerstunden“. Tests mit genauen Zahlen, z. B. 2.000 Zuschauerstunden mit Kurve A zählen wie 1.285 | ✅ |
 
 **Was für alle Schritte gilt**
 - Jeder Schritt ist ein eigener Branch und PR. Tests mit eigenen Proben in der Test-Datenbank, ohne Twitch.
