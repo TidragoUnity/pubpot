@@ -4,13 +4,16 @@
 #   ./scripts/loadtest.sh smoke                    1 Nutzer, 30 s: Antwortet alles?
 #   ./scripts/loadtest.sh last [--nutzer 50]       langsam hoch auf N Nutzer, 3 Minuten halten, wieder runter
 #   ./scripts/loadtest.sh spitze [--nutzer 50]     plötzlich 4 × N Nutzer
+#   ./scripts/loadtest.sh admin [--nutzer 5]       Admin-Bereich: Katalog und Spieleseite (2 Minuten halten)
+#       Passwort aus LOADTEST_ADMIN_PASSWORD oder verdeckt abgefragt. Benutzer: LOADTEST_ADMIN_USER (admin),
+#       Spiel: LOADTEST_GAME (730). Das Passwort steht nie in einer Datei, einem Log oder einem Ergebnis.
 #   Optionen: --nutzer N (1 bis 1000), --dauer 3m (Haltezeit, z. B. 90s oder 10m, höchstens 60m),
 #             --ohne-grenzen (volle Leistung des PCs statt VPS-Größe)
 #
 # Standardmäßig bekommen Website, Datenbank und Caddy nur CPU und RAM wie auf dem VPS (deploy/compose.loadtest.yaml).
 # Dafür starten die drei Container neu, danach wieder ohne Grenzen, auch bei Fehlern oder Strg+C.
 # Ziel ist immer der eigene Stack: k6 teilt das Netzwerk mit dem Caddy-Container, https://localhost ist dort Caddy.
-# Es gibt bewusst keine Option für ein anderes Ziel. Nur Seitenaufrufe, keine Formulare.
+# Es gibt bewusst keine Option für ein anderes Ziel. Nur Seitenaufrufe, keine Formulare (außer dem einen Admin-Login).
 # Ergebnis: Zusammenfassung im Terminal, dazu JSON in loadtest/results/ (nicht im Git).
 # CPU und RAM pro Container: Grafana (Profil "monitoring"), Dashboard „PubPot“.
 set -eu
@@ -19,7 +22,7 @@ cd "$(dirname "$0")/.."
 K6_IMAGE="grafana/k6:2.4.0"
 
 usage() {
-  sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 fail() {
@@ -29,13 +32,13 @@ fail() {
 
 scenario="${1:-}"
 case "$scenario" in
-  smoke | last | spitze) shift ;;
+  smoke | last | spitze | admin) shift ;;
   -h | --help) usage; exit 0 ;;
   "") usage >&2; exit 2 ;;
   *) echo "Unbekanntes Szenario: $scenario" >&2; usage >&2; exit 2 ;;
 esac
 
-users=50
+users=""
 duration=""
 limits=1
 while [ $# -gt 0 ]; do
@@ -46,6 +49,11 @@ while [ $# -gt 0 ]; do
     *) fail "Unbekannte Option: $1 (Hilfe: --help)" 2 ;;
   esac
 done
+
+# Vorgabe: Admin-Seiten sind teuer und haben nur wenige Nutzer gleichzeitig.
+if [ -z "$users" ]; then
+  if [ "$scenario" = admin ]; then users=5; else users=50; fi
+fi
 
 # Nur ganze Zahlen von 1 bis 1000, keine führende Null.
 case "$users" in
@@ -64,6 +72,27 @@ if [ -n "$duration" ]; then
     *) seconds=$amount ;;
   esac
   [ "$seconds" -le 3600 ] || fail "--dauer höchstens 60m." 2
+fi
+
+script=public.js
+if [ "$scenario" = admin ]; then
+  script=admin.js
+  game="${LOADTEST_GAME:-730}"
+  case "$game" in "" | 0* | *[!0-9]*) fail "LOADTEST_GAME muss eine Steam-App-ID sein (nur Ziffern)." 2 ;; esac
+  [ "${#game}" -le 10 ] || fail "LOADTEST_GAME muss eine Steam-App-ID sein (nur Ziffern)." 2
+  if [ -z "${LOADTEST_ADMIN_PASSWORD:-}" ]; then
+    # Verdeckt abfragen statt auf der Kommandozeile: Dort landete das Passwort in der Shell-Historie.
+    [ -t 0 ] || fail "Kein Admin-Passwort: LOADTEST_ADMIN_PASSWORD setzen oder im Terminal starten." 2
+    printf "Admin-Passwort (wird nicht angezeigt): " >&2
+    stty -echo
+    IFS= read -r LOADTEST_ADMIN_PASSWORD || true
+    stty echo
+    printf "\n" >&2
+    [ -n "$LOADTEST_ADMIN_PASSWORD" ] || fail "Kein Admin-Passwort eingegeben." 2
+  fi
+  # Nur an den k6-Container weiterreichen (über die Umgebung, nie als Argument: das sähe man in der Prozessliste).
+  export LOADTEST_ADMIN_PASSWORD LOADTEST_GAME="$game"
+  export LOADTEST_ADMIN_USER="${LOADTEST_ADMIN_USER:-admin}"
 fi
 
 if [ "${LOADTEST_CHECK_ONLY:-}" = "1" ]; then
@@ -124,7 +153,8 @@ MSYS_NO_PATHCONV=1 docker run --rm --network "container:$caddy_id" \
   --cpus 1 --memory 512m \
   -v "$root/loadtest:/loadtest:ro" -v "$root/loadtest/results:/results" \
   -e SCENARIO="$scenario" -e USERS="$users" -e DURATION="$duration" \
-  "$K6_IMAGE" run --quiet --summary-export "/results/$stamp-$scenario.json" /loadtest/public.js || status=$?
+  -e LOADTEST_ADMIN_USER -e LOADTEST_ADMIN_PASSWORD -e LOADTEST_GAME \
+  "$K6_IMAGE" run --quiet --summary-export "/results/$stamp-$scenario.json" "/loadtest/$script" || status=$?
 
 echo "==> Ergebnis: loadtest/results/$stamp-$scenario.json"
 case "$status" in

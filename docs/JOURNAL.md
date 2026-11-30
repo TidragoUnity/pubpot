@@ -5,6 +5,12 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-30 · Schritt 12.3 – Szenario `admin`
+- **`./scripts/loadtest.sh admin`** (E-083): ein Login für alle virtuellen Nutzer, dann Anmeldungen, Katalog und Spieleseite mit Kurve, 30 Tagen Erfolgsmessung und Rechner. Vorgabe 5 Nutzer, Spiel 730.
+- **Passwort** aus `LOADTEST_ADMIN_PASSWORD` oder verdeckt abgefragt, nie in Dateien, Logs oder Ergebnissen.
+- **Geprüft ohne Passwort:** Syntax, Abbruch vor dem Login, Token der Login-Seite. Den echten Lauf startet der Nutzer in 12.4.
+- `check.sh` prüft zusätzlich: `admin` ohne Passwort und mit ungültigem `LOADTEST_GAME` wird abgelehnt.
+
 ## 2026-11-30 · Schritt 12.2 – Begrenzung wie auf dem VPS
 - **`deploy/compose.loadtest.yaml`** (E-082): Das Skript startet Website, Datenbank und Caddy mit Grenzen neu und danach wieder ohne. Geprüft: Die Grenzen greifen während des Tests, nach einem Abbruch ist alles zurückgesetzt, kein k6-Container bleibt übrig.
 - **`docker update` ausprobiert und verworfen:** Grenzen lassen sich damit setzen, aber nicht wieder lösen. Caddy hing danach auf 0,15 CPU fest und wurde über Compose neu aufgesetzt.

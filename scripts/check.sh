@@ -34,11 +34,23 @@ done
 section "Lasttest-Skript (Eingaben)"
 for args in "smoke" "last --nutzer 50" "spitze --nutzer 1000 --dauer 60m" "last --dauer 90s" "last --ohne-grenzen --nutzer 10"; do
   # shellcheck disable=SC2086
-  LOADTEST_CHECK_ONLY=1 sh scripts/loadtest.sh $args >/dev/null
+  LOADTEST_CHECK_ONLY=1 sh scripts/loadtest.sh $args >/dev/null </dev/null
 done
+# Admin: mit Passwort aus der Umgebung ja, ohne nein (ohne Terminal keine Abfrage), Spiel nur als Zahl.
+LOADTEST_CHECK_ONLY=1 LOADTEST_ADMIN_PASSWORD=x sh scripts/loadtest.sh admin --nutzer 3 >/dev/null </dev/null
+for game in "abc" "730;x" "0730" "12345678901"; do
+  if LOADTEST_CHECK_ONLY=1 LOADTEST_ADMIN_PASSWORD=x LOADTEST_GAME="$game" sh scripts/loadtest.sh admin >/dev/null 2>&1 </dev/null; then
+    echo "loadtest.sh hätte LOADTEST_GAME='$game' ablehnen müssen." >&2
+    exit 1
+  fi
+done
+if (unset LOADTEST_ADMIN_PASSWORD; LOADTEST_CHECK_ONLY=1 sh scripts/loadtest.sh admin >/dev/null 2>&1 </dev/null); then
+  echo "loadtest.sh hätte 'admin' ohne Passwort ablehnen müssen." >&2
+  exit 1
+fi
 for args in "" "foo" "last --nutzer 0" "last --nutzer 1001" "last --nutzer 05" "last --dauer 61m" "last --dauer 3" "last --ziel https://example.com"; do
   # shellcheck disable=SC2086
-  if LOADTEST_CHECK_ONLY=1 sh scripts/loadtest.sh $args >/dev/null 2>&1; then
+  if LOADTEST_CHECK_ONLY=1 sh scripts/loadtest.sh $args >/dev/null 2>&1 </dev/null; then
     echo "loadtest.sh hätte '$args' ablehnen müssen." >&2
     exit 1
   fi
