@@ -17,6 +17,7 @@ namespace PubPot.Web.Pages.Admin.Catalog;
 /// unter den Zugeschalteten nach Zuschauerstunden (F-032).
 /// Seit Schritt 10.3 (E-072): wahlweise mit Abnahmekurve (I-06) zum Vergleich, Kurven aus der Konfiguration.
 /// Seit Schritt 11.2 (E-077): Erfolgsmessung, Spieler auf Steam und Zuschauer auf Twitch im selben Zeitraum.
+/// Seit Schritt 11.3 (E-078): Reichweiten-Rechner, Hochrechnung der Test-Creator auf eine Kampagnendauer.
 /// </summary>
 public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider time, IOptions<PayoutCurveOptions> curves) : PageModel
 {
@@ -29,6 +30,11 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
     public const decimal FreeGamePot = 1_000m;
 
     public const decimal MaxPot = 10_000_000m;
+
+    /// <summary>Kampagnendauer im Reichweiten-Rechner, wenn nichts eingegeben ist (Schritt 11.3).</summary>
+    public const int DefaultCampaignDays = 30;
+
+    public const int MaxCampaignDays = 365;
 
     /// <summary>Woher der verteilte Pot kommt.</summary>
     public enum PotSource
@@ -61,6 +67,28 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
     }
 
     public sealed record ImageRef(Guid Id, SteamImageKind Kind, int Position);
+
+    /// <summary>
+    /// Ein Test-Creator, hochgerechnet auf die Kampagne: Zuschauerstunden und Einnahmen, mit Kurve auch die gezählten
+    /// Zuschauerstunden und die Einnahmen danach.
+    /// </summary>
+    public sealed record ProjectionRow(string Login, double ViewerHours, decimal Earnings, double? Counted, decimal? CurveEarnings)
+    {
+        public double? Change => CurveEarnings is { } with && Earnings > 0 ? (double)((with - Earnings) / Earnings) : null;
+    }
+
+    /// <summary>Hochrechnung auf <see cref="Days"/> Tage (Schritt 11.3, E-078).</summary>
+    public sealed record CampaignProjection(int Days, MeasuredPeriod Measured, IReadOnlyList<ProjectionRow> Rows, decimal Pot)
+    {
+        public double TotalViewerHours => Rows.Sum(r => r.ViewerHours);
+
+        public double? TotalCounted => Rows.All(r => r.Counted is null) ? null : Rows.Sum(r => r.Counted ?? 0);
+
+        /// <summary>Was 100 Zuschauerstunden den Entwickler kosten, auf den Cent gerundet. Ohne Zuschauer <c>null</c>.</summary>
+        public decimal? CostPer100ViewerHours => TotalViewerHours > 0
+            ? Math.Round(Pot / (decimal)TotalViewerHours * 100, 2, MidpointRounding.AwayFromZero)
+            : null;
+    }
 
     /// <summary>Ein Tag (deutsche Zeit) der Erfolgsmessung. Ohne Daten bleibt ein Wert leer.</summary>
     public sealed record DayRow(DateOnly Day, double? PlayersAverage, double? PlayersPeak, double? ViewersAverage, double? ViewersPeak, int? Reviews);
@@ -126,6 +154,29 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
 
     public decimal TotalEarnings => TestCreators.Sum(c => c.Earnings);
 
+    /// <summary>Kampagnendauer für den Reichweiten-Rechner (Feld <c>days</c>), 1 bis 365. Leer = 30.</summary>
+    [BindProperty(Name = "days", SupportsGet = true)]
+    public string? DaysInput { get; set; }
+
+    public int CampaignDays => ParseDays(DaysInput) ?? DefaultCampaignDays;
+
+    /// <summary>Eingabe für die Dauer war da, aber keine ganze Zahl von 1 bis 365.</summary>
+    public bool DaysInputInvalid => !string.IsNullOrWhiteSpace(DaysInput) && ParseDays(DaysInput) is null;
+
+    /// <summary>Eingegebene Dauer für Formulare und Links, sonst <c>null</c>.</summary>
+    public string? DaysQueryValue => ParseDays(DaysInput)?.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>Hochrechnung der Test-Creator, ohne Daten oder Test-Creator <c>null</c>.</summary>
+    public CampaignProjection? Projection { get; private set; }
+
+    /// <summary>Gemessene Zeit des Workers, Grundlage der Hochrechnung.</summary>
+    public MeasuredPeriod? Measured { get; private set; }
+
+    public static int? ParseDays(string? input) =>
+        int.TryParse(input?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var days) && days is >= 1 and <= MaxCampaignDays
+            ? days
+            : null;
+
     /// <summary>Zeitraum der Erfolgsmessung in Tagen (Feld <c>range</c>): 7 oder 30, alles andere heißt 7.</summary>
     [BindProperty(Name = "range", SupportsGet = true)]
     public int? RangeInput { get; set; }
@@ -169,6 +220,11 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
         if (CurveKey is { } curve)
         {
             query.Add("curve=" + curve);
+        }
+
+        if (DaysQueryValue is { } campaignDays)
+        {
+            query.Add("days=" + campaignDays);
         }
 
         return $"/admin/catalog/{AppId}{(query.Count == 0 ? "" : "?" + string.Join("&", query))}#success";
@@ -337,8 +393,37 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
     {
         var pot = ParsePot(PotInput) is { } amount ? "&pot=" + amount.ToString("0.##", CultureInfo.InvariantCulture) : "";
         var curve = CurveKey is { } key ? "&curve=" + key : ""; // nur Kürzel aus der Konfiguration
-        var range = RangeQueryValue is { } days ? "&range=" + days : "";
-        return Redirect($"/admin/catalog/{AppId}?result={result}{pot}{curve}{range}#test-creators");
+        var range = RangeQueryValue is { } rangeDays ? "&range=" + rangeDays : "";
+        var days = DaysQueryValue is { } campaignDays ? "&days=" + campaignDays : "";
+        return Redirect($"/admin/catalog/{AppId}?result={result}{pot}{curve}{range}{days}#test-creators");
+    }
+
+    /// <summary>
+    /// Reichweiten-Rechner (Schritt 11.3, E-078): Zuschauerstunden jedes Test-Creators pro gemessener Stunde, mal
+    /// 24 Stunden mal Kampagnendauer. Die Kurve gilt für die Summe der ganzen Kampagne, so wird sichtbar, wie stark
+    /// die Untergrenze bei langen Kampagnen wirkt. Teilnehmer sind nur die Zugeschalteten (F-037).
+    /// </summary>
+    private async Task ProjectAsync(CancellationToken ct)
+    {
+        var withData = TestCreators.Where(c => c.Stats is not null).ToList();
+        if (withData.Count == 0)
+        {
+            return;
+        }
+
+        Measured = await stats.MeasuredPeriodAsync(ct);
+        if (Measured is not { Hours: > 0 } measured)
+        {
+            return;
+        }
+
+        var factor = CampaignDays * 24 / measured.Hours;
+        var viewerHours = withData.Select(c => c.Stats!.ViewerHours * factor).ToList();
+        var earnings = PotSplit.Split(DistributedPot, viewerHours);
+        var counted = Curve is { } curve ? viewerHours.Select(curve.Apply).ToList() : null;
+        var curveEarnings = counted is null ? null : PotSplit.Split(DistributedPot, counted);
+        Projection = new CampaignProjection(CampaignDays, measured, [.. withData.Select((c, i) =>
+            new ProjectionRow(c.Login, viewerHours[i], earnings[i], counted?[i], curveEarnings?[i]))], DistributedPot);
     }
 
     /// <summary>
@@ -415,6 +500,7 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
 
         TestCreators = [.. ordered.Select((c, i) =>
             new TestCreatorRow(c.Saved.TwitchUserId, c.Saved.TwitchLogin, c.Saved.AddedAt, c.Stats, shares[i], earnings[i]) { WithCurve = withCurve[i] })];
+        await ProjectAsync(ct);
 
         var search = Q?.Trim();
         if (search?.Length > 50)

@@ -43,6 +43,12 @@ public sealed record GameChannel(
     int PeakViewers,
     double ViewerHours);
 
+/// <summary>
+/// Was der Worker gemessen hat (Schritt 11.3, E-078): vollständige Runden, die Zeit, die sie abdecken (Runden × Abstand),
+/// und erste und letzte Runde. Pausen (z. B. nachts, PC aus) zählen nicht als gemessene Zeit.
+/// </summary>
+public sealed record MeasuredPeriod(int Rounds, double Hours, DateTimeOffset First, DateTimeOffset Last);
+
 /// <summary>Zuschauer einer Kategorie pro Stunde und der Filter des Workers aus der letzten Runde (Schritt 11.2).</summary>
 public sealed record CategoryViewers(IReadOnlyList<PubPot.Web.Games.HourValue> Hours, string? Filter);
 
@@ -197,6 +203,23 @@ public sealed class CreatorStats : IDisposable
             return new CategoryViewers(hours, filter);
         });
         return result ?? new CategoryViewers([], null);
+    }
+
+    /// <summary>Gemessene Zeit des Workers über alle Daten, ohne vollständige Runde <c>null</c> (Schritt 11.3).</summary>
+    public async Task<MeasuredPeriod?> MeasuredPeriodAsync(CancellationToken ct)
+    {
+        var (_, result) = await QueryAsync(ct, async connection =>
+        {
+            await using var command = new NpgsqlCommand(
+                "SELECT count(*), min(taken_at), max(taken_at) FROM snapshots WHERE complete", connection);
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            await reader.ReadAsync(ct);
+            var rounds = reader.GetInt64(0);
+            return rounds == 0
+                ? null
+                : new MeasuredPeriod((int)rounds, rounds * _sampleHours, reader.GetFieldValue<DateTimeOffset>(1), reader.GetFieldValue<DateTimeOffset>(2));
+        });
+        return result;
     }
 
     /// <summary>

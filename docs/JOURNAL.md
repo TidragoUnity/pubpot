@@ -5,6 +5,13 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-30 · Schritt 11.3 – Reichweiten-Rechner
+- **Neues Feld „Kampagnendauer in Tagen“** (Vorgabe 30, 1 bis 365) neben Pot und Kurve (E-078).
+- **Hochrechnung** pro gemessener Stunde des Workers: erwartete Zuschauerstunden, **Kosten pro 100 Zuschauerstunden**, Einnahmen pro Creator, mit Kurve auf die Summe der ganzen Kampagne.
+- **Gefunden:** Der Worker der Studie hat nachts lange Pausen, darum pro gemessener Stunde statt pro Kalendertag. Und: Die Stufe 100 der Kurve passt nur zu wenigen Tagen. Über 30 Tage braucht es etwa 1.000 (Tabelle in E-078).
+- **Geprüft:** Screenshots auf Desktop und Handy. Auf dem Handy standen die Kennzahlen erst zu eng nebeneinander, jetzt untereinander.
+- **Tests:** 18 neue, z. B. 21 Tage = genau 24 × die gemessenen 21 Stunden, Kosten 4,26 € pro 100 Zuschauerstunden, Kurve auf die Kampagne, Dauer nur 1 bis 365. **Stand:** 643 Tests.
+
 ## 2026-11-30 · Schritt 11.2 – Erfolgsmessung auf der Spieleseite
 - **Neuer Abschnitt „Erfolgsmessung“** (E-077): oben Spieler auf Steam, darunter Zuschauer auf Twitch in der Kategorie, jeweils Mittel pro Stunde mit Tooltip. Zeitraum 7 oder 30 Tage, Lücken bleiben sichtbar.
 - **Reviews:** Stand und Zuwachs im Zeitraum. Dazu eine aufklappbare Tabelle pro Tag.

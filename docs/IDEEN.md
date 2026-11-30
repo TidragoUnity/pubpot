@@ -233,6 +233,7 @@ Veränderung des Anteils am Pot gegenüber „ohne Kurve“.
 - Kurve A verteilt jetzt deutlich zu den kleineren Kanälen um. Kurve B ist dafür zu sanft.
 - Die Stufe muss zur Größe des Spiels passen. Mit Stufe 500 hätten die drei größten bei A noch 57 %.
 - Neue offene Frage: Stufe pro Kampagne festlegen, z. B. abhängig vom Pot oder von den erwarteten Zuschauerstunden.
+- **Bestätigt mit dem Reichweiten-Rechner (11.3, E-078):** Über 30 Tage hochgerechnet verteilt Kurve A mit Stufe 100 kaum noch um (Top 3: 69 → 65 %). Mit Stufe 1.000 sind es 48 %, über 90 Tage braucht es eher 5.000. Die Stufe muss also mit der Dauer der Kampagne wachsen, oder die Zählung beginnt jede Woche neu.
 
 ---
 

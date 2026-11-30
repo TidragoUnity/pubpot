@@ -379,6 +379,27 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-078 · Reichweiten-Rechner (11.3)
+**Entscheidungen:**
+- **Hochrechnung pro gemessener Stunde, nicht pro Kalendertag.**
+  - Der Worker der Studie misst alle 5 Minuten, hat aber lange Pausen, meist nachts (z. B. 0 bis 14 Uhr). Von 3,3 Tagen sind nur 452 Runden, also 37,7 Stunden, gemessen.
+  - Pro Kalendertag gerechnet zählten die Pausen als „0 Zuschauer“, die Schätzung wäre viel zu niedrig.
+  - Gemessene Zeit = vollständige Runden × 5 Minuten. Hochrechnung: Zuschauerstunden ÷ gemessene Stunden × 24 × Kampagnendauer.
+  - Fehlen vor allem Nächte, ist die Schätzung eher zu hoch. Das steht auf der Seite. Mit einem Worker, der durchgehend läuft (Production), stimmen beide Rechnungen überein.
+- **Kampagnendauer 1 bis 365 Tage, Vorgabe 30** (`?days=`). Ungültige Eingaben zeigen einen Hinweis, gerechnet wird mit 30. Die Dauer bleibt wie Pot, Kurve und Zeitraum bei allen Aktionen erhalten.
+- **Kosten pro 100 Zuschauerstunden** = Pot ÷ erwartete Zuschauerstunden × 100. Die Kurve ändert nur die Verteilung unter den Creatorn, nicht die Reichweite für den Entwickler. Deshalb gibt es diese Zahl nur einmal.
+- **Die Kurve gilt für die Summe der ganzen Kampagne.** Die Tabelle aus 10.2/10.3 bleibt bei den gemessenen Zahlen, die Hochrechnung steht als eigene Tabelle darunter. So vermischen sich die beiden nicht.
+
+**Erkenntnis (Daten der Studie, Counter-Strike, 20 Kanäle, Kurve A):** Die Stufengröße muss zur Länge der Kampagne passen.
+
+| Kampagne | Stufe 100 | Stufe 1.000 | Stufe 5.000 |
+|---|---|---|---|
+| 3,3 Tage | Top 3: 69 → 44 % | 69 → 68 % | 69 → 69 % |
+| 30 Tage | 69 → 65 % | 69 → 48 % | 69 → 48 % |
+| 90 Tage | 69 → 68 % | 69 → 59 % | 69 → 45 % |
+
+Mit Stufe 100 liegen in einer langen Kampagne fast alle Kanäle auf der Untergrenze, und die Kurve verteilt kaum noch um. Für Counter-Strike passen grob 30 bis 50 Zuschauerstunden pro Tag der Kampagne. Offen in I-06: Stufe pro Kampagne festlegen (z. B. aus Dauer und erwarteter Reichweite) oder die Zählung jede Woche neu beginnen.
+
 ## E-077 · Erfolgsmessung auf der Spieleseite (11.2)
 **Entscheidungen:**
 - **Zuschauer pro Runde des Workers:** Summe aller Streams in der Kategorie pro Runde, davon Mittel und höchster Wert pro Stunde.
