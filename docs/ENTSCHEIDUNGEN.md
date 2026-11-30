@@ -379,6 +379,17 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-079 · Abnahme Phase 11 ohne weitere Daten (11.4)
+**Entscheidung des Nutzers (30.11.):** Keine weiteren und keine aktuelleren Daten. Es gibt also keine mehrtägige Sammlung und keine frische Kopie der Studie, das Vorhandene reicht ihm.
+
+**Stattdessen geprüft:**
+- Jeder Schritt mit Tests (643 insgesamt), grüner CI und Screenshots auf Desktop und Handy.
+- **Sammeln gegen das echte Steam:** Seit dem Neubau des lokalen Web-Containers am 30.11. laufen die Runden. In der ersten Stunde kamen 5 Runden für 7 Spiele zusammen, dazu die Reviews aller 7 Spiele.
+- **Abfrage der Zuschauer** mit 2,5 Mio. Proben der Studie: rund 150 ms (11.2).
+- **Wirkung der Kurve über eine ganze Kampagne** mit den Daten der Studie ausgewertet (Tabelle in E-078): Die Stufe muss mit der Dauer wachsen.
+
+**Was ohne mehrtägige Daten offen bleibt:** ob sich ein Zusammenhang zwischen Streams und Spielern auf Steam zeigt (I-08). Dafür müssen sich Steam- und Twitch-Daten über Tage überschneiden. Das geht später mit einem Worker, der durchgehend läuft (Production, Phase 9).
+
 ## E-078 · Reichweiten-Rechner (11.3)
 **Entscheidungen:**
 - **Hochrechnung pro gemessener Stunde, nicht pro Kalendertag.**
