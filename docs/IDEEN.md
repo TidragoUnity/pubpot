@@ -24,6 +24,11 @@ Wenn eine Idee dran ist, so vorgehen:
 | I-04 | Spielekatalog wie eine Steam-Seite, mit Teilnehmern und Pot-Größe | 📝 Entwurf im Admin-Bereich (Phase 8) |
 | I-05 | Entwickler finden Mitstreiter: „Open to Contribute“ und Gesuche | 💡 |
 | I-06 | Abnahmekurve: Viel Werbung von einer Person zählt weniger | 🗺️ Vergleich im Admin-Bereich (Phase 10) |
+| I-07 | Reichweiten-Rechner: Was bringt ein Pot über eine ganze Kampagne? | 🗺️ Phase 11 (Admin-Bereich) |
+| I-08 | Erfolgsmessung: Spieler auf Steam neben Zuschauern auf Twitch | 🗺️ Phase 11 (Admin-Bereich) |
+| I-09 | Kennzeichnung „Werbung“ für Creator in Kampagnen | 💡 vor echten Kampagnen Pflicht |
+| I-10 | „Dein Stand“: Creator sehen ihre Stufe und voraussichtlichen Einnahmen | 💡 vor echten Kampagnen |
+| I-11 | Viewbot-Verdacht erkennen und im Admin-Bereich melden | 💡 vor echten Kampagnen |
 
 **Mögliche Reihenfolge:** I-04 zuerst, denn ohne Spieleseiten gibt es nichts, worauf sich die anderen Ideen beziehen. Danach I-01 und I-03. I-02 ist rechtlich und beim Abrechnen am aufwendigsten, deshalb zuletzt.
 
@@ -228,6 +233,54 @@ Veränderung des Anteils am Pot gegenüber „ohne Kurve“.
 - Kurve A verteilt jetzt deutlich zu den kleineren Kanälen um. Kurve B ist dafür zu sanft.
 - Die Stufe muss zur Größe des Spiels passen. Mit Stufe 500 hätten die drei größten bei A noch 57 %.
 - Neue offene Frage: Stufe pro Kampagne festlegen, z. B. abhängig vom Pot oder von den erwarteten Zuschauerstunden.
+
+---
+
+## I-07 · Reichweiten-Rechner 🗺️
+
+**Idee (Brainstorming 30.11.):** „Was bekomme ich für 2.000 €?“ Aus den Zuschauerzahlen der Kanäle, die mitmachen, wird hochgerechnet, was ein Pot über die ganze Kampagne bringt: Zuschauerstunden, Kosten pro 100 Zuschauerstunden und Einnahmen pro Creator.
+
+**Wozu:** Entwickler sehen vor dem Start, was ihr Geld bringt. Das ist greifbarer als „Creator teilen sich den Pot“.
+
+**Stand:** Phase 11 (E-075), zuerst nur im Admin-Bereich mit den zugeschalteten Test-Creator. Später eventuell öffentlich auf der Seite für Entwickler.
+
+**Offen:** Wie gut stimmt die Hochrechnung? Prüfen, sobald echte Kampagnen laufen.
+
+---
+
+## I-08 · Erfolgsmessung über Steam 🗺️
+
+**Idee (Brainstorming 30.11.):** Neben den Zuschauern auf Twitch auch die Spieler auf Steam und die Zahl der Reviews mitschreiben. So sieht man, ob nach großen Streams mehr Leute spielen.
+
+**Wozu:** Für Entwickler das stärkste Argument. Eine Kampagne soll Spieler bringen, nicht nur Zuschauer.
+
+**Stand:** Phase 11 (E-075), im Admin-Bereich.
+
+**Offen:** Ein Zusammenhang im Diagramm ist noch kein Beweis (Updates, Sales oder ein Festival wirken auch). Später eventuell Ereignisse wie „Sale“ oder „Update“ im Diagramm markieren.
+
+---
+
+## I-09 · Kennzeichnung „Werbung“ 💡
+
+**Idee (Brainstorming 30.11.):** Bezahlte Werbung im Stream muss gekennzeichnet sein. PubPot lässt das beim Beitritt zu einer Kampagne bestätigen und gibt einen Hinweistext und ein Overlay-Bild mit.
+
+**Offen:** Genaue Pflichten anwaltlich prüfen lassen. **Hängt ab von:** echten Kampagnen (I-04).
+
+---
+
+## I-10 · „Dein Stand“ für Creator 💡
+
+**Idee (Brainstorming 30.11.):** In „Mein Bereich“ steht während einer Kampagne z. B. „Bisher 1.240 Zuschauerstunden, du bist in Stufe 13 (60 %), voraussichtlich 47 €“. Damit ist die Kurve für Creator nachvollziehbar (offener Punkt aus I-06).
+
+**Hängt ab von:** echten Kampagnen (I-04).
+
+---
+
+## I-11 · Viewbot-Verdacht melden 💡
+
+**Idee (Brainstorming 30.11.):** Unnatürliche Muster in den Proben finden, z. B. Sprünge von 50 auf 2.000 Zuschauer oder eine völlig flache Zuschauerkurve. Im Admin-Bereich als Warnung zeigen, nicht automatisch sperren.
+
+**Wozu:** Sobald echtes Geld fließt, lohnt sich Betrug. **Hängt ab von:** echten Kampagnen (I-04).
 
 ---
 

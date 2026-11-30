@@ -277,6 +277,21 @@ Fragen für die VPS-Phase (Phase 9, bis E-061 „Phase 8“). Sie ersetzen F-008
 **Optionen:** streng (ab Stunde 11 je −10 %, mindestens 20 %), sanft (je −5 %, mindestens 50 %) oder beide.
 **Antwort (29.11.):** Beide, umschaltbar. → Kurven A und B, E-069
 
+### F-036 · Wo steht der Reichweiten-Rechner? · beantwortet
+**Wichtig ab:** Schritt 11.3.
+**Vorschlag:** Erst nur im Admin-Bereich, weil die Schätzung zuerst geprüft werden muss.
+**Antwort (30.11.):** Ja, erst nur im Admin-Bereich. → E-075
+
+### F-037 · Wie viele Kanäle machen in der Schätzung mit? · beantwortet
+**Wichtig ab:** Schritt 11.3.
+**Vorschlag:** Ein einstellbarer Anteil der Kanäle einer Kategorie, Start mit 5 %.
+**Antwort (30.11.):** Keine Annahme. Teilnehmer sind die manuell zugeschalteten Test-Creator wie in Phase 10, das sind dann einfach alle, die mitmachen. → E-075
+
+### F-038 · Lasttest in Phase 11? · beantwortet
+**Wichtig ab:** Planung Phase 11.
+**Vorschlag:** Eigene Phase, er hat mit Steam und Rechner nichts zu tun.
+**Antwort (30.11.):** Ja, später als eigene Phase, für eine bessere Trennung. → Phase 12 (grob), E-075
+
 ### F-035 · Woher kommen genug Daten für die Kurve? · beantwortet
 **Wichtig ab:** Schritt 10.4.
 **Kontext:** Die 30 Minuten aus 8.6 reichen nicht: Alle Kanäle liegen unter 5 Stunden, die Kurve hätte keine Wirkung.

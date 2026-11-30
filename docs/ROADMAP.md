@@ -216,6 +216,36 @@ Ziel: Im Admin-Katalog schaltest du einem Spiel echte Twitch-Kanäle aus den Wor
 - Jeder Schritt ist ein eigener Branch und PR. Tests mit eigenen Proben in der Test-Datenbank, ohne Twitch.
 - Kanalnamen echter Streamer stehen nur in der lokalen Datenbank und nur im Admin-Bereich. Ohne Zugangsdaten für Twitch bleibt alles aus (404), wie in Phase 8.
 
+## Phase 11 – Erfolgsmessung mit Steam und Reichweiten-Rechner ⬜
+**Kommt vor Phase 9**, wie Phase 10 (E-075). Ideen I-07 und I-08.
+
+Ziel: Im Admin-Bereich siehst du pro Spiel, ob Streams etwas bewirken: **Spieler auf Steam** und **Zuschauer auf Twitch** im selben Zeitraum. Dazu rechnet die Spieleseite hoch, was ein Pot über eine ganze Kampagne bringt: Zuschauerstunden, Kosten pro 100 Zuschauerstunden für den Entwickler und Einnahmen pro Creator. Alles bleibt im Admin-Bereich und ist als Schätzung markiert.
+
+**So funktioniert es (F-036, F-037):**
+- **Nur im Admin-Bereich** (F-036). Die Schätzung muss erst mit echten Daten geprüft werden, bevor Entwickler sie sehen.
+- **Teilnehmer sind die zugeschalteten Test-Creator** (F-037), wie in Phase 10. Es gibt keine Annahme wie „5 % der Kanäle machen mit“.
+- **Steam-Daten ohne Schlüssel:** Die aktuelle Spielerzahl kommt von `ISteamUserStats/GetNumberOfCurrentPlayers` (öffentlich, getestet am 30.11.). Die Zahl der Reviews kommt aus `appdetails` (`recommendations.total`), das nutzt der Steam-Import schon. Der eigene Reviews-Endpunkt leitet ohne Browser-Cookies nur auf die Startseite um.
+- **Gesammelt wird ab jetzt, nicht rückwirkend.** Steam liefert keinen Verlauf. Läuft dein PC nicht, gibt es Lücken, die das Diagramm als Lücke zeigt.
+- **Zwei Diagramme untereinander statt einem mit zwei y-Achsen.** Spieler und Zuschauer haben ganz andere Größenordnungen. Zwei Achsen in einem Bild führen leicht zu falschen Schlüssen.
+
+| # | Schritt | Status |
+|---|---|---|
+| 11.1 | **Steam-Zahlen sammeln:** Hintergrunddienst in der Website (wie die Outbox) fragt alle 15 Minuten die Spielerzahl aller Katalogspiele ab, einmal am Tag die Zahl der Reviews. Zwei neue Tabellen (Spieler pro Zeitpunkt, Reviews pro Tag), Migration Nr. 9. Löschen eines Spiels löscht seine Werte mit. Abstand und An/Aus in der Konfiguration, in Tests aus. Zähler für Abfragen und Fehler auf `/metrics`, neue Alarmregel „Steam-Abfragen schlagen seit 1 Stunde fehl“ mit Regel-Test | ⬜ |
+| 11.2 | **Erfolgsmessung auf der Spieleseite:** zwei Diagramme mit derselben Zeitachse, oben Spieler auf Steam, unten Zuschauer auf Twitch in der Kategorie des Spiels (Summe pro Worker-Runde), jeweils als Mittel pro Stunde. Zeitraum 7 oder 30 Tage wählbar. Tooltip pro Stunde, Lücken bleiben sichtbar. Darunter Reviews: Stand und Zuwachs im Zeitraum. SVG ohne Inline-Style wie in 10.3, die Werte zusätzlich als Tabelle zum Aufklappen | ⬜ |
+| 11.3 | **Reichweiten-Rechner** im Abschnitt Test-Creator: neues Feld **Kampagnendauer in Tagen** (Vorgabe 30, erlaubt 1 bis 365) neben Pot und Kurve. Hochrechnung: Zuschauerstunden jedes Zugeschalteten pro Tag im Datenzeitraum × Dauer, darauf die Kurve (so wird sichtbar, wie stark die Untergrenze bei langen Kampagnen wirkt). Ergebnis: erwartete Zuschauerstunden ohne und mit Kurve, **Kosten pro 100 Zuschauerstunden** für den Entwickler und hochgerechnete Einnahmen pro Creator. Der Datenzeitraum steht dabei, alles ist als Schätzung markiert. Tests mit genauen Zahlen | ⬜ |
+| 11.4 | **Abnahme:** einige Tage Steam-Zahlen sammeln lassen, dann eine frische lesende Kopie der Studie holen (`./scripts/copy-worker-data.sh twitch-worker-db-1`), damit sich beide Zeiträume überschneiden. Für 2 bis 3 Spiele Diagramme und Rechner ansehen, Screenshots. Erkenntnisse in `IDEEN.md` (I-07, I-08) | ⬜ |
+
+**Was für alle Schritte gilt**
+- Jeder Schritt ist ein eigener Branch und PR. Tests ohne echtes Steam: Die Abfragen laufen gegen einen Test-Handler mit festen Antworten, wie beim Steam-Import.
+- An Steam gehen nur App-IDs, mit dem allgemeinen User-Agent des Katalogs, keine persönlichen Daten.
+
+## Phase 12 – Lasttest (grob) ⬜
+**Eigene Phase** für eine saubere Trennung (F-038). Reihenfolge zu Phase 9 noch offen. Wird vor dem Start fein geplant.
+- k6-Skript mit Szenarien (Startseite, Katalog, Spieleseite) und Grenzwerten, z. B. 95 % der Anfragen unter 300 ms.
+- `deploy/compose.loadtest.yaml` begrenzt CPU und RAM **pro Container** ungefähr auf die Größe des geplanten VPS (CX23: 2 vCPU, 4 GB RAM), mit etwas Puffer. k6 läuft in einem eigenen, ebenfalls begrenzten Container.
+- **Nicht über `.wslconfig` begrenzen:** Das drosselt alle Container auf dem PC, auch die Studie, und braucht einen Neustart von WSL, der die Studie stoppt (F-001).
+- Auswertung im vorhandenen Grafana-Dashboard. Auf dem VPS (Phase 9) läuft später dasselbe Skript noch einmal gegen Staging.
+
 ## Phase 9 – VPS und CD: Staging, dann Production ⏸️
 **Blockiert:** wartet, bis du den Umzug in die Cloud startest (F-022 bis F-025, F-027 zurückgestellt, E-060). Spätestens Anfang Januar 2027 beginnen, damit Production vor dem Next Fest sicher läuft.
 

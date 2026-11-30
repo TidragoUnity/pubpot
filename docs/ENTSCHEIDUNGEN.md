@@ -379,6 +379,19 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-075 · Phase 11: Erfolgsmessung mit Steam und Reichweiten-Rechner, Lasttest als Phase 12
+**Entscheidung des Nutzers (30.11.):** Aus dem Brainstorming kommen der Reichweiten-Rechner (I-07) und die Erfolgsmessung über Steam (I-08) als Nächstes. Wie Phase 10 vor Phase 9 (VPS).
+- **Nur im Admin-Bereich** (F-036).
+- **Teilnehmer sind die zugeschalteten Test-Creator** (F-037). Eine Annahme wie „5 % der Kanäle“ wäre geraten. Mit echten Kanälen siehst du, was genau diese Gruppe bringen würde.
+- **Lasttest als eigene Phase 12** (F-038), lokal mit Begrenzung pro Container. Das k6-Skript läuft später auf dem VPS noch einmal, doppelte Arbeit ist es also nicht.
+
+**Technische Entscheidungen:**
+- **Steam-Abfragen in der Website, nicht im Worker.** Die Spiele stehen in der Datenbank der Website, und es gibt dort schon einen Steam-Client und Hintergrunddienste (Outbox). Der Worker bleibt bei Twitch.
+- **Alle 15 Minuten.** Bei einigen Dutzend Spielen sind das wenige Anfragen pro Stunde, weit unter den Grenzen von Steam. Für einen Verlauf pro Stunde ist das genau genug.
+- **Reviews aus `appdetails` (`recommendations.total`)**, einmal am Tag. Der eigentliche Reviews-Endpunkt (`appreviews`) leitet ohne Browser-Cookies auf die Startseite um (getestet am 30.11.).
+- **Zwei Diagramme statt zwei y-Achsen:** Spieler (z. B. 69.000) und Zuschauer (z. B. 3.000) haben andere Größenordnungen. Mit zwei Achsen sieht ein Zusammenhang je nach Skalierung beliebig stark aus.
+- **Neue Alarmregel**, damit ein stiller Ausfall der Steam-Abfragen auffällt, wie beim Worker.
+
 ## E-074 · Abnahmekurve nach Zuschauerstunden statt nach Stunden (10.5)
 **Problem (Hinweis des Nutzers, 30.11.):** Die Kurve aus 10.3 stuft nach gestreamten Stunden ab. Zwei Kanäle mit gleich vielen Stunden bekommen dieselben Prozente, egal ob 10 oder 1.000 Zuschauer zusehen. Ihr Verhältnis bleibt gleich, der große Kanal behält seinen Vorsprung.
 
