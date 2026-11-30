@@ -51,6 +51,20 @@ groups:
           summary: "HTTPS-Zertifikat läuft in {{ $value | humanizeDuration }} ab"
           description: "Caddy verlängert normalerweise 30 Tage vorher. Klappt das nicht, steht der Grund im Log: docker compose logs caddy"
 
+  - name: steam
+    rules:
+      # Spielerzahlen und Reviews der Katalogspiele (Schritt 11.1, E-075), Abfrage alle 15 Minuten. Der Zeitpunkt
+      # startet mit der Startzeit der Website. Eine Runde zählt als Erfolg, wenn mindestens eine Abfrage klappt oder
+      # der Katalog leer ist. Mit SteamStats__Enabled=false gibt es die Reihe nicht, also auch keinen Alarm.
+      - alert: SteamAbfragenFehlgeschlagen
+        expr: time() - pubpot_steam_last_success_time_seconds > 3600
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Steam-Abfragen seit {{ $value | humanizeDuration }} ohne Erfolg"
+          description: "Spielerzahlen und Reviews werden nicht gespeichert. Ist Steam erreichbar? docker compose logs web"
+
   - name: worker
     rules:
       # Der Zeitpunkt startet mit der Startzeit des Workers (E-052). Keine Meldung, wenn die geplante Laufzeit

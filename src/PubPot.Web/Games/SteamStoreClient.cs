@@ -14,6 +14,9 @@ public sealed class SteamOptions
     /// <summary>Öffentliche Store-Schnittstelle von Steam. Ohne API-Schlüssel, aber mit Limit (etwa 200 Abfragen in 5 Minuten).</summary>
     public string StoreApiUrl { get; set; } = "https://store.steampowered.com/api/appdetails";
 
+    /// <summary>Öffentliche Schnittstelle für die aktuelle Spielerzahl, ohne API-Schlüssel (Schritt 11.1, E-075).</summary>
+    public string PlayersApiUrl { get; set; } = "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/";
+
     /// <summary>Pause zwischen zwei Spielen beim Import mehrerer, damit wir das Limit von Steam nie erreichen.</summary>
     public TimeSpan DelayBetweenApps { get; set; } = TimeSpan.FromSeconds(1.5);
 
@@ -98,6 +101,53 @@ public sealed partial class SteamStoreClient(HttpClient http, IOptions<SteamOpti
             Screenshots: data.TryGetProperty("screenshots", out var shots) && shots.ValueKind == JsonValueKind.Array
                 ? [.. shots.EnumerateArray().Select(s => Text(s, "path_thumbnail")).OfType<string>()]
                 : []));
+    }
+
+    /// <summary>
+    /// Aktuelle Spielerzahl (Schritt 11.1). Steam antwortet mit <c>{"response":{"player_count":123,"result":1}}</c>,
+    /// bei unbekannten Spielen ohne <c>player_count</c> und mit einem anderen <c>result</c>.
+    /// </summary>
+    public async Task<(SteamLookup Status, int? Value)> GetCurrentPlayersAsync(long appId, CancellationToken ct)
+    {
+        var url = $"{options.Value.PlayersApiUrl}?appid={appId.ToString(CultureInfo.InvariantCulture)}";
+        using var response = await http.GetAsync(url, ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            return (SteamLookup.Failed, null);
+        }
+
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStreamAsync(ct));
+        return json.RootElement.ValueKind == JsonValueKind.Object
+            && json.RootElement.TryGetProperty("response", out var body) && body.ValueKind == JsonValueKind.Object
+            && body.TryGetProperty("result", out var result) && result.TryGetInt32(out var code) && code == 1
+            && body.TryGetProperty("player_count", out var count) && count.TryGetInt32(out var players) && players >= 0
+                ? (SteamLookup.Found, players)
+                : (SteamLookup.NotFound, null);
+    }
+
+    /// <summary>
+    /// Zahl der Nutzerbewertungen aus <c>appdetails</c>, nur das Feld <c>recommendations</c> (Schritt 11.1). Der eigene
+    /// Reviews-Endpunkt von Steam leitet ohne Browser-Cookies auf die Startseite um (E-075). Ohne Bewertungen liefert
+    /// Steam statt eines Objekts ein leeres Array.
+    /// </summary>
+    public async Task<(SteamLookup Status, int? Value)> GetReviewCountAsync(long appId, CancellationToken ct)
+    {
+        var id = appId.ToString(CultureInfo.InvariantCulture);
+        using var response = await http.GetAsync($"{options.Value.StoreApiUrl}?appids={id}&filters=recommendations", ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            return (SteamLookup.Failed, null);
+        }
+
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStreamAsync(ct));
+        return json.RootElement.ValueKind == JsonValueKind.Object
+            && json.RootElement.TryGetProperty(id, out var app) && app.ValueKind == JsonValueKind.Object
+            && app.TryGetProperty("success", out var success) && success.ValueKind == JsonValueKind.True
+            && app.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object
+            && data.TryGetProperty("recommendations", out var rec) && rec.ValueKind == JsonValueKind.Object
+            && rec.TryGetProperty("total", out var total) && total.TryGetInt32(out var count) && count >= 0
+                ? (SteamLookup.Found, count)
+                : (SteamLookup.NotFound, null);
     }
 
     /// <summary>Lädt ein Bild, nur von Steams Bild-Servern, nur als Bild und nur bis zur Größengrenze.</summary>

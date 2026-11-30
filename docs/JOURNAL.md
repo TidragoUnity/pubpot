@@ -5,6 +5,12 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-30 · Schritt 11.1 – Steam-Zahlen sammeln
+- **Hintergrunddienst in der Website** (E-076): alle 15 Minuten die Spielerzahl aller Katalogspiele, einmal am Tag die Zahl der Reviews. Migration Nr. 9 mit zwei Tabellen.
+- **Metriken** für Abfragen und Zeitpunkt der letzten erfolgreichen Runde, neuer Alarm `SteamAbfragenFehlgeschlagen` nach einer Stunde ohne Erfolg, mit zwei Regel-Tests.
+- **Nachgebautes Steam** kann jetzt auch Spielerzahl und Reviews, inklusive „keine Zahl“ und „Steam nicht erreichbar“.
+- **Tests:** 6 neue, unter anderem Reviews nur einmal pro Tag, Fehler zählen und den Erfolgszeitpunkt nicht verschieben, nur App-IDs gehen an Steam. **Stand:** 606 Tests, 17 Regel-Tests.
+
 ## 2026-11-30 · Phase 11 geplant: Erfolgsmessung mit Steam und Reichweiten-Rechner
 - **Brainstorming** mit dem Nutzer, neue Ideen I-07 bis I-11 in `IDEEN.md`.
 - **Phase 11** fein geplant (E-075): Steam-Zahlen sammeln, Diagramme Spieler und Zuschauer, Reichweiten-Rechner. Nur im Admin-Bereich (F-036), Teilnehmer sind die zugeschalteten Test-Creator (F-037).

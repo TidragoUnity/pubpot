@@ -13,13 +13,15 @@ namespace PubPot.Web.Tests;
 
 /// <summary>
 /// Nachgebauter Steam-Shop für Tests (Schritt 8.4): <c>appdetails</c> im echten Format, aber mit ausgedachten
-/// Texten (keine Texte von Valve im öffentlichen Repo), dazu Bilder von <c>*.steamstatic.com</c>.
+/// Texten (keine Texte von Valve im öffentlichen Repo), dazu Bilder von <c>*.steamstatic.com</c> und ab Schritt 11.1
+/// die aktuelle Spielerzahl (<c>GetNumberOfCurrentPlayers</c>) und die Zahl der Reviews.
 /// Die Tests rufen nie das echte Steam auf.
 /// </summary>
 public sealed class FakeSteam : HttpMessageHandler
 {
     public const string StoreApiUrl = "https://store.steam.test/api/appdetails";
     public const string ImageHost = "https://shared.akamai.steamstatic.com";
+    public const string PlayersApiUrl = "https://api.steam.test/ISteamUserStats/GetNumberOfCurrentPlayers/v1/";
 
     /// <summary>Kleinstes gültiges JPEG-Gerüst: Für die App sind es nur Bytes mit Inhaltstyp.</summary>
     public static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01, 0xFF, 0xD9];
@@ -30,6 +32,14 @@ public sealed class FakeSteam : HttpMessageHandler
     public ConcurrentDictionary<string, (HttpStatusCode Status, string Type, byte[] Data)> ImageOverrides { get; } = new();
 
     public ConcurrentQueue<string> Requests { get; } = new();
+
+    /// <summary>Aktuelle Spielerzahl pro App. Fehlt eine App, antwortet Steam wie bei unbekannten Spielen ohne Zahl.</summary>
+    public ConcurrentDictionary<long, int> Players { get; } = new();
+
+    /// <summary>Zahl der Reviews pro App. <c>null</c> = keine Reviews (Steam liefert dann ein leeres Array).</summary>
+    public ConcurrentDictionary<long, int?> Reviews { get; } = new();
+
+    public bool PlayersDown { get; set; }
 
     public bool StoreDown { get; set; }
 
@@ -51,7 +61,10 @@ public sealed class FakeSteam : HttpMessageHandler
         Apps.Clear();
         ImageOverrides.Clear();
         Requests.Clear();
+        Players.Clear();
+        Reviews.Clear();
         StoreDown = false;
+        PlayersDown = false;
         ImagesDown = false;
         Apps[730] = new App("game", "Counter-Strike 2", IsFree: true, PriceCents: null, Header(730), Screens(730, 6));
         Apps[413150] = new App("game", "Stardew Valley", IsFree: false, PriceCents: 1399, Header(413150), Screens(413150, 3));
@@ -67,6 +80,8 @@ public sealed class FakeSteam : HttpMessageHandler
     {
         builder.UseSetting("Steam:StoreApiUrl", StoreApiUrl);
         builder.UseSetting("Steam:DelayBetweenApps", "00:00:00");
+        builder.UseSetting("Steam:PlayersApiUrl", PlayersApiUrl);
+        builder.UseSetting("SteamStats:DelayBetweenRequests", "00:00:00");
         builder.ConfigureTestServices(services =>
             services.AddHttpClient<SteamStoreClient>().ConfigurePrimaryHttpMessageHandler(() => new NonDisposing(this)));
     }
@@ -78,6 +93,11 @@ public sealed class FakeSteam : HttpMessageHandler
         if (url.StartsWith(StoreApiUrl, StringComparison.Ordinal))
         {
             return Task.FromResult(StoreDown ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) : AppDetails(request.RequestUri));
+        }
+
+        if (url.StartsWith(PlayersApiUrl, StringComparison.Ordinal))
+        {
+            return Task.FromResult(PlayersDown ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) : CurrentPlayers(request.RequestUri));
         }
 
         if (url.StartsWith(ImageHost + "/", StringComparison.Ordinal))
@@ -96,11 +116,41 @@ public sealed class FakeSteam : HttpMessageHandler
         return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
     }
 
+    /// <summary>Wie Steam: <c>{"response":{"player_count":…,"result":1}}</c>, für unbekannte Apps nur ein anderes Ergebnis.</summary>
+    private HttpResponseMessage CurrentPlayers(Uri uri)
+    {
+        var id = long.Parse(HttpUtility.ParseQueryString(uri.Query)["appid"]!, CultureInfo.InvariantCulture);
+        object body = Players.TryGetValue(id, out var players)
+            ? new { response = new { player_count = players, result = 1 } }
+            : new { response = new { result = 42 } };
+        return Json(body);
+    }
+
+    private static HttpResponseMessage Json(object body) => new(HttpStatusCode.OK)
+    {
+        Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json"),
+    };
+
     private HttpResponseMessage AppDetails(Uri uri)
     {
         var query = HttpUtility.ParseQueryString(uri.Query);
         var id = query["appids"]!;
         var german = query["l"] == "german";
+        var appId = long.Parse(id, CultureInfo.InvariantCulture);
+        var reviews = Reviews.TryGetValue(appId, out var custom) ? custom : 12345;
+        if (query["filters"] == "recommendations")
+        {
+            // Mit Filter nur das Feld, ohne Reviews ein leeres Array statt eines Objekts (wie bei Steam).
+            return Json(Apps.ContainsKey(appId)
+                ? new Dictionary<string, object>
+                {
+                    [id] = reviews is { } total
+                        ? new { success = true, data = (object)new { recommendations = new { total } } }
+                        : new { success = true, data = (object)Array.Empty<object>() },
+                }
+                : new Dictionary<string, object> { [id] = new { success = false } });
+        }
+
         object body = Apps.TryGetValue(long.Parse(id, CultureInfo.InvariantCulture), out var app)
             ? new Dictionary<string, object>
             {
@@ -126,7 +176,7 @@ public sealed class FakeSteam : HttpMessageHandler
                             ? new[] { new { id = "1", description = "Action" }, new { id = "37", description = "Kostenlos spielbar" } }
                             : new[] { new { id = "1", description = "Action" }, new { id = "37", description = "Free To Play" } },
                         release_date = new { coming_soon = false, date = german ? "21. Aug. 2012" : "21 Aug, 2012" },
-                        recommendations = new { total = 12345 },
+                        recommendations = new { total = reviews ?? 0 },
                         screenshots = app.Screenshots.Select((path, i) => new { id = i, path_thumbnail = path, path_full = path }),
                     },
                 },
