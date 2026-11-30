@@ -406,6 +406,10 @@ Die Spieleseite im Katalog zeigt die Werte im Abschnitt **Erfolgsmessung** (E-07
 Zuschauer auf Twitch in der Kategorie des Spiels, jeweils pro Stunde, für 7 oder 30 Tage (`?range=30`), dazu die
 Reviews und eine Tabelle pro Tag.
 
+Der **Reichweiten-Rechner** im Abschnitt Test-Creator rechnet die Zugeschalteten auf eine Kampagne hoch
+(`?days=30`, 1 bis 365 Tage, E-078): erwartete Zuschauerstunden, Kosten pro 100 Zuschauerstunden und Einnahmen pro
+Creator. Grundlage ist die Zeit, die der Worker wirklich gemessen hat (vollständige Runden × 5 Minuten).
+
 | Einstellung | Umgebungsvariable | Bedeutung |
 |---|---|---|
 | `SteamStats:Enabled` | `SteamStats__Enabled` | `false` schaltet das Sammeln ab (Standard `true`) |

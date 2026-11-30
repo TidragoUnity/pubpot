@@ -567,3 +567,25 @@
   cursor: pointer;
   margin-bottom: 0.5rem;
 }
+
+/* Reichweiten-Rechner (Schritt 11.3) */
+.projection-facts {
+  margin: 0 0 1rem;
+}
+
+#projection-heading {
+  margin-top: 1.5rem;
+}
+
+/* Auf schmalen Bildschirmen Begriff und Wert untereinander, sonst bricht der Text mitten im Wort. */
+@media (max-width: 40rem) {
+  .projection-facts {
+    grid-template-columns: 1fr;
+    gap: 0 0;
+  }
+
+  .projection-facts dd {
+    margin-bottom: 0.75rem;
+    overflow-wrap: normal;
+  }
+}

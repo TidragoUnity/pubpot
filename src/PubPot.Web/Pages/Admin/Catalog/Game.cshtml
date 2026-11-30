@@ -25,6 +25,10 @@
         {
             <input type="hidden" name="range" value="@keepRange" />
         }
+        if (Model.DaysQueryValue is { } keepDays)
+        {
+            <input type="hidden" name="days" value="@keepDays" />
+        }
     }
 
     // Verlauf als Linie (11.2): feste Breite, auf dem Handy scrollt der Rahmen.
@@ -310,7 +314,7 @@
             <p class="admin-notice admin-notice--warn">Ohne Twitch-Kategorie gibt es keine Kanäle. Unter <a href="/admin/games">Spiele</a> setzen.</p>
         }
 
-        <form method="get" action="/admin/catalog/@game.AppId#test-creators" class="admin-filter test-creators__pot" aria-label="Pot und Kurve wählen">
+        <form method="get" action="/admin/catalog/@game.AppId#test-creators" class="admin-filter test-creators__pot" aria-label="Pot, Kurve und Kampagnendauer wählen">
             <div class="field">
                 <label for="pot">Beispiel-Pot in Euro</label>
                 <input id="pot" name="pot" value="@Model.PotQueryValue" inputmode="decimal" maxlength="20" autocomplete="off"
@@ -326,9 +330,18 @@
                     }
                 </select>
             </div>
+            <div class="field">
+                <label for="days">Kampagnendauer in Tagen</label>
+                <input id="days" name="days" value="@Model.DaysQueryValue" inputmode="numeric" maxlength="3" autocomplete="off"
+                       placeholder="@GameModel.DefaultCampaignDays" />
+            </div>
             @if (!string.IsNullOrWhiteSpace(Model.Q))
             {
                 <input type="hidden" name="q" value="@Model.Q" />
+            }
+            @if (Model.RangeQueryValue is { } keepRangeHere)
+            {
+                <input type="hidden" name="range" value="@keepRangeHere" />
             }
             <div class="admin-filter__actions">
                 <button type="submit" class="btn btn-secondary">Neu rechnen</button>
@@ -343,6 +356,10 @@
                 _ => "(Annahme für Spiele ohne Preis).",
             })
         </p>
+        @if (Model.DaysInputInvalid)
+        {
+            <p class="admin-notice admin-notice--warn" role="status">Keine gültige Kampagnendauer. Erlaubt sind 1 bis @GameModel.MaxCampaignDays Tage, gerechnet wird mit @GameModel.DefaultCampaignDays.</p>
+        }
         @if (Model.PotInputInvalid)
         {
             <p class="admin-notice admin-notice--warn" role="status">Kein gültiger Betrag für den Pot. Erlaubt sind 0,01 bis @Euro(GameModel.MaxPot), gerechnet wird mit der Vorgabe.</p>
@@ -530,6 +547,74 @@
                     @:Mit Kurve zählen die Zuschauerstunden eines Creators in Stufen wie bei einer Steuer: die ersten mit dem ersten Wert der Kurve, die nächsten mit dem zweiten usw. Große Kanäle erreichen die unteren Stufen schneller.
                 }
             </p>
+            @if (Model.Projection is { } projection)
+            {
+                var measured = projection.Measured;
+                <h3 id="projection-heading">Hochrechnung auf @projection.Days @(projection.Days == 1 ? "Tag" : "Tage") <span class="example-badge">Schätzung</span></h3>
+                <p class="field-hint">
+                    Grundlage: @StatsFormat.Number(measured.Hours, 1, german) Stunden mit Messung (@measured.Rounds.ToString("#,##0", german) Runden des
+                    Workers vom @PubPot.Web.Admin.AdminText.InBerlin(measured.First).ToString("dd.MM.", german) bis
+                    @PubPot.Web.Admin.AdminText.InBerlin(measured.Last).ToString("dd.MM.", german)). Gerechnet ist so, als würden die Test-Creator in jeder
+                    Stunde der Kampagne so viele Zuschauer haben wie im Mittel der gemessenen Stunden. Fehlen in der Messung vor
+                    allem Nächte, ist die Schätzung eher zu hoch.
+                </p>
+                <dl class="admin-facts projection-facts">
+                    <dt>Erwartete Zuschauerstunden</dt>
+                    <dd><strong>@StatsFormat.Number(projection.TotalViewerHours, 0, german)</strong> von @projection.Rows.Count @(projection.Rows.Count == 1 ? "Kanal" : "Kanälen")</dd>
+                    <dt>Kosten pro 100 Zuschauerstunden</dt>
+                    <dd><strong>@(projection.CostPer100ViewerHours is { } cost ? Euro(cost) : "–")</strong> bei @Euro(projection.Pot) Pot</dd>
+                    @if (projection.TotalCounted is { } counted && Model.Curve is { } usedCurve)
+                    {
+                        <dt>Mit @usedCurve.Name gezählt</dt>
+                        <dd>@StatsFormat.Number(counted, 0, german) (@Pct(projection.TotalViewerHours > 0 ? counted / projection.TotalViewerHours : 0) der Zuschauerstunden). Die Kurve ändert nur die Verteilung, nicht die Reichweite.</dd>
+                    }
+                </dl>
+                <div class="table-scroll">
+                    <table class="admin-table test-creators__table">
+                        <caption class="visually-hidden">Hochrechnung pro Test-Creator auf @projection.Days Tage</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Kanal</th>
+                                <th scope="col">Zuschauer&shy;stunden</th>
+                                @if (Model.Curve is not null)
+                                {
+                                    <th scope="col">mit Kurve gezählt</th>
+                                }
+                                <th scope="col">Einnahmen@(Model.Curve is null ? "" : " ohne Kurve")</th>
+                                @if (Model.Curve is not null)
+                                {
+                                    <th scope="col">Einnahmen mit Kurve</th>
+                                    <th scope="col">Veränderung</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in projection.Rows)
+                            {
+                                <tr>
+                                    <th scope="row">@row.Login</th>
+                                    <td>@StatsFormat.Number(row.ViewerHours, 0, german)</td>
+                                    @if (row.Counted is { } rowCounted)
+                                    {
+                                        <td>@StatsFormat.Number(rowCounted, 0, german)</td>
+                                    }
+                                    <td>@Euro(row.Earnings)</td>
+                                    @if (row.CurveEarnings is { } rowCurve)
+                                    {
+                                        var change = row.Change;
+                                        <td>@Euro(rowCurve)</td>
+                                        <td class="@(change switch { > 0.0005 => "change change--up", < -0.0005 => "change change--down", _ => "change" })">@(change is { } c ? (c > 0.0005 ? "+" : c < -0.0005 ? "−" : "±") + StatsFormat.Number(Math.Abs(c) * 100, 1, german) + " %" : "–")</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else if (Model.StatsEnabled && Model.TestCreators.Any(c => c.Stats is not null))
+            {
+                <p class="field-hint">Für die Hochrechnung fehlt eine vollständige Runde des Workers.</p>
+            }
             <form method="post" asp-page-handler="RemoveAll" class="test-creators__clear">
                 @{ KeepSettings(); }
                 <button type="submit" class="btn btn-danger btn-small">Alle entfernen</button>
