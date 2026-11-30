@@ -5,6 +5,10 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-30 · Phase 12 geplant: Lasttest zum Auslösen
+- **Phase 12** fein geplant (E-080): k6 in Docker, ein Befehl `./scripts/loadtest.sh`, Szenarien `smoke`, `last`, `spitze` und `admin`.
+- **Antworten des Nutzers:** Admin-Seiten als eigenes Szenario (F-039), CPU und RAM standardmäßig wie auf dem VPS (F-040), nur von Hand (F-041).
+
 ## 2026-11-30 · Schritt 11.4 – Abnahme Phase 11
 - **Ohne weitere Daten** (E-079): Der Nutzer braucht vorerst keine mehrtägige Sammlung und keine frische Kopie der Studie.
 - **Echtes Sammeln geprüft:** Seit dem Neubau des lokalen Web-Containers kamen in der ersten Stunde 5 Runden für 7 Spiele zusammen, dazu die Reviews aller 7.

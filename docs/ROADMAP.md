@@ -239,12 +239,31 @@ Ziel: Im Admin-Bereich siehst du pro Spiel, ob Streams etwas bewirken: **Spieler
 - Jeder Schritt ist ein eigener Branch und PR. Tests ohne echtes Steam: Die Abfragen laufen gegen einen Test-Handler mit festen Antworten, wie beim Steam-Import.
 - An Steam gehen nur App-IDs, mit dem allgemeinen User-Agent des Katalogs, keine persönlichen Daten.
 
-## Phase 12 – Lasttest (grob) ⬜
-**Eigene Phase** für eine saubere Trennung (F-038). Reihenfolge zu Phase 9 noch offen. Wird vor dem Start fein geplant.
-- k6-Skript mit Szenarien (Startseite, Katalog, Spieleseite) und Grenzwerten, z. B. 95 % der Anfragen unter 300 ms.
-- `deploy/compose.loadtest.yaml` begrenzt CPU und RAM **pro Container** ungefähr auf die Größe des geplanten VPS (CX23: 2 vCPU, 4 GB RAM), mit etwas Puffer. k6 läuft in einem eigenen, ebenfalls begrenzten Container.
-- **Nicht über `.wslconfig` begrenzen:** Das drosselt alle Container auf dem PC, auch die Studie, und braucht einen Neustart von WSL, der die Studie stoppt (F-001).
-- Auswertung im vorhandenen Grafana-Dashboard. Auf dem VPS (Phase 9) läuft später dasselbe Skript noch einmal gegen Staging.
+## Phase 12 – Lasttest zum Auslösen ⬜
+**Kommt vor Phase 9**, eigene Phase für eine saubere Trennung (F-038, E-080).
+
+Ziel: Du startest mit einem Befehl einen Lasttest gegen deinen lokalen Stack und siehst, wie sich die App verhält: Antwortzeiten, Fehler, CPU und RAM pro Container. Standardmäßig hat PubPot dabei nur so viel CPU und RAM wie der geplante VPS. Später läuft dasselbe Skript gegen Staging (Phase 9).
+
+**So funktioniert es (F-039 bis F-041):**
+- **Werkzeug: k6** in Docker mit fester Version, nichts zu installieren. Die Szenarien sind JavaScript-Dateien im Repo (`loadtest/`).
+- **Ein Befehl:** `./scripts/loadtest.sh <szenario> [--nutzer N] [--dauer 3m] [--ohne-grenzen]`.
+- **Über Caddy mit HTTPS**, also wie ein echter Besucher. k6 läuft im Netzwerk des Stacks. Erlaubt ist nur das lokale Ziel, ein Tippfehler kann also nie eine fremde Seite belasten.
+- **Nur Seitenaufrufe (GET).** Formulare werden nicht abgeschickt: Das legte echte Anmeldungen an und träfe nur das Limit für Formulare pro IP.
+- **CPU und RAM begrenzt** (F-040), nur für PubPot-Container, ungefähr wie der VPS (CX23: 2 vCPU, 4 GB) mit Puffer. Zusammen sind es etwa 1,5 CPU und 2,5 GB. Danach stellt das Skript den normalen Zustand wieder her, auch bei Abbruch mit Strg+C. k6 selbst bekommt einen eigenen, ebenfalls begrenzten Container. **Die Studie bleibt unberührt:** keine Änderung an WSL oder `.wslconfig`, nichts am `twitch-worker`.
+- **Admin-Seiten als eigenes Szenario** (F-039): Das Passwort gibst du beim Start als Umgebungsvariable mit (`LOADTEST_ADMIN_PASSWORD`). Es steht in keiner Datei, in keinem Log und in keinem Ergebnis. k6 meldet sich einmal an und teilt die Sitzung, das Limit für Admin-Logins bleibt unberührt.
+- **Nur von Hand, nicht in der CI** (F-041).
+- **Auswertung:** Die Zusammenfassung von k6 im Terminal, dazu eine JSON-Datei in `loadtest/results/` (nicht im Repo). Für CPU und RAM pro Container das vorhandene Grafana-Dashboard (Profil `monitoring`).
+
+| # | Schritt | Status |
+|---|---|---|
+| 12.1 | **Skript und öffentliche Szenarien:** `scripts/loadtest.sh` und `loadtest/public.js`. Jeder virtuelle Nutzer ruft wie ein Browser Startseite (DE und EN), Anmeldeseiten, Rechtstexte, CSS und Schriften auf, mit kurzen Pausen dazwischen. Szenarien: `smoke` (1 Nutzer, 30 s, prüft nur, ob alles antwortet), `last` (langsam hoch auf N Nutzer, Vorgabe 50, 3 Minuten halten, wieder runter) und `spitze` (plötzlich 4 × N für 30 s). Grenzwerte: 95 % der Anfragen unter 300 ms, unter 1 % Fehler, jede Seite mit Status 200 und erwartetem Inhalt. Ergebnis als JSON. Prüfung: Ich lasse `smoke` und `last` laufen | ⬜ |
+| 12.2 | **Begrenzung wie auf dem VPS:** `deploy/compose.loadtest.yaml` mit CPU und RAM pro Container (Website, Datenbank, Caddy). Das Skript startet die Container damit neu, führt den Test aus und stellt danach den normalen Zustand wieder her, auch bei Abbruch. `--ohne-grenzen` zum Vergleich. Vor dem Start zeigt es, was es tut, und den Link zum Grafana-Dashboard. Vergleich: `last` mit und ohne Begrenzung | ⬜ |
+| 12.3 | **Szenario `admin`:** Anmeldung einmal am Anfang mit dem Passwort aus deiner Shell, dann Katalog und Spieleseite (`LOADTEST_GAME`, Vorgabe 730) mit Kurve, 30 Tagen Erfolgsmessung und Rechner. Das sind die schwersten Abfragen. Ohne Passwort bricht das Skript mit einem Hinweis ab. Den Lauf startest du selbst (ich kenne das Passwort nicht) | ⬜ |
+| 12.4 | **Abnahme:** Du startest die Szenarien, wir werten gemeinsam aus. Bis zu wie vielen Nutzern bleibt die App mit Begrenzung unter 300 ms? Welcher Container stößt zuerst an seine Grenze? Ergebnis in `JOURNAL.md` und einer Entscheidung. Gefundene Engpässe werden eigene Schritte | ⬜ |
+
+**Was für alle Schritte gilt**
+- Jeder Schritt ist ein eigener Branch und PR. `check.sh` prüft die Skripte (Syntax), ein Test prüft, dass das Skript fremde Ziele ablehnt.
+- Während eines Tests kann der Alarm „Fehlerquote hoch“ auslösen. Lokal landet die Mail in Mailpit, das ist gewollt und zeigt, dass der Alarm funktioniert.
 
 ## Phase 9 – VPS und CD: Staging, dann Production ⏸️
 **Blockiert:** wartet, bis du den Umzug in die Cloud startest (F-022 bis F-025, F-027 zurückgestellt, E-060). Spätestens Anfang Januar 2027 beginnen, damit Production vor dem Next Fest sicher läuft.

@@ -277,6 +277,21 @@ Fragen für die VPS-Phase (Phase 9, bis E-061 „Phase 8“). Sie ersetzen F-008
 **Optionen:** streng (ab Stunde 11 je −10 %, mindestens 20 %), sanft (je −5 %, mindestens 50 %) oder beide.
 **Antwort (29.11.):** Beide, umschaltbar. → Kurven A und B, E-069
 
+### F-039 · Admin-Seiten im Lasttest? · beantwortet
+**Wichtig ab:** Schritt 12.3.
+**Vorschlag:** Ja, als eigenes Szenario. Das Passwort kommt nur als Umgebungsvariable aus deiner Shell.
+**Antwort (30.11.):** Ja, als eigenes Szenario. → E-080
+
+### F-040 · CPU und RAM im Lasttest begrenzen? · beantwortet
+**Wichtig ab:** Schritt 12.2.
+**Vorschlag:** Standardmäßig an, ungefähr wie der VPS (CX23), mit `--ohne-grenzen` zum Vergleich.
+**Antwort (30.11.):** Standardmäßig an. → E-080
+
+### F-041 · Kurzer Lasttest in der CI? · beantwortet
+**Wichtig ab:** Schritt 12.1.
+**Vorschlag:** Ja, 30 Sekunden im Smoke-Test.
+**Antwort (30.11.):** Nein, nur von Hand. → E-080
+
 ### F-036 · Wo steht der Reichweiten-Rechner? · beantwortet
 **Wichtig ab:** Schritt 11.3.
 **Vorschlag:** Erst nur im Admin-Bereich, weil die Schätzung zuerst geprüft werden muss.

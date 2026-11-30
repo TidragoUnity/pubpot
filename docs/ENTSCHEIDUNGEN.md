@@ -379,6 +379,21 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-080 · Phase 12: Lasttest zum Auslösen
+**Wunsch des Nutzers (30.11.):** ein Lasttest, den er selbst startet, „um zu testen, wie sich was verhält“. Er kommt vor Phase 9.
+
+**Entscheidungen des Nutzers:**
+- Admin-Seiten als eigenes Szenario, mit Passwort nur aus der Umgebung (F-039).
+- CPU und RAM standardmäßig begrenzt wie auf dem VPS (F-040).
+- Nur von Hand, nicht in der CI (F-041).
+
+**Technische Entscheidungen:**
+- **k6** (Grafana Labs, Open Source) in Docker mit fester Version. Szenarien als JavaScript, gut lesbar, Grenzwerte (`thresholds`) eingebaut. Nichts zu installieren.
+- **Über Caddy mit HTTPS** statt direkt an die App. So zählen TLS und Proxy mit, wie bei echten Besuchern.
+- **Nur GET.** Formulare abzuschicken legte echte Anmeldungen an, und das Limit pro IP (E-022) würde nach wenigen Anfragen greifen. Dann misst man das Limit, nicht die App.
+- **Begrenzung pro Container in einer eigenen Compose-Datei**, nicht über WSL: Das würde alle Container auf dem PC drosseln, auch die Studie, und WSL müsste neu starten (F-001).
+- **Nur das lokale Ziel erlaubt.** Phase 9 erlaubt später zusätzlich Staging. Production nie ohne ausdrückliche Bestätigung.
+
 ## E-079 · Abnahme Phase 11 ohne weitere Daten (11.4)
 **Entscheidung des Nutzers (30.11.):** Keine weiteren und keine aktuelleren Daten. Es gibt also keine mehrtägige Sammlung und keine frische Kopie der Studie, das Vorhandene reicht ihm.
 
