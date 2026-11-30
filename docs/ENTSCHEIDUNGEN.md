@@ -379,6 +379,31 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-082 · Lasttest mit Grenzen wie auf dem VPS (12.2)
+**Entscheidungen:**
+- **Eigene Compose-Datei `deploy/compose.loadtest.yaml`**, das Skript startet Website, Datenbank und Caddy damit neu (`up --no-deps --wait`). Danach startet es sie mit den normalen Dateien wieder ohne Grenzen, auch bei Fehlern und Strg+C (`trap … EXIT`).
+- **Verworfen: `docker update`.** Damit lassen sich Grenzen im laufenden Betrieb setzen, ohne Neustart. Lösen lassen sie sich so aber nicht: `0` heißt dort „unverändert“, `-1` lehnt Docker ab (ausprobiert an Caddy, danach Caddy über Compose neu aufgesetzt).
+- **Kein Auslagern** (`memswap_limit` = `mem_limit`): Wird der Speicher knapp, sieht man einen Neustart (OOM) statt schleichend langsamer Antworten.
+- **Aufteilung nach Messung:** zusammen 1,5 CPU und gut 2 GB, der Rest der 2 vCPU und 4 GB des CX23 bleibt Puffer für Monitoring, Backups und System.
+
+| Container | CPU | RAM | Spitze gemessen (1.000 Nutzer) |
+|---|---|---|---|
+| Website | 0,85 | 1 GB | 60 bis 89 % eines Kerns |
+| Datenbank | 0,3 | 1 GB | 4 % (öffentliche Seiten lesen nichts aus der Datenbank) |
+| Caddy | 0,35 | 256 MB | bis 34 % (TLS-Verbindungen der neuen Nutzer) |
+
+**Gefunden:** Mit dem ersten Entwurf (Caddy 0,15 CPU) riss die Spitze den Grenzwert deutlich: 95 % der Antworten erst nach 2,8 s, CSS und Schriften sogar 3,4 s. Caddy lag genau an seiner Grenze. Mit 0,5 CPU für Caddy waren es 142 ms, mit der neuen Aufteilung 118 ms.
+
+**Wichtig beim Lesen der Ergebnisse:** Auf dem VPS teilen sich alle Container die CPU. Feste Anteile pro Container sind strenger, weil ein Container nicht ungenutzte CPU eines anderen nehmen kann. Die Werte mit Grenzen sind also eher vorsichtig.
+
+**Vergleich `spitze --nutzer 250`** (bis 1.000 gleichzeitige Nutzer, rund 230 Anfragen/s, 0 Fehler):
+
+| | 95 % unter | 99 % unter |
+|---|---|---|
+| ohne Grenzen | 62 ms | 236 ms |
+| mit Grenzen (neue Aufteilung) | 118 ms | 229 ms |
+| mit Caddy 0,15 CPU (erster Entwurf) | 2,8 s | 3,4 s |
+
 ## E-081 · Lasttest-Skript und öffentliche Szenarien (12.1)
 **Entscheidungen:**
 - **k6 2.4.0** (vom 12.11.2026) als feste Version `grafana/k6:2.4.0`.

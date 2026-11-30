@@ -5,6 +5,11 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-30 · Schritt 12.2 – Begrenzung wie auf dem VPS
+- **`deploy/compose.loadtest.yaml`** (E-082): Das Skript startet Website, Datenbank und Caddy mit Grenzen neu und danach wieder ohne. Geprüft: Die Grenzen greifen während des Tests, nach einem Abbruch ist alles zurückgesetzt, kein k6-Container bleibt übrig.
+- **`docker update` ausprobiert und verworfen:** Grenzen lassen sich damit setzen, aber nicht wieder lösen. Caddy hing danach auf 0,15 CPU fest und wurde über Compose neu aufgesetzt.
+- **Erster echter Befund:** Bei einer Spitze mit 1.000 Nutzern war Caddy mit 0,15 CPU der Engpass (95 % erst nach 2,8 s). Neue Aufteilung Website 0,85, Datenbank 0,3, Caddy 0,35 CPU: 118 ms, keine Fehler.
+
 ## 2026-11-30 · Schritt 12.1 – Lasttest-Skript und öffentliche Szenarien
 - **`./scripts/loadtest.sh smoke|last|spitze`** mit k6 2.4.0 in Docker (E-081). Ziel ist fest der eigene Stack über Caddy mit HTTPS.
 - **Szenario wie ein Browser:** Startseite, Anmeldeseiten, Rechtstexte, Dateien nur beim ersten Besuch.

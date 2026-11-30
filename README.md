@@ -407,6 +407,10 @@ Mit k6 in Docker, nichts zu installieren (E-080, E-081). Ziel ist immer der eige
 ./scripts/loadtest.sh --help
 ```
 
+Standardmäßig bekommen Website, Datenbank und Caddy nur so viel CPU und RAM wie auf dem geplanten VPS
+(`deploy/compose.loadtest.yaml`, zusammen 1,5 CPU und gut 2 GB, E-082). Dafür starten die drei Container neu, danach
+wieder ohne Grenzen, auch bei Strg+C. Mit `--ohne-grenzen` läuft der Test mit der vollen Leistung des PCs.
+
 Die Zusammenfassung steht im Terminal, das Ergebnis als JSON in `loadtest/results/`. Grenzwerte: 95 % der Antworten
 unter 300 ms, unter 1 % Fehler. Reißt einer, endet das Skript mit Code 99. CPU und RAM pro Container zeigt Grafana
 (Profil `monitoring`). Nur Seitenaufrufe, es werden keine Formulare abgeschickt.

@@ -1,0 +1,29 @@
+# Nur für den Lasttest (Schritt 12.2, E-082): CPU und RAM ungefähr wie auf dem geplanten VPS.
+# Hetzner CX23 hat 2 vCPU und 4 GB (F-022). Hier bekommen Website, Datenbank und Caddy zusammen 1,5 CPU und
+# gut 2 GB. Der Rest bleibt als Puffer für Monitoring, Backups und das Betriebssystem.
+#
+# Nicht von Hand nötig: ./scripts/loadtest.sh startet die drei Container damit neu und stellt danach den normalen
+# Zustand wieder her. Die Grenzen gelten nur für diese PubPot-Container, nichts anderes auf dem PC wird gedrosselt.
+#
+# Aufteilung nach Messung (12.2): Bei einer Spitze mit 1.000 Nutzern braucht Caddy für die TLS-Verbindungen bis zu
+# 0,35 CPU. Mit 0,15 war Caddy der Engpass (95 % der Antworten erst nach 2,8 s). Auf dem VPS teilen sich alle
+# Container die CPU, feste Anteile pro Container sind also strenger als dort.
+#
+# memswap_limit = mem_limit: kein Ausweichen auf die Auslagerungsdatei. Wird der Speicher knapp, sieht man das als
+# Neustart des Containers (OOM) statt als schleichend langsame Antworten.
+
+services:
+  web:
+    cpus: 0.85
+    mem_limit: 1g
+    memswap_limit: 1g
+
+  db:
+    cpus: 0.3
+    mem_limit: 1g
+    memswap_limit: 1g
+
+  caddy:
+    cpus: 0.35
+    mem_limit: 256m
+    memswap_limit: 256m
