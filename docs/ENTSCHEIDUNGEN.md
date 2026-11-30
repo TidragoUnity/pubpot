@@ -379,6 +379,26 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-081 · Lasttest-Skript und öffentliche Szenarien (12.1)
+**Entscheidungen:**
+- **k6 2.4.0** (vom 12.11.2026) als feste Version `grafana/k6:2.4.0`.
+- **k6 im Netzwerk des Caddy-Containers** (`--network container:<caddy>`). Dort ist `https://localhost` Caddy selbst, mit dem richtigen Namen für das Zertifikat. Es gibt also kein Ziel als Parameter, das man falsch eintippen könnte.
+  - Vor dem Start prüft das Skript `/health/ready` über Caddy. Ohne Antwort bricht es mit einem Hinweis ab.
+  - k6 läuft trotzdem in einem eigenen Container mit eigenen Grenzen (1 CPU, 512 MB).
+- **Wie ein Browser:** Startseite (80 % Deutsch), oft eine Anmeldeseite, manchmal ein Rechtstext, dazwischen 1 bis 5 Sekunden Lesezeit. CSS, Schriften, Skript und Favicon lädt jeder virtuelle Nutzer nur beim ersten Besuch, wie aus dem Browser-Cache. Die Adressen liest er aus dem HTML, weil die Dateinamen einen Fingerabdruck haben (`site.w9slzhh38z.css`).
+- **Grenzwerte:** 95 % unter 300 ms, unter 1 % Fehler, über 99 % bestandene Prüfungen. Seiten und Dateien werden zusätzlich einzeln ausgewiesen. Reißt ein Grenzwert, endet das Skript mit Code 99, das Ergebnis ist trotzdem gespeichert.
+- **Eingaben streng geprüft:** 1 bis 1000 Nutzer, Dauer wie `90s` oder `10m`, höchstens 60 Minuten. `check.sh` prüft das ohne Docker. Der Lasttest selbst läuft nicht in der CI (F-041).
+
+**Erste Messung (lokal, ohne Begrenzung, 30.11.):**
+
+| Szenario | Nutzer | Anfragen/s | 95 % unter | Fehler |
+|---|---|---|---|---|
+| smoke | 1 | 0,5 | 24 ms | 0 |
+| last | 50 | 18 | 2,9 ms | 0 von 4.801 |
+| spitze | 100, dann 400 | 93 | 2,9 ms | 0 von 10.171 |
+
+Die öffentlichen Seiten sind für die App sehr leicht: Sie lesen nichts aus der Datenbank. Aussagekräftig wird es mit der Begrenzung (12.2) und den Admin-Seiten (12.3).
+
 ## E-080 · Phase 12: Lasttest zum Auslösen
 **Wunsch des Nutzers (30.11.):** ein Lasttest, den er selbst startet, „um zu testen, wie sich was verhält“. Er kommt vor Phase 9.
 

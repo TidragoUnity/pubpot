@@ -239,7 +239,7 @@ Ziel: Im Admin-Bereich siehst du pro Spiel, ob Streams etwas bewirken: **Spieler
 - Jeder Schritt ist ein eigener Branch und PR. Tests ohne echtes Steam: Die Abfragen laufen gegen einen Test-Handler mit festen Antworten, wie beim Steam-Import.
 - An Steam gehen nur App-IDs, mit dem allgemeinen User-Agent des Katalogs, keine persönlichen Daten.
 
-## Phase 12 – Lasttest zum Auslösen ⬜
+## Phase 12 – Lasttest zum Auslösen 🔄
 **Kommt vor Phase 9**, eigene Phase für eine saubere Trennung (F-038, E-080).
 
 Ziel: Du startest mit einem Befehl einen Lasttest gegen deinen lokalen Stack und siehst, wie sich die App verhält: Antwortzeiten, Fehler, CPU und RAM pro Container. Standardmäßig hat PubPot dabei nur so viel CPU und RAM wie der geplante VPS. Später läuft dasselbe Skript gegen Staging (Phase 9).
@@ -256,13 +256,13 @@ Ziel: Du startest mit einem Befehl einen Lasttest gegen deinen lokalen Stack und
 
 | # | Schritt | Status |
 |---|---|---|
-| 12.1 | **Skript und öffentliche Szenarien:** `scripts/loadtest.sh` und `loadtest/public.js`. Jeder virtuelle Nutzer ruft wie ein Browser Startseite (DE und EN), Anmeldeseiten, Rechtstexte, CSS und Schriften auf, mit kurzen Pausen dazwischen. Szenarien: `smoke` (1 Nutzer, 30 s, prüft nur, ob alles antwortet), `last` (langsam hoch auf N Nutzer, Vorgabe 50, 3 Minuten halten, wieder runter) und `spitze` (plötzlich 4 × N für 30 s). Grenzwerte: 95 % der Anfragen unter 300 ms, unter 1 % Fehler, jede Seite mit Status 200 und erwartetem Inhalt. Ergebnis als JSON. Prüfung: Ich lasse `smoke` und `last` laufen | ⬜ |
+| 12.1 | **Skript und öffentliche Szenarien:** `scripts/loadtest.sh` und `loadtest/public.js`. Jeder virtuelle Nutzer ruft wie ein Browser Startseite (DE und EN), Anmeldeseiten, Rechtstexte, CSS und Schriften auf, mit kurzen Pausen dazwischen. Szenarien: `smoke` (1 Nutzer, 30 s, prüft nur, ob alles antwortet), `last` (langsam hoch auf N Nutzer, Vorgabe 50, 3 Minuten halten, wieder runter) und `spitze` (plötzlich 4 × N für 30 s). Grenzwerte: 95 % der Anfragen unter 300 ms, unter 1 % Fehler, jede Seite mit Status 200 und erwartetem Inhalt. Ergebnis als JSON. Prüfung: Ich lasse `smoke` und `last` laufen (E-081) | ✅ |
 | 12.2 | **Begrenzung wie auf dem VPS:** `deploy/compose.loadtest.yaml` mit CPU und RAM pro Container (Website, Datenbank, Caddy). Das Skript startet die Container damit neu, führt den Test aus und stellt danach den normalen Zustand wieder her, auch bei Abbruch. `--ohne-grenzen` zum Vergleich. Vor dem Start zeigt es, was es tut, und den Link zum Grafana-Dashboard. Vergleich: `last` mit und ohne Begrenzung | ⬜ |
 | 12.3 | **Szenario `admin`:** Anmeldung einmal am Anfang mit dem Passwort aus deiner Shell, dann Katalog und Spieleseite (`LOADTEST_GAME`, Vorgabe 730) mit Kurve, 30 Tagen Erfolgsmessung und Rechner. Das sind die schwersten Abfragen. Ohne Passwort bricht das Skript mit einem Hinweis ab. Den Lauf startest du selbst (ich kenne das Passwort nicht) | ⬜ |
 | 12.4 | **Abnahme:** Du startest die Szenarien, wir werten gemeinsam aus. Bis zu wie vielen Nutzern bleibt die App mit Begrenzung unter 300 ms? Welcher Container stößt zuerst an seine Grenze? Ergebnis in `JOURNAL.md` und einer Entscheidung. Gefundene Engpässe werden eigene Schritte | ⬜ |
 
 **Was für alle Schritte gilt**
-- Jeder Schritt ist ein eigener Branch und PR. `check.sh` prüft die Skripte (Syntax), ein Test prüft, dass das Skript fremde Ziele ablehnt.
+- Jeder Schritt ist ein eigener Branch und PR. `check.sh` prüft die Skripte (Syntax) und die Eingaben von `loadtest.sh` ohne Docker. Ein anderes Ziel als den eigenen Stack kann man gar nicht angeben, auch eine Option wie `--ziel` lehnt das Skript ab.
 - Während eines Tests kann der Alarm „Fehlerquote hoch“ auslösen. Lokal landet die Mail in Mailpit, das ist gewollt und zeigt, dass der Alarm funktioniert.
 
 ## Phase 9 – VPS und CD: Staging, dann Production ⏸️

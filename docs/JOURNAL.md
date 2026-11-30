@@ -5,6 +5,13 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-30 · Schritt 12.1 – Lasttest-Skript und öffentliche Szenarien
+- **`./scripts/loadtest.sh smoke|last|spitze`** mit k6 2.4.0 in Docker (E-081). Ziel ist fest der eigene Stack über Caddy mit HTTPS.
+- **Szenario wie ein Browser:** Startseite, Anmeldeseiten, Rechtstexte, Dateien nur beim ersten Besuch.
+- **Gefunden:** Git Bash schreibt `/dev/null` in Argumenten an `docker exec` zu `nul` um, die Prüfung vor dem Start schlug deshalb fehl. Jetzt geht die Ausgabe außerhalb des Containers nach `/dev/null`. Und bei `spitze` hielt die Spitze ohne `--dauer` 3 statt 30 Sekunden.
+- **Gemessen** (ohne Begrenzung): 50 Nutzer 18 Anfragen/s, 400 Nutzer in der Spitze 93 Anfragen/s, jeweils 95 % unter 3 ms und keine Fehler.
+- `check.sh` prüft die Eingaben des Skripts ohne Docker.
+
 ## 2026-11-30 · Phase 12 geplant: Lasttest zum Auslösen
 - **Phase 12** fein geplant (E-080): k6 in Docker, ein Befehl `./scripts/loadtest.sh`, Szenarien `smoke`, `last`, `spitze` und `admin`.
 - **Antworten des Nutzers:** Admin-Seiten als eigenes Szenario (F-039), CPU und RAM standardmäßig wie auf dem VPS (F-040), nur von Hand (F-041).
