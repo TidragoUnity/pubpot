@@ -43,6 +43,9 @@ public sealed record GameChannel(
     int PeakViewers,
     double ViewerHours);
 
+/// <summary>Zuschauer einer Kategorie pro Stunde und der Filter des Workers aus der letzten Runde (Schritt 11.2).</summary>
+public sealed record CategoryViewers(IReadOnlyList<PubPot.Web.Games.HourValue> Hours, string? Filter);
+
 public enum StatsStatus
 {
     Found,
@@ -150,6 +153,50 @@ public sealed class CreatorStats : IDisposable
             return result;
         });
         return totals ?? new Dictionary<string, double>();
+    }
+
+    /// <summary>
+    /// Zuschauer in einer Twitch-Kategorie pro Stunde (Schritt 11.2, E-077): Summe aller Streams pro Runde des
+    /// Workers, davon Mittel und höchster Wert pro Stunde. Nur vollständige Runden, sonst fehlen Streams. Runden ohne
+    /// Stream in der Kategorie zählen mit 0. <see cref="CategoryViewers.Filter"/> sagt, was der Worker erfasst
+    /// (z. B. „language=de“).
+    /// </summary>
+    public async Task<CategoryViewers> CategoryViewersByHourAsync(string gameId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    {
+        var (_, result) = await QueryAsync(ct, async connection =>
+        {
+            await using var command = new NpgsqlCommand(
+                """
+                SELECT date_trunc('hour', s.taken_at, 'UTC'),
+                       avg(coalesce(v.viewers, 0))::float8,
+                       max(coalesce(v.viewers, 0))::float8,
+                       (array_agg(s.filter ORDER BY s.taken_at DESC))[1]
+                FROM snapshots s
+                LEFT JOIN (
+                    SELECT snapshot_id, sum(viewer_count) AS viewers
+                    FROM stream_samples
+                    WHERE game_id = $1 AND taken_at >= $2 AND taken_at < $3
+                    GROUP BY snapshot_id
+                ) v ON v.snapshot_id = s.id
+                WHERE s.complete AND s.taken_at >= $2 AND s.taken_at < $3
+                GROUP BY 1
+                ORDER BY 1
+                """, connection);
+            command.Parameters.AddWithValue(gameId);
+            command.Parameters.AddWithValue(from.ToUniversalTime());
+            command.Parameters.AddWithValue(to.ToUniversalTime());
+            var hours = new List<PubPot.Web.Games.HourValue>();
+            string? filter = null;
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                hours.Add(new PubPot.Web.Games.HourValue(reader.GetFieldValue<DateTimeOffset>(0), reader.GetDouble(1), reader.GetDouble(2)));
+                filter = reader.GetString(3);
+            }
+
+            return new CategoryViewers(hours, filter);
+        });
+        return result ?? new CategoryViewers([], null);
     }
 
     /// <summary>

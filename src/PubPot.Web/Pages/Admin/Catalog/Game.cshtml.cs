@@ -16,6 +16,7 @@ namespace PubPot.Web.Pages.Admin.Catalog;
 /// Seit Schritt 10.2 (E-071): Beitrag jedes Test-Creators und seine Einnahmen aus einem Beispiel-Pot, verteilt nur
 /// unter den Zugeschalteten nach Zuschauerstunden (F-032).
 /// Seit Schritt 10.3 (E-072): wahlweise mit Abnahmekurve (I-06) zum Vergleich, Kurven aus der Konfiguration.
+/// Seit Schritt 11.2 (E-077): Erfolgsmessung, Spieler auf Steam und Zuschauer auf Twitch im selben Zeitraum.
 /// </summary>
 public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider time, IOptions<PayoutCurveOptions> curves) : PageModel
 {
@@ -60,6 +61,9 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
     }
 
     public sealed record ImageRef(Guid Id, SteamImageKind Kind, int Position);
+
+    /// <summary>Ein Tag (deutsche Zeit) der Erfolgsmessung. Ohne Daten bleibt ein Wert leer.</summary>
+    public sealed record DayRow(DateOnly Day, double? PlayersAverage, double? PlayersPeak, double? ViewersAverage, double? ViewersPeak, int? Reviews);
 
     public sealed record DeveloperRef(Guid Id, string Studio, string GameTitle, bool Confirmed);
 
@@ -122,6 +126,54 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
 
     public decimal TotalEarnings => TestCreators.Sum(c => c.Earnings);
 
+    /// <summary>Zeitraum der Erfolgsmessung in Tagen (Feld <c>range</c>): 7 oder 30, alles andere heißt 7.</summary>
+    [BindProperty(Name = "range", SupportsGet = true)]
+    public int? RangeInput { get; set; }
+
+    public int RangeDays => RangeInput == 30 ? 30 : 7;
+
+    /// <summary>Zeitraum für Formulare und Links, nur wenn er von der Vorgabe abweicht.</summary>
+    public string? RangeQueryValue => RangeDays == 30 ? "30" : null;
+
+    public DateTimeOffset SuccessFrom { get; private set; }
+
+    public DateTimeOffset SuccessTo { get; private set; }
+
+    /// <summary>Spieler auf Steam pro Stunde (UTC), aus den Abfragen alle 15 Minuten (11.1).</summary>
+    public IReadOnlyList<HourValue> PlayerHours { get; private set; } = [];
+
+    /// <summary>Zuschauer in der Twitch-Kategorie pro Stunde, ohne Kategorie oder Worker-Datenbank <c>null</c>.</summary>
+    public CategoryViewers? Viewers { get; private set; }
+
+    /// <summary>Zahl der Reviews am ersten und letzten Tag im Zeitraum, an dem es einen Wert gibt.</summary>
+    public SteamReviewCount? ReviewsFirst { get; private set; }
+
+    public SteamReviewCount? ReviewsLatest { get; private set; }
+
+    public IReadOnlyList<DayRow> Days { get; private set; } = [];
+
+    /// <summary>Link auf einen Zeitraum, Pot und Kurve bleiben erhalten.</summary>
+    public string RangeLink(int days)
+    {
+        var query = new List<string>();
+        if (days == 30)
+        {
+            query.Add("range=30");
+        }
+
+        if (PotQueryValue is { } pot)
+        {
+            query.Add("pot=" + pot);
+        }
+
+        if (CurveKey is { } curve)
+        {
+            query.Add("curve=" + curve);
+        }
+
+        return $"/admin/catalog/{AppId}{(query.Count == 0 ? "" : "?" + string.Join("&", query))}#success";
+    }
+
     /// <summary>Suche nach Kanalname in den Vorschlägen.</summary>
     [BindProperty(SupportsGet = true)]
     public string? Q { get; set; }
@@ -181,6 +233,7 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
         (DistributedPot, DistributedPotSource) = entered is { } amount ? (amount, PotSource.Entered)
             : Pot is { } example ? (example.Pot, PotSource.Example)
             : (FreeGamePot, PotSource.Assumed);
+        await LoadSuccessAsync(game.TwitchCategoryId, ct);
         await LoadTestCreatorsAsync(game.TwitchCategoryId, ct);
         return Page();
     }
@@ -284,7 +337,48 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
     {
         var pot = ParsePot(PotInput) is { } amount ? "&pot=" + amount.ToString("0.##", CultureInfo.InvariantCulture) : "";
         var curve = CurveKey is { } key ? "&curve=" + key : ""; // nur Kürzel aus der Konfiguration
-        return Redirect($"/admin/catalog/{AppId}?result={result}{pot}{curve}#test-creators");
+        var range = RangeQueryValue is { } days ? "&range=" + days : "";
+        return Redirect($"/admin/catalog/{AppId}?result={result}{pot}{curve}{range}#test-creators");
+    }
+
+    /// <summary>
+    /// Erfolgsmessung (Schritt 11.2, E-077): Spieler auf Steam und Zuschauer auf Twitch in den letzten 7 oder 30 Tagen,
+    /// jeweils pro Stunde, dazu Reviews. Die Tabelle fasst pro Tag in deutscher Zeit zusammen.
+    /// </summary>
+    private async Task LoadSuccessAsync(string? category, CancellationToken ct)
+    {
+        SuccessTo = time.GetUtcNow();
+        SuccessFrom = SuccessTo.AddDays(-RangeDays);
+        var samples = await db.SteamPlayerSamples.AsNoTracking()
+            .Where(s => s.AppId == AppId && s.TakenAt >= SuccessFrom && s.TakenAt < SuccessTo)
+            .Select(s => new { s.TakenAt, s.Players })
+            .ToListAsync(ct);
+        PlayerHours = HourlySeries.Build(samples.Select(s => (s.TakenAt, (double)s.Players)));
+        Viewers = category is not null && stats.IsEnabled
+            ? await stats.CategoryViewersByHourAsync(category, SuccessFrom, SuccessTo, ct)
+            : null;
+
+        var firstDay = DateOnly.FromDateTime(SuccessFrom.UtcDateTime);
+        var reviews = await db.SteamReviewCounts.AsNoTracking()
+            .Where(r => r.AppId == AppId && r.Day >= firstDay)
+            .OrderBy(r => r.Day)
+            .ToListAsync(ct);
+        ReviewsFirst = reviews.FirstOrDefault();
+        ReviewsLatest = reviews.LastOrDefault();
+
+        static DateOnly DayOf(DateTimeOffset hour) => DateOnly.FromDateTime(PubPot.Web.Admin.AdminText.InBerlin(hour).DateTime);
+        var players = PlayerHours.ToLookup(h => DayOf(h.Hour));
+        var viewers = (Viewers?.Hours ?? []).ToLookup(h => DayOf(h.Hour));
+        var reviewByDay = reviews.ToDictionary(r => r.Day, r => r.Total);
+        Days = [.. players.Select(g => g.Key).Union(viewers.Select(g => g.Key)).Union(reviewByDay.Keys)
+            .OrderByDescending(d => d)
+            .Select(d => new DayRow(
+                d,
+                players[d].Any() ? players[d].Average(h => h.Average) : null,
+                players[d].Any() ? players[d].Max(h => h.Peak) : null,
+                viewers[d].Any() ? viewers[d].Average(h => h.Average) : null,
+                viewers[d].Any() ? viewers[d].Max(h => h.Peak) : null,
+                reviewByDay.TryGetValue(d, out var total) ? total : null))];
     }
 
     private async Task LoadTestCreatorsAsync(string? category, CancellationToken ct)
