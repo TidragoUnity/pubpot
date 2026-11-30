@@ -37,15 +37,11 @@ Am Ende jeder Sitzung die Abschnitte **Stand** und **Nächste Aufgabe** aktualis
   - Abnahme: jeder Alarm ausgelöst, Mails in Mailpit (E-058). Die README hat den Abschnitt „Monitoring, Alarme und Backups“.
   - 7.10: Eigene Zähler starten mit 0, damit `increase()` das erste Ereignis sieht. „Anmeldungen pro Tag“ als Tagesbalken (E-059).
 - 643 Tests, 17 Regel-Tests, Smoke-Test mit 28 Prüfungen, 9 Migrationen (Web) und 2 (Worker).
-- **Phase 8 fertig** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061, Abnahme E-068): Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063), „Mein Bereich“ (E-064), Spiele von Steam (E-065), Katalog-Vorschau (E-066), „Deine Spiele“ mit Zuschauerzahlen aus dem Worker (E-067). **Phase 10 fertig** (Test-Creator im Katalog, Abnahmekurve, E-069 bis E-074): Test-Creator zuschalten, Beitrag und Beispiel-Einnahmen auf den Cent genau, Abnahmekurven A und B im Vergleich, seit 10.5 in Stufen nach Zuschauerstunden (100 pro Stufe). **Phase 11 fertig** (E-075 bis E-079): Steam-Zahlen sammeln, Erfolgsmessung auf der Spieleseite, Reichweiten-Rechner, **Phase 12** (Lasttest) grob. **VPS und CD sind Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
+- **Phase 8 fertig** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061, Abnahme E-068): Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063), „Mein Bereich“ (E-064), Spiele von Steam (E-065), Katalog-Vorschau (E-066), „Deine Spiele“ mit Zuschauerzahlen aus dem Worker (E-067). **Phase 10 fertig** (Test-Creator im Katalog, Abnahmekurve, E-069 bis E-074): Test-Creator zuschalten, Beitrag und Beispiel-Einnahmen auf den Cent genau, Abnahmekurven A und B im Vergleich, seit 10.5 in Stufen nach Zuschauerstunden (100 pro Stufe). **Phase 11 fertig** (E-075 bis E-079): Steam-Zahlen sammeln, Erfolgsmessung auf der Spieleseite, Reichweiten-Rechner. **Phase 12 geplant** (Lasttest zum Auslösen, E-080). **VPS und CD sind Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
 - **Offene Rückfragen:** nur zurückgestellte für Phase 9 (F-022 bis F-025, F-027). Ideen für nach V1 stehen in `docs/IDEEN.md` (I-01 bis I-11).
 
 ## Nächste Aufgabe
-1. **Keine offene Aufgabe.** Phase 11 ist fertig (E-079). Den Nutzer fragen, was als Nächstes kommt, zum Beispiel:
-   - Stufe der Abnahmekurve pro Kampagne (wächst mit der Dauer, E-078, I-06),
-   - eine Idee aus `docs/IDEEN.md` (I-05, I-09 bis I-11),
-   - Phase 12 (Lasttest, grob geplant) oder Phase 9 (VPS).
-   Neue Funktionen wieder erst als Phase in `docs/ROADMAP.md` planen und auf das OK warten.
+1. **Phase 12 ist geplant (E-080), wartet auf das OK des Nutzers.** Danach Schritt 12.1 „Skript und öffentliche Szenarien“ (Plan in `docs/ROADMAP.md`).
 2. Phase 9 (VPS) erst, wenn der Nutzer den Umzug startet, spätestens Anfang Januar 2027.
 3. Der Worker von PubPot darf lokal nur mit der Login-App laufen (Compose-Datei im Scratchpad wie in 8.6), **nie mit den Zugangsdaten der Studie** (F-001). Aus `deploy/.env` **nur die Namen der Schlüssel lesen, nie die Werte.**
 
