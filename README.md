@@ -404,8 +404,13 @@ Mit k6 in Docker, nichts zu installieren (E-080, E-081). Ziel ist immer der eige
 ./scripts/loadtest.sh smoke                  # 1 Nutzer, 30 s: Antwortet alles?
 ./scripts/loadtest.sh last --nutzer 100      # langsam hoch auf 100 Nutzer, 3 Minuten halten
 ./scripts/loadtest.sh spitze --nutzer 50     # plötzlich 200 Nutzer für 30 s
+./scripts/loadtest.sh admin                  # Admin-Bereich: 5 Nutzer auf Katalog und Spieleseite (fragt nach dem Passwort)
 ./scripts/loadtest.sh --help
 ```
+
+Für `admin` meldet sich k6 einmal an, alle virtuellen Nutzer teilen sich die Sitzung (E-083). Das Passwort kommt aus
+`LOADTEST_ADMIN_PASSWORD` oder wird verdeckt abgefragt, es steht nie in einer Datei. Das Spiel wählst du mit
+`LOADTEST_GAME=<App-ID>` (Vorgabe 730).
 
 Standardmäßig bekommen Website, Datenbank und Caddy nur so viel CPU und RAM wie auf dem geplanten VPS
 (`deploy/compose.loadtest.yaml`, zusammen 1,5 CPU und gut 2 GB, E-082). Dafür starten die drei Container neu, danach

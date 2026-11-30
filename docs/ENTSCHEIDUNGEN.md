@@ -379,6 +379,20 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-083 · Szenario `admin` im Lasttest (12.3)
+**Entscheidungen:**
+- **Ein Login für alle virtuellen Nutzer:** `setup()` meldet sich einmal an, alle teilen sich danach das Sitzungs-Cookie. So bleibt es bei einem einzigen Login. Die Sperre nach Fehlversuchen und das Limit pro IP (E-026) werden nicht berührt.
+- **Passwort nur aus der Umgebung oder verdeckt abgefragt:**
+  - `LOADTEST_ADMIN_PASSWORD` geht über die Umgebung an den k6-Container, nie als Argument (sonst stünde es in der Prozessliste).
+  - Fehlt es, fragt das Skript im Terminal verdeckt danach (`stty -echo`), damit es nicht in der Shell-Historie landet.
+  - Es steht in keiner Datei, keinem Log und keinem Ergebnis (`--summary-export` enthält nur Messwerte).
+- **Ohne Weiterleitungen:** Landet eine Anfrage auf der Login-Seite, ist die Sitzung weg. Das zählt als Fehler statt als „200 OK“.
+- **Vorab-Prüfung in `setup()`:** Login-Seite erreichbar, Anmeldung erfolgreich (302 mit Cookie), Spiel im Katalog. Sonst bricht der Test mit einer klaren Meldung ab, ohne Last zu erzeugen.
+- **Seiten pro Durchlauf:** Anmeldungen, Katalog, Spieleseite mit Kurve, 30 Tagen und Rechner (die teuerste Variante), Spieleseite in der Grundeinstellung. Dazwischen 2 bis 8 Sekunden Lesezeit.
+- **Vorgabe 5 Nutzer, 2 Minuten halten:** Im Admin-Bereich arbeiten nur wenige Personen, aber jede Seite ist teuer. Spiel 730 als Vorgabe (`LOADTEST_GAME`), weil es lokal Test-Creator und eine Twitch-Kategorie hat.
+
+**Geprüft ohne Passwort:** Syntax (`k6 inspect`), Abbruch ohne Passwort vor jedem Login, Token und Cookie der Login-Seite werden gefunden. Den ersten echten Lauf startet der Nutzer (12.4). Einen Fehlversuch mit falschem Passwort habe ich bewusst nicht ausprobiert: Er zählte bei der Sperre mit.
+
 ## E-082 · Lasttest mit Grenzen wie auf dem VPS (12.2)
 **Entscheidungen:**
 - **Eigene Compose-Datei `deploy/compose.loadtest.yaml`**, das Skript startet Website, Datenbank und Caddy damit neu (`up --no-deps --wait`). Danach startet es sie mit den normalen Dateien wieder ohne Grenzen, auch bei Fehlern und Strg+C (`trap … EXIT`).
