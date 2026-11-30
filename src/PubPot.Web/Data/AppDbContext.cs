@@ -36,6 +36,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     public DbSet<CatalogTestCreator> CatalogTestCreators => Set<CatalogTestCreator>();
 
+    public DbSet<SteamPlayerSample> SteamPlayerSamples => Set<SteamPlayerSample>();
+
+    public DbSet<SteamReviewCount> SteamReviewCounts => Set<SteamReviewCount>();
+
     /// <summary>
     /// Schlüssel von ASP.NET Data Protection (Antiforgery, Formular-Zeitstempel, später Admin-Login).
     /// In der Datenbank statt im Container, damit sie Neustarts und Deploys überleben.
@@ -149,6 +153,22 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.Property(c => c.TwitchUserId).HasMaxLength(32);
             e.Property(c => c.TwitchLogin).HasMaxLength(50);
             e.HasOne<SteamGame>().WithMany().HasForeignKey(c => c.AppId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Spielerzahlen und Reviews von Steam (Schritt 11.1, E-075). Der Schlüssel dient auch als Index für den Verlauf
+        // eines Spiels. Löschen eines Spiels löscht seine Werte mit.
+        modelBuilder.Entity<SteamPlayerSample>(e =>
+        {
+            e.ToTable("steam_player_samples");
+            e.HasKey(p => new { p.AppId, p.TakenAt });
+            e.HasOne<SteamGame>().WithMany().HasForeignKey(p => p.AppId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SteamReviewCount>(e =>
+        {
+            e.ToTable("steam_review_counts");
+            e.HasKey(r => new { r.AppId, r.Day });
+            e.HasOne<SteamGame>().WithMany().HasForeignKey(r => r.AppId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

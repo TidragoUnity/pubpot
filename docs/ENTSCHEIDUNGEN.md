@@ -379,6 +379,20 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-076 · Steam-Zahlen sammeln (11.1)
+**Entscheidungen:**
+- **Zwei Tabellen:** `steam_player_samples` (Spiel, Zeitpunkt, Spieler) und `steam_review_counts` (Spiel, Tag, Anzahl). Der Schlüssel aus Spiel und Zeitpunkt ist zugleich der Index für den Verlauf eines Spiels. Löschen eines Spiels löscht seine Werte mit (Fremdschlüssel mit `CASCADE`).
+- **Eine Runde, ein Zeitpunkt:** Alle Spiele einer Runde bekommen den Beginn der Runde. So lassen sich die Werte später leicht pro Stunde zusammenfassen.
+- **Reviews einmal pro Tag (UTC)**, nur wenn für heute noch kein Wert da ist. Dabei wird auch die Zahl im Katalog (`steam_games.recommendations`) aktualisiert, ohne das Spiel neu zu importieren.
+- **Fehler pro Spiel:** Fällt eine Anfrage aus (Fehlerstatus, Netzwerk, Zeitüberschreitung, kaputtes JSON), geht es mit dem nächsten Spiel weiter. Eine halbe Sekunde Pause zwischen zwei Anfragen.
+- **Metriken:**
+  - `pubpot_steam_polls_total` nach Art (`players`, `reviews`) und Ergebnis (`ok`, `no_data`, `failed`), alle Reihen starten mit 0 (E-059).
+  - `pubpot_steam_last_success_time_seconds` ist der Zeitpunkt der letzten Runde mit mindestens einer erfolgreichen Abfrage. Ein leerer Katalog zählt auch als Erfolg.
+- **Alarm `SteamAbfragenFehlgeschlagen`**, wenn eine Stunde lang keine Runde erfolgreich war. Wie beim Worker (E-052) startet der Zeitpunkt mit der Startzeit.
+  - Die Reihe gibt es erst, wenn der Dienst läuft. Mit `SteamStats__Enabled=false` meldet der Alarm also keinen Ausfall, der keiner ist.
+  - Bewusst kein Alarm bei einzelnen Fehlern: Steam hat gelegentlich kurze Aussetzer.
+- **In Tests aus** (`SteamStats:Enabled=false`). Die Tests rufen eine Runde von Hand mit einer Test-Uhr auf, gegen das nachgebaute Steam.
+
 ## E-075 · Phase 11: Erfolgsmessung mit Steam und Reichweiten-Rechner, Lasttest als Phase 12
 **Entscheidung des Nutzers (30.11.):** Aus dem Brainstorming kommen der Reichweiten-Rechner (I-07) und die Erfolgsmessung über Steam (I-08) als Nächstes. Wie Phase 10 vor Phase 9 (VPS).
 - **Nur im Admin-Bereich** (F-036).

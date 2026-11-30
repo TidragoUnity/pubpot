@@ -208,6 +208,7 @@ Alle Ports hängen nur an `127.0.0.1`, auch auf dem Server. Dort geht der Zugang
 | AppNichtErreichbar | `/metrics` der Website antwortet 2 min lang nicht |
 | FehlerquoteHoch | über 5 % Serverfehler (5xx) für 5 min, ab 10 Anfragen in 5 min |
 | ZertifikatLaeuftAb | Zertifikat läuft in unter 14 Tagen ab (nur mit echter Domain) |
+| SteamAbfragenFehlgeschlagen | 1 h keine erfolgreiche Abfrage von Spielerzahlen bei Steam |
 | WorkerOhneVollstaendigeRunde | 15 min keine vollständige Runde (nicht nach geplantem Ende) |
 | WorkerNichtErreichbar | `/metrics` des Workers antwortet 5 min lang nicht |
 | FestplatteFastVoll | Festplatte über 80 % für 10 min |
@@ -394,6 +395,17 @@ Zum Vergleich lässt sich eine **Abnahmekurve** einschalten (`?curve=A`, E-072, 
 Creators zählen in Stufen wie bei einer Steuer, große Kanäle erreichen die unteren Stufen schneller. Die Kurven stehen
 in `appsettings.json` unter `PayoutCurves` (`Step` = Zuschauerstunden pro Stufe, `Weights` = Wert pro Stufe,
 1 = 100 %, der letzte Wert gilt weiter). Eine ungültige Kurve verhindert den Start.
+
+### Spielerzahlen von Steam (nur Admin)
+
+Die Website fragt alle 15 Minuten die aktuelle Spielerzahl jedes Katalogspiels bei Steam ab, einmal am Tag auch die Zahl
+der Reviews (E-076). Steam liefert keinen Verlauf: Gesammelt wird ab dem Start, Lücken entstehen, wenn die App nicht
+läuft. An Steam gehen nur App-IDs.
+
+| Einstellung | Umgebungsvariable | Bedeutung |
+|---|---|---|
+| `SteamStats:Enabled` | `SteamStats__Enabled` | `false` schaltet das Sammeln ab (Standard `true`) |
+| `SteamStats:Interval` | `SteamStats__Interval` | Abstand zwischen zwei Runden (Standard `00:15:00`, mindestens 1 Minute) |
 
 ### Hinweise auf neue Anmeldungen (optional)
 

@@ -112,6 +112,39 @@ tests:
               summary: "HTTPS-Zertifikat läuft in 9d 22h 50m 0s ab"
               description: "Caddy verlängert normalerweise 30 Tage vorher. Klappt das nicht, steht der Grund im Log: docker compose logs caddy"
 
+  # --- Steam ----------------------------------------------------------------------------------------------
+  - name: Steam-Abfragen seit über einer Stunde ohne Erfolg
+    interval: 1m
+    input_series:
+      # Letzte erfolgreiche Runde zum Teststart (Unix-Zeit 0), danach keine mehr.
+      - series: 'pubpot_steam_last_success_time_seconds{job="web",instance="web:9464"}'
+        values: "0x70"
+    alert_rule_test:
+      - eval_time: 60m
+        alertname: SteamAbfragenFehlgeschlagen
+        exp_alerts: []
+      - eval_time: 62m
+        alertname: SteamAbfragenFehlgeschlagen
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: web
+              instance: web:9464
+            exp_annotations:
+              summary: "Steam-Abfragen seit 1h 2m 0s ohne Erfolg"
+              description: "Spielerzahlen und Reviews werden nicht gespeichert. Ist Steam erreichbar? docker compose logs web"
+
+  - name: Kein Steam-Alarm bei regelmäßigen Runden
+    interval: 15m
+    input_series:
+      # Alle 15 Minuten eine erfolgreiche Runde, 5 Stunden lang.
+      - series: 'pubpot_steam_last_success_time_seconds{job="web",instance="web:9464"}'
+        values: "0+900x20"
+    alert_rule_test:
+      - eval_time: 300m
+        alertname: SteamAbfragenFehlgeschlagen
+        exp_alerts: []
+
   # --- Worker ---------------------------------------------------------------------------------------------
   - name: Worker ohne vollständige Runde seit über 15 Minuten
     interval: 1m

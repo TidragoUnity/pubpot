@@ -428,6 +428,46 @@ namespace PubPot.Web.Data.Migrations
                     b.ToTable("steam_game_images", (string)null);
                 });
 
+            modelBuilder.Entity("PubPot.Web.Data.SteamPlayerSample", b =>
+                {
+                    b.Property<long>("AppId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("app_id");
+
+                    b.Property<DateTimeOffset>("TakenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("taken_at");
+
+                    b.Property<int>("Players")
+                        .HasColumnType("integer")
+                        .HasColumnName("players");
+
+                    b.HasKey("AppId", "TakenAt")
+                        .HasName("pk_steam_player_samples");
+
+                    b.ToTable("steam_player_samples", (string)null);
+                });
+
+            modelBuilder.Entity("PubPot.Web.Data.SteamReviewCount", b =>
+                {
+                    b.Property<long>("AppId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("app_id");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("integer")
+                        .HasColumnName("total");
+
+                    b.HasKey("AppId", "Day")
+                        .HasName("pk_steam_review_counts");
+
+                    b.ToTable("steam_review_counts", (string)null);
+                });
+
             modelBuilder.Entity("PubPot.Web.Data.CreatorSignup", b =>
                 {
                     b.HasBaseType("PubPot.Web.Data.Signup");
@@ -556,6 +596,26 @@ namespace PubPot.Web.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_steam_game_images_steam_games_app_id");
+                });
+
+            modelBuilder.Entity("PubPot.Web.Data.SteamPlayerSample", b =>
+                {
+                    b.HasOne("PubPot.Web.Data.SteamGame", null)
+                        .WithMany()
+                        .HasForeignKey("AppId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_steam_player_samples_steam_games_app_id");
+                });
+
+            modelBuilder.Entity("PubPot.Web.Data.SteamReviewCount", b =>
+                {
+                    b.HasOne("PubPot.Web.Data.SteamGame", null)
+                        .WithMany()
+                        .HasForeignKey("AppId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_steam_review_counts_steam_games_app_id");
                 });
 
             modelBuilder.Entity("PubPot.Web.Data.SteamGame", b =>

@@ -186,6 +186,17 @@ builder.Services.AddSingleton<TwitchAppToken>();
 builder.Services.AddHttpClient<TwitchCategories>(c => c.Timeout = TimeSpan.FromSeconds(10)).RemoveAllLoggers();
 builder.Services.AddScoped<SteamImporter>();
 
+// Spielerzahlen und Reviews der Katalogspiele sammeln (Schritt 11.1, E-075). In Tests aus.
+builder.Services.AddOptions<SteamStatsOptions>().Bind(builder.Configuration.GetSection(SteamStatsOptions.SectionName))
+    .Validate(o => o.Interval >= TimeSpan.FromMinutes(1) && o.DelayBetweenRequests >= TimeSpan.Zero,
+        "SteamStats: Interval mindestens 1 Minute, DelayBetweenRequests nicht negativ.")
+    .ValidateOnStart();
+builder.Services.AddScoped<SteamStatsCollector>();
+if (builder.Configuration.GetValue("SteamStats:Enabled", defaultValue: true))
+{
+    builder.Services.AddHostedService<SteamStatsService>();
+}
+
 // --- Sicherheit ---
 // Kein "Server: Kestrel"-Header: verrät unnötig, welche Software läuft.
 builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);

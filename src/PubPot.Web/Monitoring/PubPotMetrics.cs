@@ -27,6 +27,11 @@ public sealed class PubPotMetrics
     private readonly Counter<long> _cleanupDeleted;
     private readonly Counter<long> _logins;
     private readonly Counter<long> _steamImports;
+    private readonly Counter<long> _steamPolls;
+
+    // Erst gesetzt, wenn die Steam-Abfragen laufen (Schritt 11.1). Vorher und mit SteamStats:Enabled=false gibt es
+    // die Reihe nicht, sonst meldete der Alarm nach einer Stunde einen Ausfall, der keiner ist.
+    private double _steamLastSuccess = double.NaN;
 
     public PubPotMetrics(IMeterFactory meterFactory)
     {
@@ -47,6 +52,10 @@ public sealed class PubPotMetrics
             "Logins von Creatorn mit Twitch, nach Ergebnis: success, failed, cancelled.");
         _steamImports = meter.CreateCounter<long>("pubpot.steam.imports", "{game}",
             "Importe von Steam, nach Ergebnis: imported, updated, not_found, not_a_game, failed.");
+        _steamPolls = meter.CreateCounter<long>("pubpot.steam.polls", "{request}",
+            "Abfragen bei Steam (Schritt 11.1), nach Art (players, reviews) und Ergebnis (ok, no_data, failed).");
+        meter.CreateObservableGauge("pubpot.steam.last_success.time", ObserveSteamLastSuccess, "s",
+            "Zeitpunkt der letzten Steam-Runde mit mindestens einer erfolgreichen Abfrage (Unix-Zeit, anfangs Startzeit).");
     }
 
     public void SignupSaved(SignupKind kind) => _signups.Add(1, Kind(kind));
@@ -62,6 +71,10 @@ public sealed class PubPotMetrics
     public void SteamImport(SteamImportResult result) => _steamImports.Add(1, Result(result));
 
     public void MailFailed() => _mailsFailed.Add(1);
+
+    public void SteamPoll(SteamPollKind kind, SteamLookup status) => _steamPolls.Add(1, PollKind(kind), PollResult(status));
+
+    public void SteamRoundSucceeded(DateTimeOffset at) => Volatile.Write(ref _steamLastSuccess, at.ToUnixTimeMilliseconds() / 1000.0);
 
     /// <summary>Typ aus <see cref="CleanupType"/>. Nullen werden nicht gezählt.</summary>
     public void Deleted(string type, int count)
@@ -105,7 +118,31 @@ public sealed class PubPotMetrics
         {
             _steamImports.Add(0, Result(result));
         }
+
+        foreach (var kind in Enum.GetValues<SteamPollKind>())
+        {
+            foreach (var status in Enum.GetValues<SteamLookup>())
+            {
+                _steamPolls.Add(0, PollKind(kind), PollResult(status));
+            }
+        }
     }
+
+    private IEnumerable<Measurement<double>> ObserveSteamLastSuccess()
+    {
+        var value = Volatile.Read(ref _steamLastSuccess);
+        return double.IsNaN(value) ? [] : [new Measurement<double>(value)];
+    }
+
+    private static KeyValuePair<string, object?> PollKind(SteamPollKind kind) =>
+        new("kind", kind == SteamPollKind.Players ? "players" : "reviews");
+
+    private static KeyValuePair<string, object?> PollResult(SteamLookup status) => new("result", status switch
+    {
+        SteamLookup.Found => "ok",
+        SteamLookup.NotFound => "no_data",
+        _ => "failed",
+    });
 
     private static KeyValuePair<string, object?> Kind(SignupKind kind) =>
         new("kind", kind == SignupKind.Developer ? "developer" : "creator");
