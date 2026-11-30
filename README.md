@@ -396,6 +396,21 @@ Creators zählen in Stufen wie bei einer Steuer, große Kanäle erreichen die un
 in `appsettings.json` unter `PayoutCurves` (`Step` = Zuschauerstunden pro Stufe, `Weights` = Wert pro Stufe,
 1 = 100 %, der letzte Wert gilt weiter). Eine ungültige Kurve verhindert den Start.
 
+### Lasttest (nur lokal)
+
+Mit k6 in Docker, nichts zu installieren (E-080, E-081). Ziel ist immer der eigene Stack über `https://localhost`.
+
+```sh
+./scripts/loadtest.sh smoke                  # 1 Nutzer, 30 s: Antwortet alles?
+./scripts/loadtest.sh last --nutzer 100      # langsam hoch auf 100 Nutzer, 3 Minuten halten
+./scripts/loadtest.sh spitze --nutzer 50     # plötzlich 200 Nutzer für 30 s
+./scripts/loadtest.sh --help
+```
+
+Die Zusammenfassung steht im Terminal, das Ergebnis als JSON in `loadtest/results/`. Grenzwerte: 95 % der Antworten
+unter 300 ms, unter 1 % Fehler. Reißt einer, endet das Skript mit Code 99. CPU und RAM pro Container zeigt Grafana
+(Profil `monitoring`). Nur Seitenaufrufe, es werden keine Formulare abgeschickt.
+
 ### Spielerzahlen von Steam (nur Admin)
 
 Die Website fragt alle 15 Minuten die aktuelle Spielerzahl jedes Katalogspiels bei Steam ab, einmal am Tag auch die Zahl

@@ -30,6 +30,20 @@ for script in scripts/*.sh deploy/*/*.sh deploy/*/*/*.sh deploy/*/*/*/*.sh; do
   if [ -f "$script" ]; then sh -n "$script"; fi
 done
 
+# Lasttest (E-080): nur die Eingaben des Skripts, ohne Docker und ohne Last. Der Test selbst läuft nur von Hand.
+section "Lasttest-Skript (Eingaben)"
+for args in "smoke" "last --nutzer 50" "spitze --nutzer 1000 --dauer 60m" "last --dauer 90s"; do
+  # shellcheck disable=SC2086
+  LOADTEST_CHECK_ONLY=1 sh scripts/loadtest.sh $args >/dev/null
+done
+for args in "" "foo" "last --nutzer 0" "last --nutzer 1001" "last --nutzer 05" "last --dauer 61m" "last --dauer 3" "last --ziel https://example.com"; do
+  # shellcheck disable=SC2086
+  if LOADTEST_CHECK_ONLY=1 sh scripts/loadtest.sh $args >/dev/null 2>&1; then
+    echo "loadtest.sh hätte '$args' ablehnen müssen." >&2
+    exit 1
+  fi
+done
+
 # Prometheus-Konfiguration mit promtool aus demselben Image, das Compose startet (E-053).
 # "pwd -W" liefert unter Git Bash (Windows) einen Pfad, den Docker versteht.
 section "Monitoring-Konfiguration (promtool)"

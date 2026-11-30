@@ -20,3 +20,6 @@ backups-smoke/
 
 # Privat – nicht veröffentlichen (F-011)
 docs/AUFTRAG.md
+
+# Ergebnisse der Lasttests (Phase 12)
+loadtest/results/
