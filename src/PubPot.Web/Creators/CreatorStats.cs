@@ -178,53 +178,6 @@ public sealed class CreatorStats : IDisposable
         return rows ?? [];
     }
 
-    /// <summary>
-    /// Zuschauerstunden mit Abnahmekurve (I-06, Schritt 10.3, E-072): Jede Probe zählt mit dem Wert der Stunde, in der
-    /// der Kanal mit diesem Spiel gerade ist. Seine bisherige Zeit in der Kategorie zählt mit, über alle Streams.
-    /// <paramref name="weights"/>[0] gilt für Stunde 1, nach dem letzten Wert gilt dieser weiter.
-    /// </summary>
-    /// <remarks>
-    /// Probe Nr. n (ab 0, nach Zeit) liegt in Stunde floor(n × Abstand / 60) + 1. Bei 5 Minuten sind die Proben 0 bis 11
-    /// Stunde 1, 12 bis 23 Stunde 2 usw. Das kleine Plus gleicht Rundungsfehler aus (60 / 60 darf nicht 0,999… ergeben).
-    /// </remarks>
-    public async Task<IReadOnlyDictionary<string, double>> WeightedViewerHoursAsync(
-        string gameId, IReadOnlyCollection<string> userIds, IReadOnlyList<double> weights, CancellationToken ct)
-    {
-        if (userIds.Count == 0 || weights.Count == 0)
-        {
-            return new Dictionary<string, double>();
-        }
-
-        var (_, result) = await QueryAsync(ct, async connection =>
-        {
-            await using var command = new NpgsqlCommand(
-                """
-                SELECT user_id,
-                       sum(viewer_count * ($3::float8[])[least(floor(n * $4 / 60.0 + 1e-9)::int + 1, cardinality($3::float8[]))])
-                FROM (
-                    SELECT user_id, viewer_count,
-                           row_number() OVER (PARTITION BY user_id ORDER BY taken_at, stream_id) - 1 AS n
-                    FROM stream_samples
-                    WHERE game_id = $1 AND user_id = ANY($2)
-                ) samples
-                GROUP BY user_id
-                """, connection);
-            command.Parameters.AddWithValue(gameId);
-            command.Parameters.AddWithValue(userIds.ToArray());
-            command.Parameters.AddWithValue(weights.ToArray());
-            command.Parameters.AddWithValue(_sampleHours * 60);
-            var hours = new Dictionary<string, double>(StringComparer.Ordinal);
-            await using var reader = await command.ExecuteReaderAsync(ct);
-            while (await reader.ReadAsync(ct))
-            {
-                hours[reader.GetString(0)] = reader.GetDouble(1) * _sampleHours;
-            }
-
-            return hours;
-        });
-        return result ?? new Dictionary<string, double>();
-    }
-
     public void Dispose() => _source?.Dispose();
 
     /// <summary>Suchtext als Muster für <c>LIKE</c>: klein geschrieben, ohne @, Platzhalter maskiert. Leer = keine Suche.</summary>

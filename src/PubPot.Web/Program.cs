@@ -168,7 +168,7 @@ builder.Services.AddSingleton<CreatorStats>();
 
 // Abnahmekurven für die Verteilung des Pots (I-06, Schritt 10.3, E-072). Kaputte Kurven verhindern den Start.
 builder.Services.AddOptions<PayoutCurveOptions>().Bind(builder.Configuration.GetSection(PayoutCurveOptions.SectionName))
-    .Validate(PayoutCurveOptions.IsValid, "PayoutCurves: Kürzel aus 1–10 Buchstaben/Ziffern, Name, 1–200 Werte zwischen 0 und 2.")
+    .Validate(PayoutCurveOptions.IsValid, "PayoutCurves: Kürzel aus 1–10 Buchstaben/Ziffern, Name, Stufe über 0 bis 1.000.000 Zuschauerstunden, 1–200 Werte zwischen 0 und 2.")
     .ValidateOnStart();
 
 // --- Spiele von Steam, Katalog-Entwurf im Admin-Bereich (Schritt 8.4, E-065) ---

@@ -309,12 +309,11 @@ public sealed class GameModel(AppDbContext db, CreatorStats stats, TimeProvider 
         var shares = PotSplit.Shares(weights);
         var earnings = PotSplit.Split(DistributedPot, weights);
 
-        // Mit Kurve: dieselbe Verteilung, nur mit gewichteten Zuschauerstunden.
+        // Mit Kurve: dieselbe Verteilung, nur mit gewichteten Zuschauerstunden (Stufen wie bei einer Steuer, E-074).
         IReadOnlyList<CurveResult?> withCurve = [.. ordered.Select(_ => (CurveResult?)null)];
         if (Curve is { } curve)
         {
-            var weighted = await stats.WeightedViewerHoursAsync(category, [.. numbers.Keys], curve.Weights, ct);
-            var curveWeights = ordered.Select(c => weighted.GetValueOrDefault(c.Saved.TwitchUserId)).ToList();
+            var curveWeights = ordered.Select(c => curve.Apply(c.Stats?.ViewerHours ?? 0)).ToList();
             var curveShares = PotSplit.Shares(curveWeights);
             var curveEarnings = PotSplit.Split(DistributedPot, curveWeights);
             withCurve = [.. ordered.Select((c, i) => c.Stats is null ? null : new CurveResult(curveWeights[i], curveShares[i], curveEarnings[i]))];
