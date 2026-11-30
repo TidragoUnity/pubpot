@@ -5,6 +5,12 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-30 · Schritt 11.4 – Abnahme Phase 11
+- **Ohne weitere Daten** (E-079): Der Nutzer braucht vorerst keine mehrtägige Sammlung und keine frische Kopie der Studie.
+- **Echtes Sammeln geprüft:** Seit dem Neubau des lokalen Web-Containers kamen in der ersten Stunde 5 Runden für 7 Spiele zusammen, dazu die Reviews aller 7.
+- **Offen** bleibt nur, ob sich ein Zusammenhang zwischen Streams und Spielern zeigt (I-08). Das geht erst mit Daten, die sich über Tage überschneiden.
+- **Phase 11 ist fertig.**
+
 ## 2026-11-30 · Schritt 11.3 – Reichweiten-Rechner
 - **Neues Feld „Kampagnendauer in Tagen“** (Vorgabe 30, 1 bis 365) neben Pot und Kurve (E-078).
 - **Hochrechnung** pro gemessener Stunde des Workers: erwartete Zuschauerstunden, **Kosten pro 100 Zuschauerstunden**, Einnahmen pro Creator, mit Kurve auf die Summe der ganzen Kampagne.

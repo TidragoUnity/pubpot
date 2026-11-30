@@ -24,8 +24,8 @@ Wenn eine Idee dran ist, so vorgehen:
 | I-04 | Spielekatalog wie eine Steam-Seite, mit Teilnehmern und Pot-Größe | 📝 Entwurf im Admin-Bereich (Phase 8) |
 | I-05 | Entwickler finden Mitstreiter: „Open to Contribute“ und Gesuche | 💡 |
 | I-06 | Abnahmekurve: Viel Werbung von einer Person zählt weniger | 🗺️ Vergleich im Admin-Bereich (Phase 10) |
-| I-07 | Reichweiten-Rechner: Was bringt ein Pot über eine ganze Kampagne? | 🗺️ Phase 11 (Admin-Bereich) |
-| I-08 | Erfolgsmessung: Spieler auf Steam neben Zuschauern auf Twitch | 🗺️ Phase 11 (Admin-Bereich) |
+| I-07 | Reichweiten-Rechner: Was bringt ein Pot über eine ganze Kampagne? | 🗺️ im Admin-Bereich (Phase 11) |
+| I-08 | Erfolgsmessung: Spieler auf Steam neben Zuschauern auf Twitch | 🗺️ im Admin-Bereich (Phase 11) |
 | I-09 | Kennzeichnung „Werbung“ für Creator in Kampagnen | 💡 vor echten Kampagnen Pflicht |
 | I-10 | „Dein Stand“: Creator sehen ihre Stufe und voraussichtlichen Einnahmen | 💡 vor echten Kampagnen |
 | I-11 | Viewbot-Verdacht erkennen und im Admin-Bereich melden | 💡 vor echten Kampagnen |
@@ -243,9 +243,13 @@ Veränderung des Anteils am Pot gegenüber „ohne Kurve“.
 
 **Wozu:** Entwickler sehen vor dem Start, was ihr Geld bringt. Das ist greifbarer als „Creator teilen sich den Pot“.
 
-**Stand:** Phase 11 (E-075), zuerst nur im Admin-Bereich mit den zugeschalteten Test-Creator. Später eventuell öffentlich auf der Seite für Entwickler.
+**Stand:** Gebaut in 11.3 (E-078), nur im Admin-Bereich mit den zugeschalteten Test-Creator. Später eventuell öffentlich auf der Seite für Entwickler.
 
-**Offen:** Wie gut stimmt die Hochrechnung? Prüfen, sobald echte Kampagnen laufen.
+**Gelernt aus Phase 11:**
+- Hochgerechnet wird pro gemessener Stunde des Workers. Die Studie misst nur 37,7 von 79 Stunden (nachts Pausen). Pro Kalendertag wäre die Schätzung viel zu niedrig.
+- Die Stufe der Abnahmekurve muss mit der Kampagnendauer wachsen (I-06, Tabelle in E-078).
+
+**Offen:** Wie gut stimmt die Hochrechnung? Prüfen, sobald echte Kampagnen laufen. Vor einer öffentlichen Version: Unsicherheit zeigen (z. B. als Spanne statt einer Zahl).
 
 ---
 
@@ -255,7 +259,7 @@ Veränderung des Anteils am Pot gegenüber „ohne Kurve“.
 
 **Wozu:** Für Entwickler das stärkste Argument. Eine Kampagne soll Spieler bringen, nicht nur Zuschauer.
 
-**Stand:** Phase 11 (E-075), im Admin-Bereich.
+**Stand:** Gebaut in 11.1 und 11.2 (E-076, E-077), im Admin-Bereich. Die Website sammelt seit dem 30.11. alle 15 Minuten, solange sie läuft.
 
 **Offen:** Ein Zusammenhang im Diagramm ist noch kein Beweis (Updates, Sales oder ein Festival wirken auch). Später eventuell Ereignisse wie „Sale“ oder „Update“ im Diagramm markieren.
 
