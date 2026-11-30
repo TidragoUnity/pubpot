@@ -5,6 +5,12 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-30 · Phase 11 geplant: Erfolgsmessung mit Steam und Reichweiten-Rechner
+- **Brainstorming** mit dem Nutzer, neue Ideen I-07 bis I-11 in `IDEEN.md`.
+- **Phase 11** fein geplant (E-075): Steam-Zahlen sammeln, Diagramme Spieler und Zuschauer, Reichweiten-Rechner. Nur im Admin-Bereich (F-036), Teilnehmer sind die zugeschalteten Test-Creator (F-037).
+- **Phase 12 (Lasttest)** grob geplant, eigene Phase (F-038). Begrenzung pro Container, nicht über `.wslconfig`, damit die Studie nicht gedrosselt wird.
+- Steam-Endpunkte getestet: Die Spielerzahl kommt ohne Schlüssel, Reviews über `appdetails`.
+
 ## 2026-11-30 · Schritt 10.5 – Kurve nach Zuschauerstunden
 - **Hinweis des Nutzers:** Die Kurve nach Stunden lässt großen Kanälen ihren Vorsprung, weil 20 Stunden mit 10 oder mit 1.000 Zuschauern gleich abgestuft werden.
 - **Neu** (E-074): Stufen in Zuschauerstunden wie bei einer Steuer, 100 pro Stufe, pro Kurve einstellbar. Die alte Kurve nach Stunden und ihre Abfrage pro Probe sind weg, gerechnet wird aus der Summe in C#.
