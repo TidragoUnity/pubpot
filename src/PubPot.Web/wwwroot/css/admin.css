@@ -518,3 +518,52 @@
 .change--down {
   color: var(--danger);
 }
+
+/* Erfolgsmessung (Schritt 11.2): Verlauf mit fester Breite, auf schmalen Bildschirmen scrollt der Rahmen. */
+.time-range {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.time-chart {
+  margin: 0 0 1.25rem;
+}
+
+.time-chart figcaption {
+  margin-bottom: 0.25rem;
+}
+
+.time-chart__frame {
+  overflow-x: auto;
+}
+
+/* Nicht schrumpfen (site.css begrenzt svg auf 100 %), sonst wird die Schrift auf dem Handy unlesbar. */
+.time-chart__frame svg {
+  display: block;
+  max-width: none;
+}
+
+.time-chart__day {
+  stroke: var(--border);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.time-chart__line {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.time-table {
+  margin: 0 0 1rem;
+}
+
+.time-table summary {
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+}

@@ -402,6 +402,10 @@ Die Website fragt alle 15 Minuten die aktuelle Spielerzahl jedes Katalogspiels b
 der Reviews (E-076). Steam liefert keinen Verlauf: Gesammelt wird ab dem Start, Lücken entstehen, wenn die App nicht
 läuft. An Steam gehen nur App-IDs.
 
+Die Spieleseite im Katalog zeigt die Werte im Abschnitt **Erfolgsmessung** (E-077): Spieler auf Steam und darunter
+Zuschauer auf Twitch in der Kategorie des Spiels, jeweils pro Stunde, für 7 oder 30 Tage (`?range=30`), dazu die
+Reviews und eine Tabelle pro Tag.
+
 | Einstellung | Umgebungsvariable | Bedeutung |
 |---|---|---|
 | `SteamStats:Enabled` | `SteamStats__Enabled` | `false` schaltet das Sammeln ab (Standard `true`) |

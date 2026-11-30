@@ -5,6 +5,13 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-11-30 · Schritt 11.2 – Erfolgsmessung auf der Spieleseite
+- **Neuer Abschnitt „Erfolgsmessung“** (E-077): oben Spieler auf Steam, darunter Zuschauer auf Twitch in der Kategorie, jeweils Mittel pro Stunde mit Tooltip. Zeitraum 7 oder 30 Tage, Lücken bleiben sichtbar.
+- **Reviews:** Stand und Zuwachs im Zeitraum. Dazu eine aufklappbare Tabelle pro Tag.
+- **Zuschauer** nur aus vollständigen Runden, Runden ohne Stream zählen 0. Der Filter des Workers steht dabei (die Studie erfasst nur `language=de`).
+- **Geprüft:** Screenshots auf Desktop und Handy. Auf dem Handy schrumpfte das Diagramm zuerst wegen `svg { max-width: 100% }` aus `site.css`. Jetzt scrollt es mit fester Breite.
+- **Tests:** 19 neue, z. B. Lücken in der Linie, unvollständige Runden zählen nicht, Mittel und Spitze pro Stunde und Tag, Zeitraum in Links und Weiterleitungen. **Stand:** 625 Tests.
+
 ## 2026-11-30 · Schritt 11.1 – Steam-Zahlen sammeln
 - **Hintergrunddienst in der Website** (E-076): alle 15 Minuten die Spielerzahl aller Katalogspiele, einmal am Tag die Zahl der Reviews. Migration Nr. 9 mit zwei Tabellen.
 - **Metriken** für Abfragen und Zeitpunkt der letzten erfolgreichen Runde, neuer Alarm `SteamAbfragenFehlgeschlagen` nach einer Stunde ohne Erfolg, mit zwei Regel-Tests.

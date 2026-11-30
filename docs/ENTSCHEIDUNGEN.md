@@ -379,6 +379,20 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-077 · Erfolgsmessung auf der Spieleseite (11.2)
+**Entscheidungen:**
+- **Zuschauer pro Runde des Workers:** Summe aller Streams in der Kategorie pro Runde, davon Mittel und höchster Wert pro Stunde.
+  - Nur vollständige Runden. In einer unvollständigen fehlen Streams, die Summe wäre zu klein.
+  - Runden ohne Stream in der Kategorie zählen mit 0 (über die Tabelle `snapshots`), sonst wäre das Mittel zu hoch.
+- **Der Filter des Workers steht dabei** (z. B. `language=de`): Der Worker der Studie erfasst nur deutschsprachige Streams. Die echte Zahl der Zuschauer ist also höher.
+- **Spieler auf Steam:** Mittel und höchster Wert der Abfragen pro Stunde (UTC). Angezeigt wird deutsche Zeit.
+- **Zwei Diagramme mit derselben Zeitachse** (E-075), Linie mit Lücken: Liegt zwischen zwei Stunden mit Daten mehr als eine Stunde, beginnt ein neues Linienstück. Eine einzelne Stunde wird als kurzer Strich mit runden Enden ein Punkt.
+- **Feste Breite (720 px), auf dem Handy scrollt das Diagramm.** Verkleinert wäre die Schrift auf dem Handy etwa halb so groß und unlesbar.
+- **y-Achse von 0 bis zu einer runden Zahl** (1, 2, 2,5 oder 5 mal eine Zehnerpotenz). Bei 0 anzufangen verhindert, dass kleine Schwankungen riesig aussehen.
+- **Tabelle pro Tag statt pro Stunde**, aufklappbar: 7 bzw. 30 Zeilen statt 168 bzw. 720.
+- **Zeitraum 7 oder 30 Tage** (`?range=30`). Alles andere heißt 7. Pot, Kurve und Zeitraum bleiben bei allen Links und Aktionen erhalten.
+- **Hinweis auf der Seite:** Ein Zusammenhang ist noch kein Beweis, auch Sales, Updates oder Festivals bringen Spieler (I-08).
+
 ## E-076 · Steam-Zahlen sammeln (11.1)
 **Entscheidungen:**
 - **Zwei Tabellen:** `steam_player_samples` (Spiel, Zeitpunkt, Spieler) und `steam_review_counts` (Spiel, Tag, Anzahl). Der Schlüssel aus Spiel und Zeitpunkt ist zugleich der Index für den Verlauf eines Spiels. Löschen eines Spiels löscht seine Werte mit (Fremdschlüssel mit `CASCADE`).

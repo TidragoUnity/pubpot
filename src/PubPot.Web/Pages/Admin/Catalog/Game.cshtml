@@ -21,6 +21,46 @@
         {
             <input type="hidden" name="curve" value="@keepCurve" />
         }
+        if (Model.RangeQueryValue is { } keepRange)
+        {
+            <input type="hidden" name="range" value="@keepRange" />
+        }
+    }
+
+    // Verlauf als Linie (11.2): feste Breite, auf dem Handy scrollt der Rahmen.
+    void TimeChart(string id, string title, string unit, IReadOnlyList<HourValue> hours)
+    {
+        var chart = TimeSeriesChart.For(hours, Model.SuccessFrom, Model.SuccessTo, unit, german);
+        <figure class="time-chart" aria-labelledby="@(id)-caption">
+            <figcaption id="@(id)-caption"><strong>@title</strong> <span class="admin-muted">@chart.Summary</span></figcaption>
+            <div class="time-chart__frame">
+                <svg viewBox="0 0 @TimeSeriesChart.F(TimeSeriesChart.Width) @TimeSeriesChart.F(TimeSeriesChart.Height)"
+                     width="@TimeSeriesChart.F(TimeSeriesChart.Width)" height="@TimeSeriesChart.F(TimeSeriesChart.Height)"
+                     role="img" aria-labelledby="@(id)-title @(id)-desc">
+                    <title id="@(id)-title">@title, Mittel pro Stunde</title>
+                    <desc id="@(id)-desc">@chart.Summary</desc>
+                    @foreach (var tick in chart.YTicks)
+                    {
+                        <g>
+                            <line class="curve-chart__grid" x1="@TimeSeriesChart.F(TimeSeriesChart.PlotLeft)" x2="@TimeSeriesChart.F(TimeSeriesChart.PlotRight)" y1="@TimeSeriesChart.F(tick.Position)" y2="@TimeSeriesChart.F(tick.Position)" />
+                            <text class="curve-chart__label" x="@TimeSeriesChart.F(TimeSeriesChart.PlotLeft - 6)" y="@TimeSeriesChart.F(tick.Position + 3.5)" text-anchor="end">@tick.Label</text>
+                        </g>
+                    }
+                    @foreach (var tick in chart.XTicks)
+                    {
+                        <g>
+                            <line class="time-chart__day" x1="@TimeSeriesChart.F(tick.Position)" x2="@TimeSeriesChart.F(tick.Position)" y1="@TimeSeriesChart.F(TimeSeriesChart.PlotTop)" y2="@TimeSeriesChart.F(TimeSeriesChart.PlotBottom)" />
+                            <text class="curve-chart__label" x="@TimeSeriesChart.F(tick.Position)" y="@TimeSeriesChart.F(TimeSeriesChart.PlotBottom + 16)" text-anchor="middle">@tick.Label</text>
+                        </g>
+                    }
+                    @foreach (var area in chart.Areas)
+                    {
+                        <rect class="curve-chart__hit" x="@TimeSeriesChart.F(area.X)" y="@TimeSeriesChart.F(TimeSeriesChart.PlotTop)" width="@TimeSeriesChart.F(area.Width)" height="@TimeSeriesChart.F(TimeSeriesChart.PlotBottom - TimeSeriesChart.PlotTop)"><title>@area.Title</title></rect>
+                    }
+                    <path class="time-chart__line" d="@chart.LinePath" />
+                </svg>
+            </div>
+        </figure>
     }
     var price = game.IsFree ? "kostenlos" : SteamImporter.FormatPrice(game.PriceCents, game.Currency, german) ?? "ohne Preis";
 }
@@ -150,6 +190,104 @@
             </section>
         }
     </div>
+
+    <section id="success" class="admin-section" aria-labelledby="success-heading">
+        <h2 id="success-heading">Erfolgsmessung</h2>
+        <p class="admin-muted">
+            Bringen Streams mehr Spieler? Oben die Spieler auf Steam, darunter die Zuschauer auf Twitch in der Kategorie
+            des Spiels, beide als Mittel pro Stunde. Lücken heißen: keine Daten, z. B. weil die App nicht lief. Ein
+            Zusammenhang ist noch kein Beweis, auch Sales, Updates oder Festivals bringen Spieler.
+        </p>
+        <nav class="time-range" aria-label="Zeitraum">
+            @foreach (var days in new[] { 7, 30 })
+            {
+                <a href="@Model.RangeLink(days)" class="btn btn-small @(Model.RangeDays == days ? "btn-primary" : "btn-secondary")" aria-current="@(Model.RangeDays == days ? "true" : null)">@days Tage</a>
+            }
+        </nav>
+
+        @if (Model.PlayerHours.Count == 0)
+        {
+            <p>Noch keine Spielerzahlen von Steam in den letzten @Model.RangeDays Tagen. Sie werden alle 15 Minuten abgefragt, solange die App läuft.</p>
+        }
+        else
+        {
+            TimeChart("players-chart", "Spieler auf Steam", "Spieler", Model.PlayerHours);
+        }
+
+        @if (Model.Viewers is { } viewers)
+        {
+            if (viewers.Hours.Count == 0)
+            {
+                <p>Keine Runden des Workers in den letzten @Model.RangeDays Tagen.</p>
+            }
+            else
+            {
+                TimeChart("viewers-chart", $"Zuschauer auf Twitch in „{game.TwitchCategoryName}“", "Zuschauer", viewers.Hours);
+                <p class="field-hint">Summe aller Streams pro Runde des Workers. Erfasst werden nur Streams nach seinem Filter (@(viewers.Filter ?? "–")), es gibt also mehr Zuschauer als hier.</p>
+            }
+        }
+        else if (game.TwitchCategoryId is null)
+        {
+            <p class="admin-notice admin-notice--warn">Ohne Twitch-Kategorie keine Zuschauer. Unter <a href="/admin/games">Spiele</a> setzen.</p>
+        }
+        else
+        {
+            <p class="admin-notice admin-notice--warn">Keine Verbindung zur Worker-Datenbank eingerichtet (<code>ConnectionStrings__Twitch</code>).</p>
+        }
+
+        <p id="reviews-summary">
+            <strong>Reviews auf Steam:</strong>
+            @if (Model.ReviewsLatest is { } latest)
+            {
+                @StatsFormat.Number(latest.Total, 0, german)
+                @(" am " + latest.Day.ToString("dd.MM.", german))
+                @if (Model.ReviewsFirst is { } firstReviews && firstReviews.Day < latest.Day)
+                {
+                    var growth = latest.Total - firstReviews.Total;
+                    @($", {(growth >= 0 ? "+" : "−")}{StatsFormat.Number(Math.Abs(growth), 0, german)} seit {firstReviews.Day.ToString("dd.MM.", german)}")
+                }
+            }
+            else
+            {
+                @("noch keine Werte im Zeitraum")
+            }
+        </p>
+
+        @if (Model.Days.Count > 0)
+        {
+            <details class="time-table">
+                <summary>Werte pro Tag als Tabelle</summary>
+                <div class="table-scroll">
+                    <table class="admin-table">
+                        <caption class="visually-hidden">Spieler, Zuschauer und Reviews pro Tag, neuester zuerst</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Tag</th>
+                                <th scope="col">Ø Spieler</th>
+                                <th scope="col">Spitze Spieler</th>
+                                <th scope="col">Ø Zuschauer</th>
+                                <th scope="col">Spitze Zuschauer</th>
+                                <th scope="col">Reviews</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var day in Model.Days)
+                            {
+                                <tr>
+                                    <th scope="row">@day.Day.ToString("ddd dd.MM.", german)</th>
+                                    <td>@(day.PlayersAverage is { } pa ? StatsFormat.Number(pa, 0, german) : "–")</td>
+                                    <td>@(day.PlayersPeak is { } pp ? StatsFormat.Number(pp, 0, german) : "–")</td>
+                                    <td>@(day.ViewersAverage is { } va ? StatsFormat.Number(va, 0, german) : "–")</td>
+                                    <td>@(day.ViewersPeak is { } vp ? StatsFormat.Number(vp, 0, german) : "–")</td>
+                                    <td>@(day.Reviews is { } r ? StatsFormat.Number(r, 0, german) : "–")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        }
+    </section>
 
     <section id="test-creators" class="admin-section" aria-labelledby="test-creators-heading">
         <h2 id="test-creators-heading">Test-Creator <span class="example-badge">Test</span></h2>

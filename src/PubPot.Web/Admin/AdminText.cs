@@ -61,6 +61,13 @@ public static class AdminText
     /// <summary>Gespeichert wird UTC, angezeigt deutsche Zeit (auch in Mails an die Angemeldeten).</summary>
     public static DateTimeOffset InBerlin(DateTimeOffset value) => TimeZoneInfo.ConvertTime(value, Berlin);
 
+    /// <summary>Uhrzeit in Berlin (ohne Zeitzone, z. B. Mitternacht eines Tages) als Zeitpunkt.</summary>
+    public static DateTimeOffset FromBerlin(System.DateTime local)
+    {
+        var unspecified = System.DateTime.SpecifyKind(local, DateTimeKind.Unspecified);
+        return new DateTimeOffset(unspecified, Berlin.GetUtcOffset(unspecified));
+    }
+
     public static string Date(DateTimeOffset value) => InBerlin(value).ToString("dd.MM.yyyy", German);
 
     public static string DateTime(DateTimeOffset value) => InBerlin(value).ToString("dd.MM.yyyy HH:mm", German);
