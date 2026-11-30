@@ -32,7 +32,7 @@ done
 
 # Lasttest (E-080): nur die Eingaben des Skripts, ohne Docker und ohne Last. Der Test selbst läuft nur von Hand.
 section "Lasttest-Skript (Eingaben)"
-for args in "smoke" "last --nutzer 50" "spitze --nutzer 1000 --dauer 60m" "last --dauer 90s"; do
+for args in "smoke" "last --nutzer 50" "spitze --nutzer 1000 --dauer 60m" "last --dauer 90s" "last --ohne-grenzen --nutzer 10"; do
   # shellcheck disable=SC2086
   LOADTEST_CHECK_ONLY=1 sh scripts/loadtest.sh $args >/dev/null
 done
