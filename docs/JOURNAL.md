@@ -5,6 +5,12 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-12-02 · Schritt 12.4 – Abnahme Phase 12
+- **Admin-Lauf durch den Nutzer** (5 Nutzer, mit Grenzen): 328 von 328 Prüfungen bestanden, 0 Fehler, 95 % unter 120 ms. Spieleseite rund 75 ms im Median, Katalog und Anmeldungen um 3 ms (E-084).
+- **Öffentliche Seiten** (aus 12.2): bis 1.000 gleichzeitige Nutzer 118 ms, 0 Fehler.
+- **Entscheidung:** nichts optimieren, die Geschwindigkeit reicht. Die Grenze des Admin-Bereichs ist bewusst nicht ausgemessen.
+- **Phase 12 ist fertig.**
+
 ## 2026-11-30 · Schritt 12.3 – Szenario `admin`
 - **`./scripts/loadtest.sh admin`** (E-083): ein Login für alle virtuellen Nutzer, dann Anmeldungen, Katalog und Spieleseite mit Kurve, 30 Tagen Erfolgsmessung und Rechner. Vorgabe 5 Nutzer, Spiel 730.
 - **Passwort** aus `LOADTEST_ADMIN_PASSWORD` oder verdeckt abgefragt, nie in Dateien, Logs oder Ergebnissen.
