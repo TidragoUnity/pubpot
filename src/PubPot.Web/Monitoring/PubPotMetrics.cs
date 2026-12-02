@@ -27,6 +27,7 @@ public sealed class PubPotMetrics
     private readonly Counter<long> _cleanupDeleted;
     private readonly Counter<long> _logins;
     private readonly Counter<long> _developerLogins;
+    private readonly Counter<long> _gameClaims;
     private readonly Counter<long> _steamImports;
     private readonly Counter<long> _steamPolls;
 
@@ -53,6 +54,8 @@ public sealed class PubPotMetrics
             "Logins von Creatorn mit Twitch, nach Ergebnis: success, failed, cancelled.");
         _developerLogins = meter.CreateCounter<long>("pubpot.developer.logins", "{login}",
             "Logins von Entwicklern mit Steam (Schritt 13.1), nach Ergebnis: success, failed, cancelled.");
+        _gameClaims = meter.CreateCounter<long>("pubpot.developer.game_claims", "{event}",
+            "Nachweis von Spielen über die Support-Adresse (Schritt 13.3), nach Ergebnis.");
         _steamImports = meter.CreateCounter<long>("pubpot.steam.imports", "{game}",
             "Importe von Steam, nach Ergebnis: imported, updated, not_found, not_a_game, failed.");
         _steamPolls = meter.CreateCounter<long>("pubpot.steam.polls", "{request}",
@@ -72,6 +75,8 @@ public sealed class PubPotMetrics
     public void Login(LoginResult result) => _logins.Add(1, Result(result));
 
     public void DeveloperLogin(LoginResult result) => _developerLogins.Add(1, Result(result));
+
+    public void GameClaim(GameClaimEvent result) => _gameClaims.Add(1, ClaimResult(result));
 
     public void SteamImport(SteamImportResult result) => _steamImports.Add(1, Result(result));
 
@@ -118,6 +123,11 @@ public sealed class PubPotMetrics
         {
             _logins.Add(0, Result(result));
             _developerLogins.Add(0, Result(result));
+        }
+
+        foreach (var result in Enum.GetValues<GameClaimEvent>())
+        {
+            _gameClaims.Add(0, ClaimResult(result));
         }
 
         foreach (var result in Enum.GetValues<SteamImportResult>())
@@ -171,12 +181,41 @@ public sealed class PubPotMetrics
         _ => "failed",
     });
 
+    private static KeyValuePair<string, object?> ClaimResult(GameClaimEvent result) => new("result", result switch
+    {
+        GameClaimEvent.Sent => "sent",
+        GameClaimEvent.Verified => "verified",
+        GameClaimEvent.WrongCode => "wrong_code",
+        GameClaimEvent.Locked => "locked",
+        GameClaimEvent.Expired => "expired",
+        GameClaimEvent.NoSupportEmail => "no_support_email",
+        GameClaimEvent.NotFound => "not_found",
+        GameClaimEvent.Limited => "limited",
+        GameClaimEvent.AlreadyYours => "already_yours",
+        _ => "steam_failed",
+    });
+
     private static KeyValuePair<string, object?> Result(LoginResult result) => new("result", result switch
     {
         LoginResult.Success => "success",
         LoginResult.Cancelled => "cancelled",
         _ => "failed",
     });
+}
+
+/// <summary>Ergebnisse für <c>pubpot.developer.game_claims</c> (Schritt 13.3).</summary>
+public enum GameClaimEvent
+{
+    Sent,
+    Verified,
+    WrongCode,
+    Locked,
+    Expired,
+    NoSupportEmail,
+    NotFound,
+    Limited,
+    AlreadyYours,
+    SteamFailed,
 }
 
 /// <summary>Feste Werte für das Label <c>type</c> von <c>pubpot.cleanup.deleted</c>.</summary>

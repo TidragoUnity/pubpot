@@ -44,6 +44,9 @@ public sealed record SteamAppDetails(
     string? HeaderImage,
     IReadOnlyList<string> Screenshots);
 
+/// <summary>Typ, Name und Support-Adresse eines Spiels für den Nachweis (Schritt 13.3, E-088).</summary>
+public sealed record SteamSupportInfo(string Type, string Name, string? Email);
+
 public enum SteamLookup
 {
     Found,
@@ -101,6 +104,35 @@ public sealed partial class SteamStoreClient(HttpClient http, IOptions<SteamOpti
             Screenshots: data.TryGetProperty("screenshots", out var shots) && shots.ValueKind == JsonValueKind.Array
                 ? [.. shots.EnumerateArray().Select(s => Text(s, "path_thumbnail")).OfType<string>()]
                 : []));
+    }
+
+    /// <summary>
+    /// Typ, Name und Support-Adresse aus <c>appdetails</c> (Schritt 13.3). Die Adresse trägt der Entwickler selbst in
+    /// Steamworks ein, sie steht öffentlich im Shop. Nur eine gültige Adresse wird zurückgegeben, sonst <c>null</c>.
+    /// </summary>
+    public async Task<(SteamLookup Status, SteamSupportInfo? Info)> GetSupportInfoAsync(long appId, CancellationToken ct)
+    {
+        var id = appId.ToString(CultureInfo.InvariantCulture);
+        using var response = await http.GetAsync($"{options.Value.StoreApiUrl}?appids={id}&filters=basic,support_info&l=english", ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            return (SteamLookup.Failed, null);
+        }
+
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStreamAsync(ct));
+        if (json.RootElement.ValueKind != JsonValueKind.Object
+            || !json.RootElement.TryGetProperty(id, out var app) || app.ValueKind != JsonValueKind.Object
+            || !app.TryGetProperty("success", out var success) || success.ValueKind != JsonValueKind.True
+            || !app.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Object)
+        {
+            return (SteamLookup.NotFound, null);
+        }
+
+        var email = data.TryGetProperty("support_info", out var support) && support.ValueKind == JsonValueKind.Object
+            ? Text(support, "email")
+            : null;
+        var valid = email is { Length: <= 254 } && new Forms.EmailAttribute().IsValid(email);
+        return (SteamLookup.Found, new SteamSupportInfo(Text(data, "type") ?? "", Text(data, "name") ?? id, valid ? email : null));
     }
 
     /// <summary>

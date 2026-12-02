@@ -69,3 +69,60 @@ public sealed class DeveloperEmailConfirmation
 
     public DateTimeOffset ExpiresAt { get; set; }
 }
+
+/// <summary>Wie ein Entwickler nachgewiesen hat, dass ihm ein Spiel gehört (Schritt 13.3, E-088). Als Text gespeichert.</summary>
+public enum GameVerification
+{
+    /// <summary>Weg A: Code an die Support-Adresse aus dem Steam-Shop.</summary>
+    SupportEmail = 1,
+
+    /// <summary>Weg C: Freigabe von Hand im Admin-Bereich (Schritt 13.4).</summary>
+    Manual = 2,
+}
+
+/// <summary>
+/// Ein Spiel, das nachweislich zu einem Entwickler-Konto gehört (Schritt 13.3, E-088). Mehrere Konten pro Spiel sind
+/// erlaubt (Team), jedes weist es selbst nach.
+/// </summary>
+public sealed class DeveloperGame
+{
+    public Guid AccountId { get; set; }
+
+    public long AppId { get; set; }
+
+    public GameVerification Method { get; set; }
+
+    public DateTimeOffset VerifiedAt { get; set; }
+}
+
+/// <summary>
+/// Ein verschickter Code für den Nachweis eines Spiels (Weg A, Schritt 13.3, E-088). Gespeichert ist nur ein Hash des
+/// Codes und die gekürzte Adresse für die Anzeige. Die Zeilen bleiben einen Tag lang stehen, sie zählen für die Limits.
+/// </summary>
+public sealed class DeveloperGameClaim
+{
+    public Guid Id { get; set; } = Guid.CreateVersion7();
+
+    public Guid AccountId { get; set; }
+
+    public long AppId { get; set; }
+
+    /// <summary>Name des Spiels bei Steam zum Zeitpunkt der Anfrage, für die Anzeige.</summary>
+    public required string GameName { get; set; }
+
+    /// <summary>Gekürzte Support-Adresse, z. B. <c>s•••@stardewvalley.net</c>. Die volle Adresse speichern wir nicht.</summary>
+    public required string SentTo { get; set; }
+
+    /// <summary>SHA-256 aus ID und Code (32 Byte).</summary>
+    public required byte[] CodeHash { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset ExpiresAt { get; set; }
+
+    /// <summary>Alle Eingaben, auch die richtige. Nach dem Höchstwert ist der Code gesperrt.</summary>
+    public int Attempts { get; set; }
+
+    /// <summary>Gesetzt, sobald der richtige Code eingegeben wurde. Danach gilt er nicht mehr.</summary>
+    public DateTimeOffset? CompletedAt { get; set; }
+}

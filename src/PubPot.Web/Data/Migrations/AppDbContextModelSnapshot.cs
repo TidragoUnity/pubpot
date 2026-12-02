@@ -182,6 +182,96 @@ namespace PubPot.Web.Data.Migrations
                     b.ToTable("developer_email_confirmations", (string)null);
                 });
 
+            modelBuilder.Entity("PubPot.Web.Data.DeveloperGame", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<long>("AppId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("app_id");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("method");
+
+                    b.Property<DateTimeOffset>("VerifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("verified_at");
+
+                    b.HasKey("AccountId", "AppId")
+                        .HasName("pk_developer_games");
+
+                    b.HasIndex("AppId")
+                        .HasDatabaseName("ix_developer_games_app_id");
+
+                    b.ToTable("developer_games", (string)null);
+                });
+
+            modelBuilder.Entity("PubPot.Web.Data.DeveloperGameClaim", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<long>("AppId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("app_id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<byte[]>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("bytea")
+                        .HasColumnName("code_hash");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("GameName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("game_name");
+
+                    b.Property<string>("SentTo")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("sent_to");
+
+                    b.HasKey("Id")
+                        .HasName("pk_developer_game_claims");
+
+                    b.HasIndex("AccountId", "CreatedAt")
+                        .HasDatabaseName("ix_developer_game_claims_account_id_created_at");
+
+                    b.HasIndex("AppId", "CreatedAt")
+                        .HasDatabaseName("ix_developer_game_claims_app_id_created_at");
+
+                    b.ToTable("developer_game_claims", (string)null);
+                });
+
             modelBuilder.Entity("PubPot.Web.Data.OutboxEmail", b =>
                 {
                     b.Property<Guid>("Id")
@@ -696,6 +786,33 @@ namespace PubPot.Web.Data.Migrations
                         .HasConstraintName("fk_developer_email_confirmations_developer_accounts_account_id");
 
                     b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("PubPot.Web.Data.DeveloperGame", b =>
+                {
+                    b.HasOne("PubPot.Web.Data.DeveloperAccount", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_developer_games_developer_accounts_account_id");
+
+                    b.HasOne("PubPot.Web.Data.SteamGame", null)
+                        .WithMany()
+                        .HasForeignKey("AppId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_developer_games_steam_games_app_id");
+                });
+
+            modelBuilder.Entity("PubPot.Web.Data.DeveloperGameClaim", b =>
+                {
+                    b.HasOne("PubPot.Web.Data.DeveloperAccount", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_developer_game_claims_developer_accounts_account_id");
                 });
 
             modelBuilder.Entity("PubPot.Web.Data.SignupConfirmation", b =>

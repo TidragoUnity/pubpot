@@ -303,6 +303,18 @@
   <data name="Mail.Dev.NotYou" xml:space="preserve">
     <value>Du hast kein Entwickler-Konto bei PubPot angelegt? Dann ignoriere diese E-Mail einfach. Ohne Bestätigung löschen wir die Adresse nach 30 Tagen.</value>
   </data>
+  <data name="Mail.Claim.Subject" xml:space="preserve">
+    <value>PubPot: Bestätigungscode für {0}</value>
+  </data>
+  <data name="Mail.Claim.Hello" xml:space="preserve">
+    <value>Hallo,</value>
+  </data>
+  <data name="Mail.Claim.Intro" xml:space="preserve">
+    <value>jemand möchte das Spiel „{0}“ (Steam-App {1}) mit einem Entwickler-Konto bei PubPot verbinden. Diese Adresse steht im Steam-Shop als Support-Adresse des Spiels. Mit diesem Code bestätigt die Person, dass sie das Postfach lesen kann:</value>
+  </data>
+  <data name="Mail.Claim.Note" xml:space="preserve">
+    <value>Der Code ist {0} Minuten gültig. Hast du das nicht angefordert und kennst niemanden aus deinem Team, der das tut? Dann ignoriere diese E-Mail einfach. Ohne den Code passiert nichts.</value>
+  </data>
   <data name="Mail.Dev.Retention.Subject" xml:space="preserve">
     <value>Dein Entwickler-Konto bei PubPot wird in 30 Tagen gelöscht</value>
   </data>

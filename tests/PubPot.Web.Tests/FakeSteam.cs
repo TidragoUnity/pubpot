@@ -52,7 +52,8 @@ public sealed class FakeSteam : HttpMessageHandler
         int? PriceCents,
         string HeaderImage,
         IReadOnlyList<string> Screenshots,
-        string? NameDe = null);
+        string? NameDe = null,
+        string? SupportEmail = null);
 
     public FakeSteam() => Reset();
 
@@ -67,7 +68,8 @@ public sealed class FakeSteam : HttpMessageHandler
         PlayersDown = false;
         ImagesDown = false;
         Apps[730] = new App("game", "Counter-Strike 2", IsFree: true, PriceCents: null, Header(730), Screens(730, 6));
-        Apps[413150] = new App("game", "Stardew Valley", IsFree: false, PriceCents: 1399, Header(413150), Screens(413150, 3));
+        Apps[413150] = new App("game", "Stardew Valley", IsFree: false, PriceCents: 1399, Header(413150), Screens(413150, 3),
+            SupportEmail: "support@stardew.example");
         Apps[999] = new App("dlc", "Ein Soundtrack", IsFree: false, PriceCents: 499, Header(999), Screens(999, 1));
     }
 
@@ -178,6 +180,8 @@ public sealed class FakeSteam : HttpMessageHandler
                         release_date = new { coming_soon = false, date = german ? "21. Aug. 2012" : "21 Aug, 2012" },
                         recommendations = new { total = reviews ?? 0 },
                         screenshots = app.Screenshots.Select((path, i) => new { id = i, path_thumbnail = path, path_full = path }),
+                        // Wie bei Steam: ohne Adresse ein leerer Text.
+                        support_info = new { url = "", email = app.SupportEmail ?? "" },
                     },
                 },
             }

@@ -1,0 +1,86 @@
+@page
+@model PubPot.Web.Pages.Dev.GamesModel
+@{
+    ViewData["Title"] = L["Page.Title"];
+    ViewData["NoIndex"] = true;
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+    string Date(DateTimeOffset value) => PubPot.Web.Admin.AdminText.InBerlin(value).ToString("d", culture);
+    string Time(DateTimeOffset value) => PubPot.Web.Admin.AdminText.InBerlin(value).ToString("t", culture);
+}
+
+<div class="container page-header">
+    <h1>@L["Heading"]</h1>
+    @if (Model.Notice is { } notice)
+    {
+        <p class="lead" role="status">@L[$"Notice.{notice}"]</p>
+    }
+    <p class="lead">@L["Intro"]</p>
+</div>
+
+<div class="container prose">
+    @if (Model.Open.Count > 0)
+    {
+        <section aria-labelledby="codes-heading">
+            <h2 id="codes-heading">@L["Codes.Heading"]</h2>
+            @foreach (var claim in Model.Open)
+            {
+                <form method="post" asp-page-handler="Verify" class="form">
+                    <input type="hidden" name="ClaimId" value="@claim.Id" />
+                    <div class="field">
+                        <label for="code-@claim.Id">@L["Codes.Label", claim.GameName]</label>
+                        <input id="code-@claim.Id" name="Code" inputmode="numeric" autocomplete="one-time-code" maxlength="9" required
+                               aria-describedby="code-hint-@claim.Id" />
+                        <p id="code-hint-@claim.Id" class="field-hint">@L["Codes.Hint", claim.SentTo, Time(claim.ExpiresAt), claim.AttemptsLeft]</p>
+                    </div>
+                    <button type="submit" class="btn btn-primary">@L["Codes.Button"]</button>
+                </form>
+            }
+        </section>
+    }
+
+    <section aria-labelledby="owned-heading">
+        <h2 id="owned-heading">@L["Owned.Heading"]</h2>
+        @if (Model.Owned.Count == 0)
+        {
+            <p>@L["Owned.None"]</p>
+        }
+        else
+        {
+            <ul class="owned-games">
+                @foreach (var game in Model.Owned)
+                {
+                    <li>
+                        <a href="@game.StoreUrl" rel="noopener noreferrer">@game.Name</a>
+                        @(" ")
+                        @L[$"Owned.Method.{game.Method}", Date(game.VerifiedAt)]
+                        <form method="post" asp-page-handler="Remove" class="inline-form">
+                            <input type="hidden" name="AppId" value="@game.AppId" />
+                            <button type="submit" class="btn btn-secondary btn-small">@L["Owned.Remove"]</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section aria-labelledby="add-heading">
+        <h2 id="add-heading">@L["Add.Heading"]</h2>
+        <p>@L["Add.Intro"]</p>
+        <form method="post" asp-page-handler="Start" class="form">
+            <div class="field">
+                <label for="GameInput">@L["Add.Label"]</label>
+                <input id="GameInput" name="GameInput" value="@Model.GameInput" maxlength="200" required
+                       aria-describedby="game-hint@(Model.InputInvalid ? " game-error" : "")"
+                       aria-invalid="@(Model.InputInvalid ? "true" : null)" />
+                <p id="game-hint" class="field-hint">@L["Add.Hint"]</p>
+                @if (Model.InputInvalid)
+                {
+                    <p id="game-error" class="field-error" role="alert">@L["Add.Invalid"]</p>
+                }
+            </div>
+            <button type="submit" class="btn btn-primary">@L["Add.Button"]</button>
+        </form>
+    </section>
+
+    <p><a asp-page="/Dev/Index" asp-route-culture="@Lang.Code">@L["Back"]</a></p>
+</div>

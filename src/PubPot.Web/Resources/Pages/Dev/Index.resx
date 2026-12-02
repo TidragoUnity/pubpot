@@ -126,4 +126,13 @@
   <data name="Notice.Deleted" xml:space="preserve">
     <value>Dein Konto ist gelöscht.</value>
   </data>
+  <data name="Games.Heading" xml:space="preserve">
+    <value>Meine Spiele</value>
+  </data>
+  <data name="Games.None" xml:space="preserve">
+    <value>Noch keine nachgewiesenen Spiele. Weise nach, dass dir ein Spiel gehört, um später Steam-Keys für Creator zu hinterlegen.</value>
+  </data>
+  <data name="Games.Manage" xml:space="preserve">
+    <value>Spiele verwalten</value>
+  </data>
 </root>

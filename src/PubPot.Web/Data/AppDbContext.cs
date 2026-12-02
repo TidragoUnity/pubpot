@@ -45,6 +45,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     public DbSet<DeveloperEmailConfirmation> DeveloperEmailConfirmations => Set<DeveloperEmailConfirmation>();
 
+    /// <summary>Nachgewiesene Spiele und verschickte Codes (Schritt 13.3, E-088).</summary>
+    public DbSet<DeveloperGame> DeveloperGames => Set<DeveloperGame>();
+
+    public DbSet<DeveloperGameClaim> DeveloperGameClaims => Set<DeveloperGameClaim>();
+
     /// <summary>
     /// Schlüssel von ASP.NET Data Protection (Antiforgery, Formular-Zeitstempel, später Admin-Login).
     /// In der Datenbank statt im Container, damit sie Neustarts und Deploys überleben.
@@ -198,6 +203,30 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.Property(c => c.Email).HasMaxLength(254);
             e.Property(c => c.TokenHash).HasMaxLength(32);
             e.HasIndex(c => c.TokenHash).IsUnique();
+        });
+
+        // Nachgewiesene Spiele (Schritt 13.3, E-088): ein Spiel höchstens einmal pro Konto. Löschen des Kontos oder des
+        // Spiels im Admin-Bereich löscht die Zuordnung mit.
+        modelBuilder.Entity<DeveloperGame>(e =>
+        {
+            e.ToTable("developer_games");
+            e.HasKey(g => new { g.AccountId, g.AppId });
+            e.Property(g => g.Method).HasConversion<string>().HasMaxLength(20);
+            e.HasOne<DeveloperAccount>().WithMany().HasForeignKey(g => g.AccountId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<SteamGame>().WithMany().HasForeignKey(g => g.AppId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Verschickte Codes. Kein Fremdschlüssel aufs Spiel: Es wird erst mit dem richtigen Code in den Katalog geladen.
+        modelBuilder.Entity<DeveloperGameClaim>(e =>
+        {
+            e.ToTable("developer_game_claims");
+            e.Property(c => c.GameName).HasMaxLength(200);
+            e.Property(c => c.SentTo).HasMaxLength(254);
+            e.Property(c => c.CodeHash).HasMaxLength(32);
+            e.HasOne<DeveloperAccount>().WithMany().HasForeignKey(c => c.AccountId).OnDelete(DeleteBehavior.Cascade);
+            // Für die Limits: Codes pro Spiel und pro Konto in den letzten 24 Stunden.
+            e.HasIndex(c => new { c.AppId, c.CreatedAt });
+            e.HasIndex(c => new { c.AccountId, c.CreatedAt });
         });
     }
 }

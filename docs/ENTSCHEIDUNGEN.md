@@ -379,6 +379,19 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-088 · Spiel nachweisen über die Support-Adresse (13.3)
+**Entscheidungen:**
+- **Eine Abfrage bei Steam:** `appdetails?filters=basic,support_info` liefert Typ, Name und Support-Adresse (geprüft am 02.12. mit Stardew Valley). Nur eine gültige Adresse zählt, sonst heißt es „keine Support-Adresse“.
+- **Das Spiel kommt erst mit dem richtigen Code in den Katalog:** Bis dahin speichert PubPot nur die Anfrage. So kann niemand mit einem Steam-Login beliebige Spiele in den Katalog laden.
+- **Code mit 8 Ziffern**, 30 Minuten gültig, 5 Eingaben (die richtige mitgezählt). Gespeichert ist nur SHA-256 aus ID und Code. Verglichen wird in konstanter Zeit.
+- **Erst einen Versuch verbrauchen, dann vergleichen:** Der Zähler steigt in der Datenbank nur, solange er unter dem Höchstwert liegt (eine Anweisung). Viele gleichzeitige Anfragen bringen deshalb nicht mehr als 5 Versuche. Ist der Code richtig, aber Steam beim Laden des Spiels nicht erreichbar, gibt es den Versuch zurück.
+- **Limits gegen Mail-Fluten an fremde Postfächer:** höchstens 3 Codes pro Spiel in 24 Stunden über alle Konten und 10 pro Konto. Ein neuer Code ersetzt den offenen für dasselbe Spiel. Nachteil: Jemand könnte die 3 Codes eines Spiels für einen Tag aufbrauchen. Dann hilft Weg C (13.4).
+- **Die Mail ist zweisprachig und nennt nur Spiel, App-ID und Code,** keinen Namen und kein Steam-Konto der anfragenden Person. Wer das Postfach liest, muss sie nicht kennen, um zu entscheiden, ob er den Code weitergibt.
+- **Die Support-Adresse speichern wir nur gekürzt** (`s•••@stardewvalley.net`) für die Anzeige. Die volle Adresse steht nur in der Mail im Mail-Ausgang, die nach 7 Tagen gelöscht wird.
+- **Codes werden nach 2 Tagen gelöscht** (im Aufräum-Dienst). Einen Tag lang zählen sie für die Limits.
+- **Löscht der Admin ein Spiel aus dem Katalog, verschwindet auch die Zuordnung** (ON DELETE CASCADE). Der Entwickler weist es dann neu nach.
+- **Eigener Zähler `pubpot.developer.game_claims`** nach Ergebnis (`sent`, `verified`, `wrong_code`, `locked`, `expired`, `no_support_email`, `not_found`, `limited`, `already_yours`, `steam_failed`).
+
 ## E-087 · Entwickler-Konto und Entwickler-Bereich (13.2)
 **Entscheidungen:**
 - **Eigene Tabelle `developer_accounts`, nicht die Anmeldungen (`signups`):** Anmeldungen sind Akquise-Kontakte mit Einwilligungstext und Status im Admin-Bereich. Ein Konto gehört zu einem Steam-Login und wird nur über die Steam-ID gefunden. Ein Steam-Konto hat höchstens ein Entwickler-Konto (eindeutiger Index).

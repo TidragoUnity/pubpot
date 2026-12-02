@@ -147,6 +147,10 @@ builder.Services.AddScoped<SignupRetention>();
 // Entwickler-Konten: anlegen, bestätigen, löschen, Aufbewahrungsfrist (Schritt 13.2, E-087).
 builder.Services.AddScoped<DeveloperAccounts>();
 builder.Services.AddScoped<DeveloperRetention>();
+// Spiel nachweisen über die Support-Adresse aus dem Steam-Shop (Schritt 13.3, E-088).
+builder.Services.AddOptions<GameClaimOptions>().Bind(builder.Configuration.GetSection(GameClaimOptions.SectionName))
+    .Validate(GameClaimOptions.IsValid, "GameClaims: Zeiten und Limits müssen positiv sein.").ValidateOnStart();
+builder.Services.AddScoped<GameClaims>();
 if (builder.Configuration.GetValue("Cleanup:Enabled", defaultValue: true))
 {
     builder.Services.AddHostedService<DataCleanupService>();

@@ -126,4 +126,13 @@
   <data name="Notice.Deleted" xml:space="preserve">
     <value>Your account has been deleted.</value>
   </data>
+  <data name="Games.Heading" xml:space="preserve">
+    <value>My games</value>
+  </data>
+  <data name="Games.None" xml:space="preserve">
+    <value>No verified games yet. Prove that a game is yours so you can add Steam keys for creators later.</value>
+  </data>
+  <data name="Games.Manage" xml:space="preserve">
+    <value>Manage games</value>
+  </data>
 </root>

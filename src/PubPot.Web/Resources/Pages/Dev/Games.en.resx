@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Page.Title" xml:space="preserve">
+    <value>My games</value>
+  </data>
+  <data name="Heading" xml:space="preserve">
+    <value>My games</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Here you prove that a game is yours. Only then will you be able to add Steam keys for creators later.</value>
+  </data>
+  <data name="Codes.Heading" xml:space="preserve">
+    <value>Enter your code</value>
+  </data>
+  <data name="Codes.Label" xml:space="preserve">
+    <value>Code for {0}</value>
+  </data>
+  <data name="Codes.Hint" xml:space="preserve">
+    <value>Sent to {0}. Valid until {1}, {2} attempts left.</value>
+  </data>
+  <data name="Codes.Button" xml:space="preserve">
+    <value>Check code</value>
+  </data>
+  <data name="Owned.Heading" xml:space="preserve">
+    <value>Verified games</value>
+  </data>
+  <data name="Owned.None" xml:space="preserve">
+    <value>None yet. Add your first game below.</value>
+  </data>
+  <data name="Owned.Method.SupportEmail" xml:space="preserve">
+    <value>(verified on {0} via the support address)</value>
+  </data>
+  <data name="Owned.Method.Manual" xml:space="preserve">
+    <value>(approved on {0} by PubPot)</value>
+  </data>
+  <data name="Owned.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Add.Heading" xml:space="preserve">
+    <value>Add a game</value>
+  </data>
+  <data name="Add.Intro" xml:space="preserve">
+    <value>We send a code to the support address shown for your game in the Steam store. You enter it yourself in Steamworks. Only someone who reads this mailbox can enter the code.</value>
+  </data>
+  <data name="Add.Label" xml:space="preserve">
+    <value>App ID or link to the Steam store</value>
+  </data>
+  <data name="Add.Hint" xml:space="preserve">
+    <value>For example 413150 or https://store.steampowered.com/app/413150/</value>
+  </data>
+  <data name="Add.Invalid" xml:space="preserve">
+    <value>Please enter an app ID (digits only) or a link to the Steam store.</value>
+  </data>
+  <data name="Add.Button" xml:space="preserve">
+    <value>Request code</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Back to the developer area</value>
+  </data>
+  <data name="Notice.sent" xml:space="preserve">
+    <value>We sent a code to the game's support address. Please enter it below.</value>
+  </data>
+  <data name="Notice.already" xml:space="preserve">
+    <value>This game already belongs to your account.</value>
+  </data>
+  <data name="Notice.notfound" xml:space="preserve">
+    <value>We could not find this game on Steam. Please check the app ID.</value>
+  </data>
+  <data name="Notice.notagame" xml:space="preserve">
+    <value>On Steam this is not a game, for example a DLC or a soundtrack.</value>
+  </data>
+  <data name="Notice.noemail" xml:space="preserve">
+    <value>The Steam store lists no support address for this game. Add one in Steamworks and then try again.</value>
+  </data>
+  <data name="Notice.limit" xml:space="preserve">
+    <value>Enough codes have been sent today. Please try again tomorrow.</value>
+  </data>
+  <data name="Notice.steam" xml:space="preserve">
+    <value>Steam cannot be reached right now. Please try again shortly.</value>
+  </data>
+  <data name="Notice.verified" xml:space="preserve">
+    <value>Done: the game now belongs to your account.</value>
+  </data>
+  <data name="Notice.wrong" xml:space="preserve">
+    <value>The code is not correct. Please check it again.</value>
+  </data>
+  <data name="Notice.locked" xml:space="preserve">
+    <value>Too many wrong attempts. Please request a new code.</value>
+  </data>
+  <data name="Notice.expired" xml:space="preserve">
+    <value>The code has expired. Please request a new one.</value>
+  </data>
+  <data name="Notice.gone" xml:space="preserve">
+    <value>This code is no longer valid. Please request a new one.</value>
+  </data>
+  <data name="Notice.removed" xml:space="preserve">
+    <value>The game is no longer linked to your account.</value>
+  </data>
+</root>
