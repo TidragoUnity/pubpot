@@ -265,6 +265,59 @@ Ziel: Du startest mit einem Befehl einen Lasttest gegen deinen lokalen Stack und
 - Jeder Schritt ist ein eigener Branch und PR. `check.sh` prüft die Skripte (Syntax) und die Eingaben von `loadtest.sh` ohne Docker. Ein anderes Ziel als den eigenen Stack kann man gar nicht angeben, auch eine Option wie `--ziel` lehnt das Skript ab.
 - Während eines Tests kann der Alarm „Fehlerquote hoch“ auslösen. Lokal landet die Mail in Mailpit, das ist gewollt und zeigt, dass der Alarm funktioniert.
 
+## Phase 13 – Entwickler-Konto mit Steam-Login ⬜
+**Kommt vor Phase 9**, wie die Phasen 10 bis 12. Erste von drei Phasen für den Key-Vault (I-03, E-085): 13 Entwickler-Konto, 14 Creator nehmen an Spielen teil, 15 Key-Vault.
+
+Ziel: Entwickler melden sich mit ihrem Steam-Konto an, hinterlegen eine bestätigte E-Mail-Adresse und weisen nach, dass ein Spiel ihnen gehört. Erst dann dürfen sie später für dieses Spiel Keys hochladen (Phase 15).
+
+**So funktioniert es (F-042, F-043):**
+- **„Mit Steam anmelden“** (F-042) über OpenID 2.0, das Verfahren, das Steam dafür anbietet. Paket `AspNet.Security.OpenId.Steam` (Open-Source-Projekt aspnet-contrib).
+  - PubPot sieht **nie ein Passwort**. Steam bestätigt nur „das ist das Konto 7656119…“, und PubPot prüft diese Bestätigung direkt bei Steam.
+  - **Keine Steam-App und kein Secret nötig:** Anders als bei Twitch muss man nichts registrieren. Den Steam-Web-API-Schlüssel (für den Anzeigenamen) brauchen wir nicht, den Namen trägt der Entwickler selbst ein.
+  - Eigenes Cookie für Entwickler, getrennt vom Creator- und vom Admin-Login. Wer Creator und Entwickler ist, hat zwei getrennte Sitzungen.
+- **E-Mail selbst eintragen und bestätigen:** Steam liefert keine Adresse. Für Nachrichten (neue Anfragen, Vorrat fast leer) trägt der Entwickler sie ein und bestätigt sie per Double-Opt-in wie bei der Anmeldung.
+- **Nachweis, dass das Spiel ihm gehört** (F-043):
+  - **Weg A, Code an die Support-Adresse:** Im Steam-Shop steht zu jedem Spiel eine Support-Adresse, die der Entwickler selbst in Steamworks einträgt. Sie kommt öffentlich aus `appdetails` (`support_info.email`, geprüft am 02.12. mit Stardew Valley und Balatro). PubPot schickt einen Code dorthin, der Entwickler gibt ihn ein. Angezeigt wird die Adresse nur gekürzt (`s•••@stardewvalley.net`).
+  - **Weg B, Freigabe von Hand:** Hat das Spiel keine Support-Adresse oder kommt der Entwickler an das Postfach nicht heran, stellt er einen Antrag mit kurzer Begründung. Du prüfst und gibst im Admin-Bereich frei oder lehnst ab.
+  - Mehrere Entwickler pro Spiel sind erlaubt (Team), jeder weist es selbst nach.
+- **Schutz vor Missbrauch:** Weg A schickt Mails an fremde Adressen. Deshalb gibt es Limits, z. B. höchstens 3 Codes pro Spiel und Tag und 10 pro Konto und Tag. Ein Code gilt 30 Minuten und erlaubt 5 Versuche. Die Mail ist zweisprachig und erklärt, dass man sie ignorieren kann, wenn man nichts angefordert hat. Lokal landen alle Mails in Mailpit, nie bei einem echten Support-Postfach.
+- **Datenschutz:** Wir speichern die Steam-ID, den eingetragenen Namen und die E-Mail-Adresse. Wie bei den Creatorn gibt es Auskunft und Löschung selbst im Entwickler-Bereich, dazu die Aufbewahrungsfrist (E-023). Datenschutzerklärung als Platzhalter ergänzen (anwaltlich prüfen lassen).
+
+| # | Schritt | Status |
+|---|---|---|
+| 13.1 | **Steam-Login, die Technik:** OpenID mit Steam (`/signin-steam`), eigenes Cookie `__Host-pubpot-dev`, Abmelden. Schalter `SteamLogin:Enabled`, ohne ihn ist der Knopf ausgeblendet. Nur die Steam-ID wird übernommen, sie muss die Form `https://steamcommunity.com/openid/id/<17 Ziffern>` haben. Messwerte (Logins nach Ergebnis), keine Steam-ID im Log. **Tests mit einem nachgebauten Steam:** gültige Anmeldung, von Steam abgelehnte Bestätigung, fremder Server in der ID, falsche Rücksprungadresse | ⬜ |
+| 13.2 | **Entwickler-Konto und Entwickler-Bereich:** Tabelle für Konten (Steam-ID eindeutig, Name, E-Mail, bestätigt am, letzte Aktivität), Migration Nr. 10. Seite `/dev`: beim ersten Login Name und E-Mail eintragen, Bestätigungsmail, danach die eigenen Daten sehen und ändern, als Datei herunterladen und alles löschen. Aufbewahrungsfrist wie bei Anmeldungen. Im Admin-Bereich eine Liste „Entwickler“. Texte DE und EN. Datenschutzerklärung ergänzt (Platzhalter) | ⬜ |
+| 13.3 | **Spiel nachweisen, Weg A:** Im Entwickler-Bereich App-ID oder Steam-Link eingeben. PubPot lädt das Spiel (vorhandener Steam-Import), liest die Support-Adresse und schickt einen Code dorthin. Code eingeben, das Spiel steht unter „Meine Spiele“. Tabelle für die Zuordnung (Konto, Spiel, Weg, bestätigt am), Migration Nr. 11. Limits wie oben, Codes nur als Hash gespeichert. Messwerte nach Ergebnis | ⬜ |
+| 13.4 | **Spiel nachweisen, Weg B, und Verwaltung:** Antrag von Hand mit Begründung, Hinweis an das Team (wie bei Anmeldungen, ohne persönliche Daten). Admin-Seite: Anträge annehmen oder ablehnen, Zuordnungen ansehen und entziehen. Der Entwickler bekommt jeweils eine Mail | ⬜ |
+| 13.5 | **Abnahme:** Du meldest dich lokal mit deinem echten Steam-Konto an, bestätigst die E-Mail (Mailpit), weist ein Spiel über Weg A nach (die Mail an die Support-Adresse landet in Mailpit) und eines über Weg B. Danach Konto löschen. Smoke-Test ergänzt | ⬜ |
+
+**Was für alle Schritte gilt**
+- Jeder Schritt ist ein eigener Branch und PR (F-019). Die CI ruft Steam nicht auf, die Tests laufen mit nachgebauten Antworten.
+- Neue Zähler starten mit 0 (E-059). Neue Texte stehen in `.resx`, Deutsch und Englisch. Keine Steam-IDs, E-Mail-Adressen oder Codes im Log.
+
+## Phase 14 – Creator nehmen an Spielen teil ⬜
+**Grob geplant**, wird vor dem Start verfeinert (E-085).
+
+Ziel: Der echte Ablauf statt zugeschalteter Test-Creator. Ein Entwickler gibt sein nachgewiesenes Spiel für Creator frei. Creator mit Twitch-Login sehen die freigegebenen Spiele und machen mit. Der Entwickler sieht, wer dabei ist.
+- Freigabe pro Spiel durch den Entwickler (Zeitraum und Anteil kommen aus der bisherigen Planung, I-01 und I-04).
+- „Mitmachen“ und „Aussteigen“ für Creator in „Mein Bereich“.
+- Teilnehmerliste im Entwickler-Bereich, im Admin-Bereich weiterhin alles.
+- Offen für die Feinplanung: Was sehen Creator ohne Login? Gibt es ein Limit an Teilnehmern? Wie spielen echte Teilnehmer und Test-Creator im Rechner zusammen?
+
+## Phase 15 – Key-Vault ⬜
+**Grob geplant**, wird vor dem Start verfeinert (I-03, E-085).
+
+Ziel: Entwickler laden Steam-Keys für ihr Spiel hoch, PubPot gibt jedem teilnehmenden Creator einen davon.
+- **Import:** Keys hineinkopieren, Format `XXXXX-XXXXX-XXXXX` prüfen, Doppelte erkennen (auch gegenüber vorhandenen), danach eine Zusammenfassung („120 neu, 3 doppelt, 2 ungültig“). Ein Vault pro Spiel, DLC-Keys getrennt.
+- **Zustände:** frei, vergeben (an wen, wann), zurückgezogen. „Eingelöst“ verfolgen wir nicht (F-044): PubPot kann nicht sehen, ob ein Key bei Steam eingelöst wurde.
+- **Vergabe:** pro Spiel einstellbar, automatisch beim Mitmachen oder von Hand (der Entwickler bekommt eine Nachricht und eine Liste offener Anfragen, der Creator sieht „wartet auf Freigabe“). Höchstens ein Key pro Creator und Spiel. Steigt ein Creator vor dem Abholen aus, geht der Key zurück. Unvergebene Keys kann der Entwickler zurückziehen.
+- **Vorrat:** Warnung bei wenigen Keys, bei leerem Vorrat eine Warteliste, die neue Keys automatisch bedienen.
+- **Creator-Seite:** Key in „Mein Bereich“ mit Kopieren-Knopf. Mails enthalten nur einen Link, nie den Key.
+- **Export:** alle, nur vergebene oder nur freie Keys als CSV (Key, Status, vergeben an, Datum), gegen CSV-Injection gesichert. Vorher frische Anmeldung bei Steam.
+- **Sicherheit:** Keys verschlüsselt gespeichert, nie in Logs oder Metriken, in Listen gekürzt (`•••••-•••••-7K2PQ`). Jedes Anzeigen, jede Vergabe und jeder Export wird protokolliert.
+- **Löscht ein Creator sein Konto** (F-045): Der Key bleibt als „vergeben“ stehen, nur die Verbindung zum Creator wird gelöscht („gelöschtes Konto“). Der Entwickler bekommt eine Mail mit dem Namen des Creators und den letzten Zeichen des Keys. So wird der Key nie doppelt vergeben, und PubPot hält keine personenbezogenen Daten mehr.
+- **Regeln von Steam** (geprüft am 02.12.): Keys sind kostenlos, bis 5.000 pro Spiel ohne Einzelprüfung. Keys an Creator zur Werbung sind ausdrücklich vorgesehen. Verlosungen über 100 Keys nur mit vergleichbarem Angebot auf Steam, darauf weist die Seite hin.
+
 ## Phase 9 – VPS und CD: Staging, dann Production ⏸️
 **Blockiert:** wartet, bis du den Umzug in die Cloud startest (F-022 bis F-025, F-027 zurückgestellt, E-060). Spätestens Anfang Januar 2027 beginnen, damit Production vor dem Next Fest sicher läuft.
 

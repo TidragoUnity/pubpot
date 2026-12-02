@@ -292,6 +292,26 @@ Fragen für die VPS-Phase (Phase 9, bis E-061 „Phase 8“). Sie ersetzen F-008
 **Vorschlag:** Ja, 30 Sekunden im Smoke-Test.
 **Antwort (30.11.):** Nein, nur von Hand. → E-080
 
+### F-042 · Login für Entwickler? · beantwortet
+**Wichtig ab:** Schritt 13.1.
+**Optionen:** E-Mail mit Passwort, Link per Mail ohne Passwort oder „Mit Steam anmelden“.
+**Antwort (02.12.):** Mit Steam anmelden, weil PubPot dann nie ein Passwort sieht. → E-085
+
+### F-043 · Wie weist ein Entwickler nach, dass ihm ein Spiel gehört? · beantwortet
+**Wichtig ab:** Schritt 13.3.
+**Vorschlag:** Code an die Support-Adresse aus dem Steam-Shop (A), sonst Freigabe von Hand durch den Admin (C). Verworfen: Code in einer öffentlichen Steam-Ankündigung (B), sicher, aber umständlich und für alle sichtbar.
+**Antwort (02.12.):** Ja, A und sonst C. → E-085
+
+### F-044 · Soll der Vault „eingelöst“ verfolgen? · beantwortet
+**Wichtig ab:** Phase 15.
+**Kontext:** PubPot kann nicht sehen, ob ein Key bei Steam eingelöst wurde. Möglich wäre nur, dass Creator oder Entwickler es von Hand markieren.
+**Antwort (02.12.):** Nein, nur „vergeben“. → E-085
+
+### F-045 · Was passiert mit dem Key, wenn ein Creator sein Konto löscht? · beantwortet
+**Wichtig ab:** Phase 15.
+**Vorschlag:** Key bleibt als „vergeben“ stehen, nur die Verbindung zum Creator wird gelöscht. Der Entwickler bekommt eine Mail mit dem Namen und den letzten Zeichen des Keys. Den Key ganz zu löschen hieße, dass er nach einem erneuten Hochladen wieder als frei gälte.
+**Antwort (02.12.):** Ja. → E-085
+
 ### F-036 · Wo steht der Reichweiten-Rechner? · beantwortet
 **Wichtig ab:** Schritt 11.3.
 **Vorschlag:** Erst nur im Admin-Bereich, weil die Schätzung zuerst geprüft werden muss.

@@ -5,6 +5,11 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-12-02 · Phasen 13 bis 15 geplant: Entwickler-Konto, Teilnahme, Key-Vault
+- **I-03 besprochen:** Steam-Keys sind kostenlos, bis 5.000 pro Spiel ohne Einzelprüfung. Externe Verkäufe begrenzt Valve, Bewertungen aus Keys zählen nicht.
+- **Entscheidungen F-042 bis F-045** (E-085): Login für Entwickler mit Steam, Nachweis des Spiels per Code an die Support-Adresse aus dem Steam-Shop oder von Hand, nur „vergeben“ statt „eingelöst“, beim Löschen eines Creators bleibt der Key vergeben.
+- **Phase 13 fein geplant**, 14 und 15 grob. Alles vor dem VPS (Phase 9).
+
 ## 2026-12-02 · Schritt 12.4 – Abnahme Phase 12
 - **Admin-Lauf durch den Nutzer** (5 Nutzer, mit Grenzen): 328 von 328 Prüfungen bestanden, 0 Fehler, 95 % unter 120 ms. Spieleseite rund 75 ms im Median, Katalog und Anmeldungen um 3 ms (E-084).
 - **Öffentliche Seiten** (aus 12.2): bis 1.000 gleichzeitige Nutzer 118 ms, 0 Fehler.
