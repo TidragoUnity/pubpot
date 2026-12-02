@@ -144,6 +144,9 @@ builder.Services.AddScoped<DataCleanup>();
 builder.Services.AddScoped<SignupDeletion>();
 // Bestätigte Anmeldungen: Warnmail nach 12 Monaten ohne Aktivität, Löschen 30 Tage später (E-023, E-031).
 builder.Services.AddScoped<SignupRetention>();
+// Entwickler-Konten: anlegen, bestätigen, löschen, Aufbewahrungsfrist (Schritt 13.2, E-087).
+builder.Services.AddScoped<DeveloperAccounts>();
+builder.Services.AddScoped<DeveloperRetention>();
 if (builder.Configuration.GetValue("Cleanup:Enabled", defaultValue: true))
 {
     builder.Services.AddHostedService<DataCleanupService>();

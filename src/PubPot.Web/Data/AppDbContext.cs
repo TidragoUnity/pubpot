@@ -40,6 +40,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     public DbSet<SteamReviewCount> SteamReviewCounts => Set<SteamReviewCount>();
 
+    /// <summary>Konten von Entwicklern mit Steam-Login (Schritt 13.2, E-087).</summary>
+    public DbSet<DeveloperAccount> DeveloperAccounts => Set<DeveloperAccount>();
+
+    public DbSet<DeveloperEmailConfirmation> DeveloperEmailConfirmations => Set<DeveloperEmailConfirmation>();
+
     /// <summary>
     /// Schlüssel von ASP.NET Data Protection (Antiforgery, Formular-Zeitstempel, später Admin-Login).
     /// In der Datenbank statt im Container, damit sie Neustarts und Deploys überleben.
@@ -169,6 +174,30 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.ToTable("steam_review_counts");
             e.HasKey(r => new { r.AppId, r.Day });
             e.HasOne<SteamGame>().WithMany().HasForeignKey(r => r.AppId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Entwickler-Konten (Schritt 13.2, E-087). Ein Steam-Konto höchstens einmal.
+        modelBuilder.Entity<DeveloperAccount>(e =>
+        {
+            e.ToTable("developer_accounts");
+            e.Property(a => a.SteamId).HasMaxLength(17);
+            e.HasIndex(a => a.SteamId).IsUnique();
+            e.Property(a => a.Name).HasMaxLength(100);
+            e.Property(a => a.Email).HasMaxLength(254);
+            e.Property(a => a.Language).HasMaxLength(5);
+            // Für den Aufräum-Job: lange nicht da, gewarnt oder nie bestätigt.
+            e.HasIndex(a => a.LastActivityAt);
+            e.HasIndex(a => a.RetentionWarningSentAt);
+            e.Ignore(a => a.IsEmailConfirmed);
+        });
+
+        modelBuilder.Entity<DeveloperEmailConfirmation>(e =>
+        {
+            e.ToTable("developer_email_confirmations");
+            e.HasOne(c => c.Account).WithMany().HasForeignKey(c => c.AccountId).OnDelete(DeleteBehavior.Cascade);
+            e.Property(c => c.Email).HasMaxLength(254);
+            e.Property(c => c.TokenHash).HasMaxLength(32);
+            e.HasIndex(c => c.TokenHash).IsUnique();
         });
     }
 }

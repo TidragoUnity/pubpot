@@ -358,6 +358,12 @@ Steam schickt den Browser an die Adresse zurück, über die der Login gestartet 
 Was die App von Steam bekommt: nur die Steam-ID (SteamID64). Sie steht im Login-Cookie `__Host-pubpot-dev`, getrennt
 von den Cookies für Admin und Creator. Ein Passwort sieht PubPot nie.
 
+Im Entwickler-Bereich legt der Entwickler ein Konto mit Name und E-Mail-Adresse an (E-087). Die Adresse gilt erst nach
+dem Klick auf den Link in der Mail (`/de/dev/confirm`), bis dahin bleibt eine bisherige gültig. Er sieht seine Angaben,
+lädt sie als Datei herunter und löscht das Konto selbst. Im Admin-Bereich stehen alle Konten unter `/admin/developers`.
+Aufbewahrung: Ohne bestätigte Adresse wird ein Konto 30 Tage nach dem letzten Besuch gelöscht. Nach 12 Monaten ohne
+Besuch kommt eine Warnmail, 30 Tage später wird gelöscht, außer der Entwickler meldet sich vorher an.
+
 ### Spiele von Steam (Katalog-Entwurf, nur Admin)
 
 Unter `/admin/games` lädt der Admin Spiele aus dem Steam-Shop: App-ID oder Steam-Link eingeben, höchstens 10 auf

@@ -187,9 +187,11 @@ public static class CleanupType
     public const string SentMails = "sent_mails";
     public const string FailedMails = "failed_mails";
     public const string InactiveSignups = "inactive_signups";
+    public const string UnconfirmedDevelopers = "unconfirmed_developers";
+    public const string InactiveDevelopers = "inactive_developers";
 
     public static readonly IReadOnlyList<string> All =
-        [UnconfirmedSignups, ExpiredLinks, SentMails, FailedMails, InactiveSignups];
+        [UnconfirmedSignups, ExpiredLinks, SentMails, FailedMails, InactiveSignups, UnconfirmedDevelopers, InactiveDevelopers];
 }
 
 /// <summary>Ruft <see cref="PubPotMetrics.Initialize"/> auf, sobald die App gestartet ist (E-059).</summary>

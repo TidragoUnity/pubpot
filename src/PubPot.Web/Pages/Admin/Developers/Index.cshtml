@@ -1,0 +1,62 @@
+@page
+@model PubPot.Web.Pages.Admin.Developers.IndexModel
+@using PubPot.Web.Admin
+@{
+    ViewData["Title"] = "Entwickler";
+}
+
+<div class="container admin-page">
+    <h1>Entwickler</h1>
+    <p>Konten von Entwicklern, die sich mit Steam angemeldet haben. Die Anmeldungen über das Formular stehen unter „Anmeldungen“.</p>
+
+    <p class="admin-count" role="status">@(Model.Rows.Count == 1 ? "1 Konto" : $"{Model.Rows.Count} Konten")</p>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <p>Noch keine Entwickler-Konten.</p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="admin-table">
+                <caption class="visually-hidden">Entwickler-Konten, neueste zuerst</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Angelegt</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Steam-Konto</th>
+                        <th scope="col">Sprache</th>
+                        <th scope="col">E-Mail bestätigt</th>
+                        <th scope="col">Zuletzt da</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td>@AdminText.Date(row.CreatedAt)</td>
+                            <td>
+                                <span class="admin-table__name">@row.Name</span>
+                                <span class="admin-table__email">@(row.Email ?? "keine bestätigte Adresse")</span>
+                                @if (row.PendingEmail is { } pending)
+                                {
+                                    <span class="admin-table__email">wartet: @pending</span>
+                                }
+                            </td>
+                            <td><a href="@row.ProfileUrl" rel="noopener noreferrer">@row.SteamId</a></td>
+                            <td>@row.Language.ToUpperInvariant()</td>
+                            <td>@(row.EmailConfirmedAt is { } confirmed ? AdminText.Date(confirmed) : "nein")</td>
+                            <td>
+                                @AdminText.Date(row.LastActivityAt)
+                                @if (row.RetentionWarningSentAt is { } warned)
+                                {
+                                    <span class="status status--declined">gewarnt @AdminText.Date(warned)</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

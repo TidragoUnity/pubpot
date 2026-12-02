@@ -30,26 +30,80 @@
   <data name="SignedIn" xml:space="preserve">
     <value>Angemeldet mit dem Steam-Konto {0}.</value>
   </data>
+  <data name="SignedInAs" xml:space="preserve">
+    <value>Angemeldet als {0}.</value>
+  </data>
   <data name="Account.Heading" xml:space="preserve">
-    <value>Dein Steam-Konto</value>
+    <value>Dein Konto</value>
+  </data>
+  <data name="Field.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Field.Email" xml:space="preserve">
+    <value>E-Mail-Adresse</value>
   </data>
   <data name="Account.Id" xml:space="preserve">
-    <value>Steam-ID</value>
+    <value>Steam-Konto</value>
   </data>
-  <data name="Account.Profile" xml:space="preserve">
-    <value>Profil</value>
+  <data name="Email.Confirmed" xml:space="preserve">
+    <value>(bestätigt am {0})</value>
   </data>
-  <data name="Account.ProfileLink" xml:space="preserve">
-    <value>Profil bei Steam ansehen</value>
+  <data name="Email.None" xml:space="preserve">
+    <value>noch keine bestätigte Adresse</value>
+  </data>
+  <data name="Email.Pending" xml:space="preserve">
+    <value>Die Adresse {0} wartet noch auf deine Bestätigung. Bitte klick auf den Link in unserer E-Mail.</value>
+  </data>
+  <data name="Email.Hint" xml:space="preserve">
+    <value>Für Nachrichten zu deinem Konto, zum Beispiel neue Anfragen von Creatorn. Eine neue Adresse gilt erst, wenn du den Link in unserer E-Mail anklickst.</value>
+  </data>
+  <data name="Create.Heading" xml:space="preserve">
+    <value>Konto anlegen</value>
+  </data>
+  <data name="Create.Intro" xml:space="preserve">
+    <value>Trag deinen Namen und deine E-Mail-Adresse ein. Steam nennt uns beides nicht.</value>
+  </data>
+  <data name="Create.Button" xml:space="preserve">
+    <value>Konto anlegen</value>
+  </data>
+  <data name="Edit.Heading" xml:space="preserve">
+    <value>Angaben ändern</value>
+  </data>
+  <data name="Edit.Intro" xml:space="preserve">
+    <value>Den Namen übernehmen wir sofort. Eine neue E-Mail-Adresse erst nach deiner Bestätigung, bis dahin bleibt die bisherige gültig.</value>
+  </data>
+  <data name="Edit.Button" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="Steam.Heading" xml:space="preserve">
+    <value>Anmeldung mit Steam</value>
   </data>
   <data name="Data.SignedIn" xml:space="preserve">
-    <value>Die Steam-ID steht nur in einem Login-Cookie in deinem Browser. Wir speichern sie noch nicht. Mit „Abmelden“ ist das Cookie weg.</value>
+    <value>Die Steam-ID steht nur in einem Login-Cookie in deinem Browser. Gespeichert wird sie erst, wenn du ein Konto anlegst. Mit „Abmelden“ ist das Cookie weg.</value>
   </data>
-  <data name="ComingSoon" xml:space="preserve">
-    <value>Als Nächstes kannst du hier deinen Namen und deine E-Mail-Adresse hinterlegen und nachweisen, dass dir ein Spiel gehört.</value>
+  <data name="Data.Stored" xml:space="preserve">
+    <value>Zu deinem Konto speichern wir deine Steam-ID, deinen Namen und deine E-Mail-Adresse. Dein Steam-Passwort sehen wir nie.</value>
   </data>
   <data name="Logout.Button" xml:space="preserve">
     <value>Abmelden</value>
+  </data>
+  <data name="Data.Heading" xml:space="preserve">
+    <value>Deine Daten</value>
+  </data>
+  <data name="Download.Button" xml:space="preserve">
+    <value>Meine Daten herunterladen</value>
+  </data>
+  <data name="Delete.Text" xml:space="preserve">
+    <value>Du kannst dein Konto jederzeit löschen. Wir entfernen dann alles, was wir zu dir gespeichert haben, und melden dich ab.</value>
+  </data>
+  <data name="Delete.Confirm" xml:space="preserve">
+    <value>Ja, mein Konto endgültig löschen</value>
+  </data>
+  <data name="Delete.NotConfirmed" xml:space="preserve">
+    <value>Bitte bestätige das Löschen mit dem Häkchen.</value>
+  </data>
+  <data name="Delete.Button" xml:space="preserve">
+    <value>Konto löschen</value>
   </data>
   <data name="Notice.Failed" xml:space="preserve">
     <value>Die Anmeldung mit Steam hat nicht geklappt. Bitte versuch es noch einmal.</value>
@@ -59,5 +113,17 @@
   </data>
   <data name="Notice.LoggedOut" xml:space="preserve">
     <value>Du bist abgemeldet.</value>
+  </data>
+  <data name="Notice.Saved" xml:space="preserve">
+    <value>Gespeichert.</value>
+  </data>
+  <data name="Notice.MailSent" xml:space="preserve">
+    <value>Gespeichert. Wir haben dir eine E-Mail an {0} geschickt. Bitte bestätige die Adresse über den Link darin.</value>
+  </data>
+  <data name="Notice.Cooldown" xml:space="preserve">
+    <value>Gespeichert. Wir haben dir gerade erst eine E-Mail geschickt. Bitte schau in dein Postfach oder versuch es in ein paar Minuten noch einmal.</value>
+  </data>
+  <data name="Notice.Deleted" xml:space="preserve">
+    <value>Dein Konto ist gelöscht.</value>
   </data>
 </root>

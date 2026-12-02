@@ -30,26 +30,80 @@
   <data name="SignedIn" xml:space="preserve">
     <value>Signed in with Steam account {0}.</value>
   </data>
+  <data name="SignedInAs" xml:space="preserve">
+    <value>Signed in as {0}.</value>
+  </data>
   <data name="Account.Heading" xml:space="preserve">
-    <value>Your Steam account</value>
+    <value>Your account</value>
+  </data>
+  <data name="Field.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Field.Email" xml:space="preserve">
+    <value>Email address</value>
   </data>
   <data name="Account.Id" xml:space="preserve">
-    <value>Steam ID</value>
+    <value>Steam account</value>
   </data>
-  <data name="Account.Profile" xml:space="preserve">
-    <value>Profile</value>
+  <data name="Email.Confirmed" xml:space="preserve">
+    <value>(confirmed on {0})</value>
   </data>
-  <data name="Account.ProfileLink" xml:space="preserve">
-    <value>View profile on Steam</value>
+  <data name="Email.None" xml:space="preserve">
+    <value>no confirmed address yet</value>
+  </data>
+  <data name="Email.Pending" xml:space="preserve">
+    <value>The address {0} is still waiting for your confirmation. Please click the link in our email.</value>
+  </data>
+  <data name="Email.Hint" xml:space="preserve">
+    <value>For messages about your account, for example new requests from creators. A new address only counts once you click the link in our email.</value>
+  </data>
+  <data name="Create.Heading" xml:space="preserve">
+    <value>Create your account</value>
+  </data>
+  <data name="Create.Intro" xml:space="preserve">
+    <value>Enter your name and email address. Steam does not share either with us.</value>
+  </data>
+  <data name="Create.Button" xml:space="preserve">
+    <value>Create account</value>
+  </data>
+  <data name="Edit.Heading" xml:space="preserve">
+    <value>Change your details</value>
+  </data>
+  <data name="Edit.Intro" xml:space="preserve">
+    <value>We apply a new name right away. A new email address only after you confirm it; until then the current one stays valid.</value>
+  </data>
+  <data name="Edit.Button" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Steam.Heading" xml:space="preserve">
+    <value>Sign-in with Steam</value>
   </data>
   <data name="Data.SignedIn" xml:space="preserve">
-    <value>Your Steam ID is only stored in a login cookie in your browser. We do not save it yet. “Sign out” removes the cookie.</value>
+    <value>Your Steam ID is only kept in a login cookie in your browser. We only store it once you create an account. “Sign out” removes the cookie.</value>
   </data>
-  <data name="ComingSoon" xml:space="preserve">
-    <value>Next, you will be able to add your name and email address here and prove that a game is yours.</value>
+  <data name="Data.Stored" xml:space="preserve">
+    <value>For your account we store your Steam ID, your name and your email address. We never see your Steam password.</value>
   </data>
   <data name="Logout.Button" xml:space="preserve">
     <value>Sign out</value>
+  </data>
+  <data name="Data.Heading" xml:space="preserve">
+    <value>Your data</value>
+  </data>
+  <data name="Download.Button" xml:space="preserve">
+    <value>Download my data</value>
+  </data>
+  <data name="Delete.Text" xml:space="preserve">
+    <value>You can delete your account at any time. We then remove everything we stored about you and sign you out.</value>
+  </data>
+  <data name="Delete.Confirm" xml:space="preserve">
+    <value>Yes, permanently delete my account</value>
+  </data>
+  <data name="Delete.NotConfirmed" xml:space="preserve">
+    <value>Please confirm the deletion with the checkbox.</value>
+  </data>
+  <data name="Delete.Button" xml:space="preserve">
+    <value>Delete account</value>
   </data>
   <data name="Notice.Failed" xml:space="preserve">
     <value>Signing in with Steam did not work. Please try again.</value>
@@ -59,5 +113,17 @@
   </data>
   <data name="Notice.LoggedOut" xml:space="preserve">
     <value>You are signed out.</value>
+  </data>
+  <data name="Notice.Saved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="Notice.MailSent" xml:space="preserve">
+    <value>Saved. We sent an email to {0}. Please confirm the address using the link in it.</value>
+  </data>
+  <data name="Notice.Cooldown" xml:space="preserve">
+    <value>Saved. We just sent you an email. Please check your inbox or try again in a few minutes.</value>
+  </data>
+  <data name="Notice.Deleted" xml:space="preserve">
+    <value>Your account has been deleted.</value>
   </data>
 </root>
