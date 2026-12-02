@@ -1,0 +1,57 @@
+@page
+@model PubPot.Web.Pages.Dev.IndexModel
+@using static PubPot.Web.Pages.Dev.IndexModel
+@{
+    ViewData["Title"] = L["Page.Title"];
+    ViewData["NoIndex"] = true;
+    var notice = Model.Message switch
+    {
+        Notice.LoginFailed => L["Notice.Failed"].Value,
+        Notice.LoginCancelled => L["Notice.Cancelled"].Value,
+        Notice.LoggedOut => L["Notice.LoggedOut"].Value,
+        _ => null,
+    };
+}
+
+<div class="container page-header">
+    <h1>@L["Heading"]</h1>
+
+    @if (notice is not null)
+    {
+        <p class="lead" role="status">@notice</p>
+    }
+
+    @if (Model.Developer is { } developer)
+    {
+        <p class="lead">@L["SignedIn", developer.SteamId]</p>
+    }
+    else
+    {
+        <p class="lead">@L["Intro"]</p>
+        <a class="btn btn-primary" href="@Model.LoginUrl">@L["Login.Button"]</a>
+    }
+</div>
+
+<div class="container prose">
+    @if (Model.Developer is { } me)
+    {
+        <section aria-labelledby="steam-heading">
+            <h2 id="steam-heading">@L["Account.Heading"]</h2>
+            <dl class="my-data">
+                <dt>@L["Account.Id"]</dt>
+                <dd>@me.SteamId</dd>
+                <dt>@L["Account.Profile"]</dt>
+                <dd><a href="@me.ProfileUrl" rel="noopener noreferrer">@L["Account.ProfileLink"]</a></dd>
+            </dl>
+            <p>@L["Data.SignedIn"]</p>
+            <p>@L["ComingSoon"]</p>
+            <form method="post" asp-page-handler="Logout">
+                <button type="submit" class="btn btn-secondary">@L["Logout.Button"]</button>
+            </form>
+        </section>
+    }
+    else
+    {
+        <p>@L["Data.Login"]</p>
+    }
+</div>

@@ -8,6 +8,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="AspNet.Security.OpenId.Steam" />
+    <!-- Nur, um die Version über die des Steam-Pakets zu heben (Sicherheitslücke in 1.3.0). -->
+    <PackageReference Include="AngleSharp" />
     <PackageReference Include="EFCore.NamingConventions" />
     <PackageReference Include="MailKit" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />

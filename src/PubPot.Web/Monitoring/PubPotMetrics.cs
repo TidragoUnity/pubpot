@@ -26,6 +26,7 @@ public sealed class PubPotMetrics
     private readonly Counter<long> _mailsFailed;
     private readonly Counter<long> _cleanupDeleted;
     private readonly Counter<long> _logins;
+    private readonly Counter<long> _developerLogins;
     private readonly Counter<long> _steamImports;
     private readonly Counter<long> _steamPolls;
 
@@ -50,6 +51,8 @@ public sealed class PubPotMetrics
             "Vom Aufräumen gelöschte Einträge, nach Typ.");
         _logins = meter.CreateCounter<long>("pubpot.logins", "{login}",
             "Logins von Creatorn mit Twitch, nach Ergebnis: success, failed, cancelled.");
+        _developerLogins = meter.CreateCounter<long>("pubpot.developer.logins", "{login}",
+            "Logins von Entwicklern mit Steam (Schritt 13.1), nach Ergebnis: success, failed, cancelled.");
         _steamImports = meter.CreateCounter<long>("pubpot.steam.imports", "{game}",
             "Importe von Steam, nach Ergebnis: imported, updated, not_found, not_a_game, failed.");
         _steamPolls = meter.CreateCounter<long>("pubpot.steam.polls", "{request}",
@@ -67,6 +70,8 @@ public sealed class PubPotMetrics
     public void MailSent() => _mailsSent.Add(1);
 
     public void Login(LoginResult result) => _logins.Add(1, Result(result));
+
+    public void DeveloperLogin(LoginResult result) => _developerLogins.Add(1, Result(result));
 
     public void SteamImport(SteamImportResult result) => _steamImports.Add(1, Result(result));
 
@@ -112,6 +117,7 @@ public sealed class PubPotMetrics
         foreach (var result in Enum.GetValues<LoginResult>())
         {
             _logins.Add(0, Result(result));
+            _developerLogins.Add(0, Result(result));
         }
 
         foreach (var result in Enum.GetValues<SteamImportResult>())
