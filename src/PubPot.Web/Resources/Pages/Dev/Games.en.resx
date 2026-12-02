@@ -82,10 +82,10 @@
     <value>On Steam this is not a game, for example a DLC or a soundtrack.</value>
   </data>
   <data name="Notice.noemail" xml:space="preserve">
-    <value>The Steam store lists no support address for this game. Add one in Steamworks and then try again.</value>
+    <value>The Steam store lists no support address for this game. Add one in Steamworks and then try again, or send a request below.</value>
   </data>
   <data name="Notice.limit" xml:space="preserve">
-    <value>Enough codes have been sent today. Please try again tomorrow.</value>
+    <value>Enough codes have been sent today. Please try again tomorrow, or send a request below.</value>
   </data>
   <data name="Notice.steam" xml:space="preserve">
     <value>Steam cannot be reached right now. Please try again shortly.</value>
@@ -107,5 +107,41 @@
   </data>
   <data name="Notice.removed" xml:space="preserve">
     <value>The game is no longer linked to your account.</value>
+  </data>
+  <data name="Request.Heading" xml:space="preserve">
+    <value>No support address? Send a request</value>
+  </data>
+  <data name="Request.Intro" xml:space="preserve">
+    <value>Is there no support address in the Steam store, or can't you access the mailbox? Then we check by hand and get back to you by email.</value>
+  </data>
+  <data name="Request.Pending" xml:space="preserve">
+    <value>{0}: request from {1}, we are reviewing it.</value>
+  </data>
+  <data name="Request.NeedsEmail" xml:space="preserve">
+    <value>For a request you need a confirmed email address so we can reply. Please confirm it in the developer area first.</value>
+  </data>
+  <data name="Request.Reason" xml:space="preserve">
+    <value>How can we verify that the game is yours?</value>
+  </data>
+  <data name="Request.ReasonHint" xml:space="preserve">
+    <value>For example your role in the studio, the studio's website or a link to an announcement that mentions your name.</value>
+  </data>
+  <data name="Request.ReasonInvalid" xml:space="preserve">
+    <value>Please write a short explanation (at most {0} characters).</value>
+  </data>
+  <data name="Request.Button" xml:space="preserve">
+    <value>Send request</value>
+  </data>
+  <data name="Notice.requested" xml:space="preserve">
+    <value>Thanks, we received your request. We will review it and get back to you by email.</value>
+  </data>
+  <data name="Notice.alreadyrequested" xml:space="preserve">
+    <value>You already sent a request for this game. We are reviewing it.</value>
+  </data>
+  <data name="Notice.toomany" xml:space="preserve">
+    <value>You already have several open requests. Please wait until we have reviewed them.</value>
+  </data>
+  <data name="Notice.unconfirmed" xml:space="preserve">
+    <value>Please confirm your email address first so we can reply to you.</value>
   </data>
 </root>

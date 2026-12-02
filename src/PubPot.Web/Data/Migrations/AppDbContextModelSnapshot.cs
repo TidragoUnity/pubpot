@@ -272,6 +272,59 @@ namespace PubPot.Web.Data.Migrations
                     b.ToTable("developer_game_claims", (string)null);
                 });
 
+            modelBuilder.Entity("PubPot.Web.Data.DeveloperGameRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<long>("AppId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("app_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("GameName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("game_name");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_developer_game_requests");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_developer_game_requests_account_id");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("ix_developer_game_requests_status_created_at");
+
+                    b.ToTable("developer_game_requests", (string)null);
+                });
+
             modelBuilder.Entity("PubPot.Web.Data.OutboxEmail", b =>
                 {
                     b.Property<Guid>("Id")
@@ -813,6 +866,16 @@ namespace PubPot.Web.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_developer_game_claims_developer_accounts_account_id");
+                });
+
+            modelBuilder.Entity("PubPot.Web.Data.DeveloperGameRequest", b =>
+                {
+                    b.HasOne("PubPot.Web.Data.DeveloperAccount", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_developer_game_requests_developer_accounts_account_id");
                 });
 
             modelBuilder.Entity("PubPot.Web.Data.SignupConfirmation", b =>

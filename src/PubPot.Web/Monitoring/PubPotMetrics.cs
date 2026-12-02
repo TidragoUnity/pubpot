@@ -55,7 +55,7 @@ public sealed class PubPotMetrics
         _developerLogins = meter.CreateCounter<long>("pubpot.developer.logins", "{login}",
             "Logins von Entwicklern mit Steam (Schritt 13.1), nach Ergebnis: success, failed, cancelled.");
         _gameClaims = meter.CreateCounter<long>("pubpot.developer.game_claims", "{event}",
-            "Nachweis von Spielen über die Support-Adresse (Schritt 13.3), nach Ergebnis.");
+            "Nachweis von Spielen über die Support-Adresse (13.3) und von Hand (13.4), nach Ergebnis.");
         _steamImports = meter.CreateCounter<long>("pubpot.steam.imports", "{game}",
             "Importe von Steam, nach Ergebnis: imported, updated, not_found, not_a_game, failed.");
         _steamPolls = meter.CreateCounter<long>("pubpot.steam.polls", "{request}",
@@ -192,6 +192,10 @@ public sealed class PubPotMetrics
         GameClaimEvent.NotFound => "not_found",
         GameClaimEvent.Limited => "limited",
         GameClaimEvent.AlreadyYours => "already_yours",
+        GameClaimEvent.Requested => "requested",
+        GameClaimEvent.Approved => "approved",
+        GameClaimEvent.Rejected => "rejected",
+        GameClaimEvent.Revoked => "revoked",
         _ => "steam_failed",
     });
 
@@ -216,6 +220,12 @@ public enum GameClaimEvent
     Limited,
     AlreadyYours,
     SteamFailed,
+
+    // Weg C, von Hand (Schritt 13.4)
+    Requested,
+    Approved,
+    Rejected,
+    Revoked,
 }
 
 /// <summary>Feste Werte für das Label <c>type</c> von <c>pubpot.cleanup.deleted</c>.</summary>

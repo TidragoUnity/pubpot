@@ -126,3 +126,36 @@ public sealed class DeveloperGameClaim
     /// <summary>Gesetzt, sobald der richtige Code eingegeben wurde. Danach gilt er nicht mehr.</summary>
     public DateTimeOffset? CompletedAt { get; set; }
 }
+
+/// <summary>Stand eines Antrags auf Freigabe von Hand (Schritt 13.4). Als Text gespeichert.</summary>
+public enum GameRequestStatus
+{
+    Pending = 1,
+    Approved = 2,
+    Rejected = 3,
+}
+
+/// <summary>
+/// Antrag eines Entwicklers, ein Spiel von Hand freizugeben (Weg C, Schritt 13.4, E-089): wenn es im Steam-Shop keine
+/// Support-Adresse gibt oder der Entwickler an das Postfach nicht herankommt. Der Admin prüft und entscheidet.
+/// </summary>
+public sealed class DeveloperGameRequest
+{
+    public Guid Id { get; set; } = Guid.CreateVersion7();
+
+    public Guid AccountId { get; set; }
+
+    public long AppId { get; set; }
+
+    /// <summary>Name des Spiels bei Steam zum Zeitpunkt des Antrags.</summary>
+    public required string GameName { get; set; }
+
+    /// <summary>Begründung des Entwicklers, z. B. „Ich bin Lead Developer bei …, unsere Support-Adresse ist ein Ticketsystem“.</summary>
+    public required string Reason { get; set; }
+
+    public GameRequestStatus Status { get; set; } = GameRequestStatus.Pending;
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset? DecidedAt { get; set; }
+}

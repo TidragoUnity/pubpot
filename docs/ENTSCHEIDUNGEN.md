@@ -379,6 +379,18 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-089 · Spiel nachweisen von Hand und Verwaltung (13.4)
+**Entscheidungen:**
+- **Antrag auf derselben Seite wie Weg A** („Meine Spiele“), mit App-ID oder Link und einer Begründung (höchstens 1.000 Zeichen). Der Hinweis bei fehlender Support-Adresse und beim Tageslimit verweist darauf.
+- **Nur mit bestätigter E-Mail-Adresse:** Sonst erreicht die Entscheidung niemanden.
+- **Höchstens 5 offene Anträge pro Konto**, pro Spiel nur einer. Mehr braucht niemand, der ehrlich ist, und der Admin wird nicht überflutet.
+- **Nur echte Spiele:** Steam wird beim Antrag gefragt (Name, Typ). Wie bei Weg A kommt das Spiel erst mit der Freigabe in den Katalog.
+- **Hinweis an das Team wie bei Anmeldungen (E-030):** Mail und optional Discord, mit Spiel und App-ID (öffentlich), aber ohne Name, Adresse und Begründung. Die stehen nur im Admin-Bereich. Die Mail wird im selben `SaveChanges` wie der Antrag gespeichert.
+- **Admin-Seite `/admin/developers`:** offene Anträge mit Begründung und Link zum Steam-Profil, alle Zuordnungen mit „Entziehen“, darunter die Konten. Ist Steam beim Annehmen nicht erreichbar, bleibt der Antrag offen.
+- **Mail an den Entwickler bei jeder Entscheidung** (angenommen, abgelehnt, entzogen), in seiner Sprache, an die bestätigte Adresse. Bei „abgelehnt“ steht der Hinweis auf Weg A und einen neuen Antrag darin. Eine Begründung der Ablehnung schreibt der Admin bewusst nicht: Das spart Zeit, und Rückfragen gehen per Mail.
+- **Begründungen sind personenbezogen:** 30 Tage nach der Entscheidung wird der Antrag gelöscht, offene bleiben. Sie stehen im Datei-Export des Entwicklers.
+- **Der Zähler `pubpot.developer.game_claims`** bekommt `requested`, `approved`, `rejected` und `revoked`.
+
 ## E-088 · Spiel nachweisen über die Support-Adresse (13.3)
 **Entscheidungen:**
 - **Eine Abfrage bei Steam:** `appdetails?filters=basic,support_info` liefert Typ, Name und Support-Adresse (geprüft am 02.12. mit Stardew Valley). Nur eine gültige Adresse zählt, sonst heißt es „keine Support-Adresse“.
