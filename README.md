@@ -369,6 +369,10 @@ einen 8-stelligen Code an die Support-Adresse aus dem Steam-Shop (`support_info.
 gibt ihn ein. Erst dann wird das Spiel in den Katalog geladen. Lokal landet die Mail in Mailpit, nie beim echten
 Support-Postfach.
 
+Ohne Support-Adresse (oder ohne Zugriff darauf) stellt der Entwickler auf derselben Seite einen Antrag mit Begründung
+(E-089). Das Team bekommt einen Hinweis ohne persönliche Daten (wie bei Anmeldungen), der Admin nimmt unter
+`/admin/developers` an oder lehnt ab und kann jede Zuordnung wieder entziehen. Der Entwickler bekommt jedes Mal eine Mail.
+
 | Einstellung | Umgebungsvariable | Bedeutung |
 |---|---|---|
 | `GameClaims:CodeLifetime` | `GameClaims__CodeLifetime` | Gültigkeit eines Codes, Standard `00:30:00` |

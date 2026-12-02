@@ -21,6 +21,7 @@ public sealed class IndexModel(
     IOptions<SteamLoginOptions> steam,
     DeveloperAccounts accounts,
     GameClaims claims,
+    GameRequests requests,
     CurrentLanguage language,
     TimeProvider time) : PageModel
 {
@@ -138,7 +139,8 @@ public sealed class IndexModel(
         }
 
         var date = time.GetUtcNow().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-        return File(accounts.Export(Developer, Account, PendingEmail, Games), "application/json; charset=utf-8", $"pubpot-dev-{date}.json");
+        var allRequests = Account is null ? [] : await requests.AllAsync(Account.Id, ct);
+        return File(accounts.Export(Developer, Account, PendingEmail, Games, allRequests), "application/json; charset=utf-8", $"pubpot-dev-{date}.json");
     }
 
     public async Task<IActionResult> OnPostDeleteAsync(CancellationToken ct)

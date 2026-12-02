@@ -315,6 +315,24 @@
   <data name="Mail.Claim.Note" xml:space="preserve">
     <value>Der Code ist {0} Minuten gültig. Hast du das nicht angefordert und kennst niemanden aus deinem Team, der das tut? Dann ignoriere diese E-Mail einfach. Ohne den Code passiert nichts.</value>
   </data>
+  <data name="Mail.Dev.Approved.Subject" xml:space="preserve">
+    <value>{0} ist jetzt mit deinem Konto bei PubPot verbunden</value>
+  </data>
+  <data name="Mail.Dev.Approved.Intro" xml:space="preserve">
+    <value>wir haben deinen Antrag geprüft: {0} gehört jetzt zu deinem Entwickler-Konto bei PubPot. Hier siehst du deine Spiele:</value>
+  </data>
+  <data name="Mail.Dev.Rejected.Subject" xml:space="preserve">
+    <value>Dein Antrag für {0} bei PubPot</value>
+  </data>
+  <data name="Mail.Dev.Rejected.Intro" xml:space="preserve">
+    <value>wir konnten leider nicht bestätigen, dass {0} zu dir gehört. Den Nachweis kannst du jederzeit über die Support-Adresse aus dem Steam-Shop führen oder einen neuen Antrag mit mehr Angaben stellen:</value>
+  </data>
+  <data name="Mail.Dev.Revoked.Subject" xml:space="preserve">
+    <value>{0} ist nicht mehr mit deinem Konto bei PubPot verbunden</value>
+  </data>
+  <data name="Mail.Dev.Revoked.Intro" xml:space="preserve">
+    <value>wir haben die Verbindung zwischen {0} und deinem Entwickler-Konto bei PubPot entfernt. Ist das ein Versehen? Dann weise das Spiel hier einfach neu nach:</value>
+  </data>
   <data name="Mail.Dev.Retention.Subject" xml:space="preserve">
     <value>Dein Entwickler-Konto bei PubPot wird in 30 Tagen gelöscht</value>
   </data>

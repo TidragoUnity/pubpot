@@ -40,6 +40,9 @@ public sealed class DeveloperRetention(
         // Verschickte Codes für Spiele (13.3) zählen einen Tag lang für die Limits, danach braucht sie niemand mehr.
         var claimsBefore = now.AddDays(-2);
         await db.DeveloperGameClaims.Where(c => c.CreatedAt < claimsBefore).ExecuteDeleteAsync(ct);
+        // Entschiedene Anträge (13.4) mit ihrer Begründung 30 Tage nach der Entscheidung löschen. Offene bleiben.
+        var decidedBefore = now - o.UnconfirmedRetention;
+        await db.DeveloperGameRequests.Where(r => r.DecidedAt != null && r.DecidedAt < decidedBefore).ExecuteDeleteAsync(ct);
 
         var unconfirmedBefore = now - o.UnconfirmedRetention;
         var unconfirmed = await DeleteAllAsync(

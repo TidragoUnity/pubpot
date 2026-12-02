@@ -13,6 +13,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 {
     public const int AdminNoteMaxLength = 4000;
 
+    /// <summary>Begründung eines Antrags auf Freigabe von Hand (Schritt 13.4).</summary>
+    public const int GameRequestReasonMaxLength = 1000;
+
     /// <summary>
     /// Gemeinsame Einstellungen für die App und für Werkzeuge (<c>dotnet ef</c>, Migrations-Bundle).
     /// </summary>
@@ -49,6 +52,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<DeveloperGame> DeveloperGames => Set<DeveloperGame>();
 
     public DbSet<DeveloperGameClaim> DeveloperGameClaims => Set<DeveloperGameClaim>();
+
+    /// <summary>Anträge auf Freigabe von Hand (Schritt 13.4, E-089).</summary>
+    public DbSet<DeveloperGameRequest> DeveloperGameRequests => Set<DeveloperGameRequest>();
 
     /// <summary>
     /// Schlüssel von ASP.NET Data Protection (Antiforgery, Formular-Zeitstempel, später Admin-Login).
@@ -227,6 +233,18 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             // Für die Limits: Codes pro Spiel und pro Konto in den letzten 24 Stunden.
             e.HasIndex(c => new { c.AppId, c.CreatedAt });
             e.HasIndex(c => new { c.AccountId, c.CreatedAt });
+        });
+
+        // Anträge auf Freigabe von Hand. Wie bei den Codes kein Fremdschlüssel aufs Spiel: Es kommt erst mit der
+        // Freigabe in den Katalog.
+        modelBuilder.Entity<DeveloperGameRequest>(e =>
+        {
+            e.ToTable("developer_game_requests");
+            e.Property(r => r.GameName).HasMaxLength(200);
+            e.Property(r => r.Reason).HasMaxLength(GameRequestReasonMaxLength);
+            e.Property(r => r.Status).HasConversion<string>().HasMaxLength(20);
+            e.HasOne<DeveloperAccount>().WithMany().HasForeignKey(r => r.AccountId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(r => new { r.Status, r.CreatedAt });
         });
     }
 }

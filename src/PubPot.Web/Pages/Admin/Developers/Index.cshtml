@@ -1,6 +1,8 @@
 @page
 @model PubPot.Web.Pages.Admin.Developers.IndexModel
 @using PubPot.Web.Admin
+@using PubPot.Web.Data
+@using PubPot.Web.Pages.Admin.Developers
 @{
     ViewData["Title"] = "Entwickler";
 }
@@ -9,54 +11,152 @@
     <h1>Entwickler</h1>
     <p>Konten von Entwicklern, die sich mit Steam angemeldet haben. Die Anmeldungen über das Formular stehen unter „Anmeldungen“.</p>
 
-    <p class="admin-count" role="status">@(Model.Rows.Count == 1 ? "1 Konto" : $"{Model.Rows.Count} Konten")</p>
+    @if (Model.Notice is { } notice)
+    {
+        <p class="admin-notice" role="status">@notice</p>
+    }
 
-    @if (Model.Rows.Count == 0)
-    {
-        <p>Noch keine Entwickler-Konten.</p>
-    }
-    else
-    {
-        <div class="table-scroll">
-            <table class="admin-table">
-                <caption class="visually-hidden">Entwickler-Konten, neueste zuerst</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">Angelegt</th>
-                        <th scope="col">Name</th>
-                        <th scope="col">Steam-Konto</th>
-                        <th scope="col">Sprache</th>
-                        <th scope="col">E-Mail bestätigt</th>
-                        <th scope="col">Zuletzt da</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var row in Model.Rows)
-                    {
+    <section aria-labelledby="requests-heading">
+        <h2 id="requests-heading">Anträge auf Freigabe von Hand</h2>
+        @if (Model.Requests.Count == 0)
+        {
+            <p>Keine offenen Anträge.</p>
+        }
+        else
+        {
+            <p>Prüfe, ob die Begründung zum Spiel passt, zum Beispiel über die Website des Studios oder die Entwickler-Seite bei Steam. Im Zweifel ablehnen: Der Entwickler kann den Nachweis jederzeit über die Support-Adresse führen.</p>
+            <div class="table-scroll">
+                <table class="admin-table">
+                    <caption class="visually-hidden">Offene Anträge, älteste zuerst</caption>
+                    <thead>
                         <tr>
-                            <td>@AdminText.Date(row.CreatedAt)</td>
-                            <td>
-                                <span class="admin-table__name">@row.Name</span>
-                                <span class="admin-table__email">@(row.Email ?? "keine bestätigte Adresse")</span>
-                                @if (row.PendingEmail is { } pending)
-                                {
-                                    <span class="admin-table__email">wartet: @pending</span>
-                                }
-                            </td>
-                            <td><a href="@row.ProfileUrl" rel="noopener noreferrer">@row.SteamId</a></td>
-                            <td>@row.Language.ToUpperInvariant()</td>
-                            <td>@(row.EmailConfirmedAt is { } confirmed ? AdminText.Date(confirmed) : "nein")</td>
-                            <td>
-                                @AdminText.Date(row.LastActivityAt)
-                                @if (row.RetentionWarningSentAt is { } warned)
-                                {
-                                    <span class="status status--declined">gewarnt @AdminText.Date(warned)</span>
-                                }
-                            </td>
+                            <th scope="col">Eingang</th>
+                            <th scope="col">Spiel</th>
+                            <th scope="col">Entwickler</th>
+                            <th scope="col">Begründung</th>
+                            <th scope="col">Entscheidung</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
+                    </thead>
+                    <tbody>
+                        @foreach (var request in Model.Requests)
+                        {
+                            <tr>
+                                <td>@AdminText.Date(request.CreatedAt)</td>
+                                <td><a href="@IndexModel.StoreUrl(request.AppId)" rel="noopener noreferrer">@request.GameName</a> (@request.AppId)</td>
+                                <td>
+                                    <span class="admin-table__name">@request.DeveloperName</span>
+                                    <span class="admin-table__email">@(request.DeveloperEmail ?? "keine bestätigte Adresse")</span>
+                                    <a href="@IndexModel.SteamProfile(request.SteamId)" rel="noopener noreferrer">Steam-Profil</a>
+                                </td>
+                                <td class="admin-table__message">@request.Reason</td>
+                                <td>
+                                    <form method="post" asp-page-handler="Approve" asp-route-id="@request.Id" class="inline-form">
+                                        <button type="submit" class="btn btn-primary btn-small">Annehmen</button>
+                                    </form>
+                                    <form method="post" asp-page-handler="Reject" asp-route-id="@request.Id" class="inline-form">
+                                        <button type="submit" class="btn btn-secondary btn-small">Ablehnen</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section aria-labelledby="games-heading">
+        <h2 id="games-heading">Nachgewiesene Spiele</h2>
+        @if (Model.Ownerships.Count == 0)
+        {
+            <p>Noch keine.</p>
+        }
+        else
+        {
+            <div class="table-scroll">
+                <table class="admin-table">
+                    <caption class="visually-hidden">Spiele und die Konten, zu denen sie gehören</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Spiel</th>
+                            <th scope="col">Entwickler</th>
+                            <th scope="col">Nachweis</th>
+                            <th scope="col">Seit</th>
+                            <th scope="col"><span class="visually-hidden">Aktion</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var owned in Model.Ownerships)
+                        {
+                            <tr>
+                                <td><a href="@IndexModel.StoreUrl(owned.AppId)" rel="noopener noreferrer">@owned.GameName</a> (@owned.AppId)</td>
+                                <td><a href="@IndexModel.SteamProfile(owned.SteamId)" rel="noopener noreferrer">@owned.DeveloperName</a></td>
+                                <td>@(owned.Method == GameVerification.SupportEmail ? "Support-Adresse" : "von Hand")</td>
+                                <td>@AdminText.Date(owned.VerifiedAt)</td>
+                                <td>
+                                    <form method="post" asp-page-handler="Revoke" asp-route-accountId="@owned.AccountId" asp-route-appId="@owned.AppId" class="inline-form">
+                                        <button type="submit" class="btn btn-secondary btn-small">Entziehen</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section aria-labelledby="accounts-heading">
+        <h2 id="accounts-heading">Konten</h2>
+        <p class="admin-count" role="status">@(Model.Rows.Count == 1 ? "1 Konto" : $"{Model.Rows.Count} Konten")</p>
+
+        @if (Model.Rows.Count == 0)
+        {
+            <p>Noch keine Entwickler-Konten.</p>
+        }
+        else
+        {
+            <div class="table-scroll">
+                <table class="admin-table">
+                    <caption class="visually-hidden">Entwickler-Konten, neueste zuerst</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Angelegt</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Steam-Konto</th>
+                            <th scope="col">Sprache</th>
+                            <th scope="col">E-Mail bestätigt</th>
+                            <th scope="col">Zuletzt da</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                <td>@AdminText.Date(row.CreatedAt)</td>
+                                <td>
+                                    <span class="admin-table__name">@row.Name</span>
+                                    <span class="admin-table__email">@(row.Email ?? "keine bestätigte Adresse")</span>
+                                    @if (row.PendingEmail is { } pending)
+                                    {
+                                        <span class="admin-table__email">wartet: @pending</span>
+                                    }
+                                </td>
+                                <td><a href="@row.ProfileUrl" rel="noopener noreferrer">@row.SteamId</a></td>
+                                <td>@row.Language.ToUpperInvariant()</td>
+                                <td>@(row.EmailConfirmedAt is { } confirmed ? AdminText.Date(confirmed) : "nein")</td>
+                                <td>
+                                    @AdminText.Date(row.LastActivityAt)
+                                    @if (row.RetentionWarningSentAt is { } warned)
+                                    {
+                                        <span class="status status--declined">gewarnt @AdminText.Date(warned)</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
 </div>

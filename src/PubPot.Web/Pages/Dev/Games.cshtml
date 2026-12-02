@@ -82,5 +82,47 @@
         </form>
     </section>
 
+    <section aria-labelledby="request-heading">
+        <h2 id="request-heading">@L["Request.Heading"]</h2>
+        <p>@L["Request.Intro"]</p>
+        @if (Model.Pending.Count > 0)
+        {
+            <ul>
+                @foreach (var request in Model.Pending)
+                {
+                    <li>@L["Request.Pending", request.GameName, Date(request.CreatedAt)]</li>
+                }
+            </ul>
+        }
+        @if (Model.Account is { IsEmailConfirmed: false })
+        {
+            <p role="status">@L["Request.NeedsEmail"]</p>
+        }
+        <form method="post" asp-page-handler="Request" class="form">
+            <div class="field">
+                <label for="RequestGame">@L["Add.Label"]</label>
+                <input id="RequestGame" name="RequestGame" value="@Model.RequestGame" maxlength="200" required
+                       aria-describedby="@(Model.RequestGameInvalid ? "request-game-error" : null)"
+                       aria-invalid="@(Model.RequestGameInvalid ? "true" : null)" />
+                @if (Model.RequestGameInvalid)
+                {
+                    <p id="request-game-error" class="field-error" role="alert">@L["Add.Invalid"]</p>
+                }
+            </div>
+            <div class="field">
+                <label for="Reason">@L["Request.Reason"]</label>
+                <textarea id="Reason" name="Reason" rows="4" maxlength="@GamesModel.ReasonMaxLength" required
+                          aria-describedby="reason-hint@(Model.ReasonInvalid ? " reason-error" : "")"
+                          aria-invalid="@(Model.ReasonInvalid ? "true" : null)">@Model.Reason</textarea>
+                <p id="reason-hint" class="field-hint">@L["Request.ReasonHint"]</p>
+                @if (Model.ReasonInvalid)
+                {
+                    <p id="reason-error" class="field-error" role="alert">@L["Request.ReasonInvalid", GamesModel.ReasonMaxLength]</p>
+                }
+            </div>
+            <button type="submit" class="btn btn-secondary">@L["Request.Button"]</button>
+        </form>
+    </section>
+
     <p><a asp-page="/Dev/Index" asp-route-culture="@Lang.Code">@L["Back"]</a></p>
 </div>

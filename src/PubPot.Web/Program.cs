@@ -151,6 +151,8 @@ builder.Services.AddScoped<DeveloperRetention>();
 builder.Services.AddOptions<GameClaimOptions>().Bind(builder.Configuration.GetSection(GameClaimOptions.SectionName))
     .Validate(GameClaimOptions.IsValid, "GameClaims: Zeiten und Limits müssen positiv sein.").ValidateOnStart();
 builder.Services.AddScoped<GameClaims>();
+// Spiel nachweisen von Hand: Antrag, Freigabe, Entziehen (Schritt 13.4, E-089).
+builder.Services.AddScoped<GameRequests>();
 if (builder.Configuration.GetValue("Cleanup:Enabled", defaultValue: true))
 {
     builder.Services.AddHostedService<DataCleanupService>();

@@ -20,6 +20,7 @@ public sealed class GamesModel(
     IOptions<SteamLoginOptions> steam,
     DeveloperAccounts accounts,
     GameClaims claims,
+    GameRequests requests,
     CurrentLanguage language) : PageModel
 {
     /// <summary>Hinweis nach einer Weiterleitung, z. B. <c>?status=sent</c>. Nur bekannte Werte werden angezeigt.</summary>
@@ -39,16 +40,34 @@ public sealed class GamesModel(
     [BindProperty]
     public long AppId { get; set; }
 
+    /// <summary>Antrag von Hand (Schritt 13.4): App-ID oder Link und Begründung.</summary>
+    [BindProperty]
+    public string? RequestGame { get; set; }
+
+    [BindProperty]
+    public string? Reason { get; set; }
+
     public DeveloperAccount? Account { get; private set; }
 
     public IReadOnlyList<OwnedGame> Owned { get; private set; } = [];
 
     public IReadOnlyList<OpenClaim> Open { get; private set; } = [];
 
+    public IReadOnlyList<PendingGameRequest> Pending { get; private set; } = [];
+
     public bool InputInvalid { get; private set; }
 
+    public bool RequestGameInvalid { get; private set; }
+
+    public bool ReasonInvalid { get; private set; }
+
+    public static int ReasonMaxLength => AppDbContext.GameRequestReasonMaxLength;
+
     public static readonly string[] Statuses =
-        ["sent", "already", "notfound", "notagame", "noemail", "limit", "steam", "verified", "wrong", "locked", "expired", "gone", "removed"];
+    [
+        "sent", "already", "notfound", "notagame", "noemail", "limit", "steam", "verified", "wrong", "locked", "expired", "gone", "removed",
+        "requested", "alreadyrequested", "toomany", "unconfirmed",
+    ];
 
     public string? Notice => Statuses.Contains(Status) ? Status : null;
 
@@ -99,6 +118,33 @@ public sealed class GamesModel(
         });
     }
 
+    public async Task<IActionResult> OnPostRequestAsync(CancellationToken ct)
+    {
+        if (await LoadAsync(ct) is { } stop)
+        {
+            return stop;
+        }
+
+        RequestGameInvalid = !SteamAppIds.TryParse(RequestGame, out var appId);
+        ReasonInvalid = string.IsNullOrWhiteSpace(Reason) || Reason.Trim().Length > ReasonMaxLength;
+        if (RequestGameInvalid || ReasonInvalid)
+        {
+            return Page();
+        }
+
+        return Back(await requests.CreateAsync(Account!, appId, Reason!, ct) switch
+        {
+            GameRequestResult.Requested => "requested",
+            GameRequestResult.AlreadyYours => "already",
+            GameRequestResult.AlreadyRequested => "alreadyrequested",
+            GameRequestResult.TooMany => "toomany",
+            GameRequestResult.EmailNotConfirmed => "unconfirmed",
+            GameRequestResult.NotFound => "notfound",
+            GameRequestResult.NotAGame => "notagame",
+            _ => "steam",
+        });
+    }
+
     public async Task<IActionResult> OnPostRemoveAsync(CancellationToken ct)
     {
         if (await LoadAsync(ct) is { } stop)
@@ -129,6 +175,7 @@ public sealed class GamesModel(
 
         Owned = await claims.OwnedAsync(Account.Id, ct);
         Open = await claims.OpenAsync(Account.Id, ct);
+        Pending = await requests.PendingAsync(Account.Id, ct);
         return null;
     }
 

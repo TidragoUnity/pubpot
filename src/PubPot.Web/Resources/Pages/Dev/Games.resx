@@ -82,10 +82,10 @@
     <value>Das ist bei Steam kein Spiel, zum Beispiel ein DLC oder ein Soundtrack.</value>
   </data>
   <data name="Notice.noemail" xml:space="preserve">
-    <value>Im Steam-Shop steht für dieses Spiel keine Support-Adresse. Trag sie in Steamworks ein und versuch es dann noch einmal.</value>
+    <value>Im Steam-Shop steht für dieses Spiel keine Support-Adresse. Trag sie in Steamworks ein und versuch es dann noch einmal, oder stell unten einen Antrag.</value>
   </data>
   <data name="Notice.limit" xml:space="preserve">
-    <value>Für heute wurden schon genug Codes verschickt. Bitte versuch es morgen noch einmal.</value>
+    <value>Für heute wurden schon genug Codes verschickt. Bitte versuch es morgen noch einmal, oder stell unten einen Antrag.</value>
   </data>
   <data name="Notice.steam" xml:space="preserve">
     <value>Steam ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal.</value>
@@ -107,5 +107,41 @@
   </data>
   <data name="Notice.removed" xml:space="preserve">
     <value>Das Spiel ist nicht mehr mit deinem Konto verbunden.</value>
+  </data>
+  <data name="Request.Heading" xml:space="preserve">
+    <value>Keine Support-Adresse? Antrag stellen</value>
+  </data>
+  <data name="Request.Intro" xml:space="preserve">
+    <value>Steht im Steam-Shop keine Support-Adresse, oder kommst du an das Postfach nicht heran? Dann prüfen wir von Hand und melden uns per E-Mail.</value>
+  </data>
+  <data name="Request.Pending" xml:space="preserve">
+    <value>{0}: Antrag vom {1}, wir prüfen ihn.</value>
+  </data>
+  <data name="Request.NeedsEmail" xml:space="preserve">
+    <value>Für einen Antrag brauchst du eine bestätigte E-Mail-Adresse, damit wir dir antworten können. Bestätige sie zuerst im Entwickler-Bereich.</value>
+  </data>
+  <data name="Request.Reason" xml:space="preserve">
+    <value>Wie können wir nachvollziehen, dass das Spiel zu dir gehört?</value>
+  </data>
+  <data name="Request.ReasonHint" xml:space="preserve">
+    <value>Zum Beispiel deine Rolle im Studio, die Website des Studios oder ein Link zu einer Ankündigung, in der dein Name steht.</value>
+  </data>
+  <data name="Request.ReasonInvalid" xml:space="preserve">
+    <value>Bitte schreib eine kurze Begründung (höchstens {0} Zeichen).</value>
+  </data>
+  <data name="Request.Button" xml:space="preserve">
+    <value>Antrag stellen</value>
+  </data>
+  <data name="Notice.requested" xml:space="preserve">
+    <value>Danke, dein Antrag ist eingegangen. Wir prüfen ihn und melden uns per E-Mail.</value>
+  </data>
+  <data name="Notice.alreadyrequested" xml:space="preserve">
+    <value>Für dieses Spiel hast du schon einen Antrag gestellt. Wir prüfen ihn.</value>
+  </data>
+  <data name="Notice.toomany" xml:space="preserve">
+    <value>Du hast schon mehrere offene Anträge. Bitte warte, bis wir sie geprüft haben.</value>
+  </data>
+  <data name="Notice.unconfirmed" xml:space="preserve">
+    <value>Bitte bestätige zuerst deine E-Mail-Adresse, damit wir dir antworten können.</value>
   </data>
 </root>

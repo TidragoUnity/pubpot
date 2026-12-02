@@ -315,6 +315,24 @@
   <data name="Mail.Claim.Note" xml:space="preserve">
     <value>The code is valid for {0} minutes. You did not request this and don't know anyone on your team who did? Then simply ignore this email. Nothing happens without the code.</value>
   </data>
+  <data name="Mail.Dev.Approved.Subject" xml:space="preserve">
+    <value>{0} is now linked to your PubPot account</value>
+  </data>
+  <data name="Mail.Dev.Approved.Intro" xml:space="preserve">
+    <value>we reviewed your request: {0} now belongs to your developer account at PubPot. You can see your games here:</value>
+  </data>
+  <data name="Mail.Dev.Rejected.Subject" xml:space="preserve">
+    <value>Your request for {0} at PubPot</value>
+  </data>
+  <data name="Mail.Dev.Rejected.Intro" xml:space="preserve">
+    <value>unfortunately we could not confirm that {0} belongs to you. You can prove it at any time via the support address from the Steam store, or send a new request with more details:</value>
+  </data>
+  <data name="Mail.Dev.Revoked.Subject" xml:space="preserve">
+    <value>{0} is no longer linked to your PubPot account</value>
+  </data>
+  <data name="Mail.Dev.Revoked.Intro" xml:space="preserve">
+    <value>we removed the link between {0} and your developer account at PubPot. Was this a mistake? Then simply verify the game again here:</value>
+  </data>
   <data name="Mail.Dev.Retention.Subject" xml:space="preserve">
     <value>Your developer account at PubPot will be deleted in 30 days</value>
   </data>

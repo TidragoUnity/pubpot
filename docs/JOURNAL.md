@@ -5,6 +5,13 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-12-02 · Schritt 13.4 – Spiel nachweisen von Hand und Verwaltung
+- **Antrag mit Begründung** auf „Meine Spiele“ (E-089), nur mit bestätigter Adresse, höchstens 5 offene pro Konto. Hinweis an das Team ohne persönliche Daten.
+- **Admin-Seite `/admin/developers`:** Anträge annehmen oder ablehnen, Zuordnungen entziehen. Der Entwickler bekommt jedes Mal eine Mail.
+- Migration Nr. 12 (`developer_game_requests`). Entschiedene Anträge werden nach 30 Tagen gelöscht.
+- Beim ersten `check.sh` ist der Testprozess nach 442 Tests einmal abgestürzt („neuer Handshake“), kein fehlgeschlagener Test. Zwei weitere Läufe waren grün. Beobachten, falls es wieder passiert.
+- 16 neue Tests, insgesamt 760.
+
 ## 2026-12-02 · Schritt 13.3 – Spiel nachweisen, Weg A
 - **„Meine Spiele“ unter `/de/dev/games`** (E-088): App-ID oder Steam-Link eingeben, Code an die Support-Adresse aus dem Steam-Shop, Code eingeben, das Spiel gehört zum Konto. Entfernen geht auch.
 - **Schutz:** 8 Ziffern, 30 Minuten, 5 Eingaben, nur als Hash gespeichert, Versuch wird vor dem Vergleich verbraucht. Höchstens 3 Codes pro Spiel und 10 pro Konto am Tag.
