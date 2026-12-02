@@ -265,7 +265,7 @@ Ziel: Du startest mit einem Befehl einen Lasttest gegen deinen lokalen Stack und
 - Jeder Schritt ist ein eigener Branch und PR. `check.sh` prüft die Skripte (Syntax) und die Eingaben von `loadtest.sh` ohne Docker. Ein anderes Ziel als den eigenen Stack kann man gar nicht angeben, auch eine Option wie `--ziel` lehnt das Skript ab.
 - Während eines Tests kann der Alarm „Fehlerquote hoch“ auslösen. Lokal landet die Mail in Mailpit, das ist gewollt und zeigt, dass der Alarm funktioniert.
 
-## Phase 13 – Entwickler-Konto mit Steam-Login ⬜
+## Phase 13 – Entwickler-Konto mit Steam-Login 🔄
 **Kommt vor Phase 9**, wie die Phasen 10 bis 12. Erste von drei Phasen für den Key-Vault (I-03, E-085): 13 Entwickler-Konto, 14 Creator nehmen an Spielen teil, 15 Key-Vault.
 
 Ziel: Entwickler melden sich mit ihrem Steam-Konto an, hinterlegen eine bestätigte E-Mail-Adresse und weisen nach, dass ein Spiel ihnen gehört. Erst dann dürfen sie später für dieses Spiel Keys hochladen (Phase 15).
@@ -285,7 +285,7 @@ Ziel: Entwickler melden sich mit ihrem Steam-Konto an, hinterlegen eine bestäti
 
 | # | Schritt | Status |
 |---|---|---|
-| 13.1 | **Steam-Login, die Technik:** OpenID mit Steam (`/signin-steam`), eigenes Cookie `__Host-pubpot-dev`, Abmelden. Schalter `SteamLogin:Enabled`, ohne ihn ist der Knopf ausgeblendet. Nur die Steam-ID wird übernommen, sie muss die Form `https://steamcommunity.com/openid/id/<17 Ziffern>` haben. Messwerte (Logins nach Ergebnis), keine Steam-ID im Log. **Tests mit einem nachgebauten Steam:** gültige Anmeldung, von Steam abgelehnte Bestätigung, fremder Server in der ID, falsche Rücksprungadresse | ⬜ |
+| 13.1 | **Steam-Login, die Technik:** OpenID mit Steam (`/signin-steam`), eigenes Cookie `__Host-pubpot-dev`, Abmelden. Schalter `SteamLogin:Enabled`, ohne ihn ist der Knopf ausgeblendet. Nur die Steam-ID wird übernommen, sie muss die Form `https://steamcommunity.com/openid/id/<17 Ziffern>` haben. Messwerte (Logins nach Ergebnis), keine Steam-ID im Log. **Tests mit einem nachgebauten Steam:** gültige Anmeldung, von Steam abgelehnte Bestätigung, fremder Server in der ID, falsche Rücksprungadresse. Dazu eigene Prüfungen über die Bibliothek hinaus: alle wichtigen Felder von Steam signiert, Antwort höchstens 5 Minuten alt (E-086) | ✅ |
 | 13.2 | **Entwickler-Konto und Entwickler-Bereich:** Tabelle für Konten (Steam-ID eindeutig, Name, E-Mail, bestätigt am, letzte Aktivität), Migration Nr. 10. Seite `/dev`: beim ersten Login Name und E-Mail eintragen, Bestätigungsmail, danach die eigenen Daten sehen und ändern, als Datei herunterladen und alles löschen. Aufbewahrungsfrist wie bei Anmeldungen. Im Admin-Bereich eine Liste „Entwickler“. Texte DE und EN. Datenschutzerklärung ergänzt (Platzhalter) | ⬜ |
 | 13.3 | **Spiel nachweisen, Weg A:** Im Entwickler-Bereich App-ID oder Steam-Link eingeben. PubPot lädt das Spiel (vorhandener Steam-Import), liest die Support-Adresse und schickt einen Code dorthin. Code eingeben, das Spiel steht unter „Meine Spiele“. Tabelle für die Zuordnung (Konto, Spiel, Weg, bestätigt am), Migration Nr. 11. Limits wie oben, Codes nur als Hash gespeichert. Messwerte nach Ergebnis | ⬜ |
 | 13.4 | **Spiel nachweisen, Weg B, und Verwaltung:** Antrag von Hand mit Begründung, Hinweis an das Team (wie bei Anmeldungen, ohne persönliche Daten). Admin-Seite: Anträge annehmen oder ablehnen, Zuordnungen ansehen und entziehen. Der Entwickler bekommt jeweils eine Mail | ⬜ |

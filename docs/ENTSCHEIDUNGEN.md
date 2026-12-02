@@ -379,6 +379,23 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-086 · Steam-Login für Entwickler, die Technik (13.1)
+**Entscheidungen:**
+- **`AspNet.Security.OpenId.Steam` 10.0.0** (aspnet-contrib, Apache-2.0). Die Bibliothek prüft State und Korrelations-Cookie, fragt bei Steam nach, ob die Bestätigung echt ist (`check_authentication`), und vergleicht die Rücksprungadresse.
+- **Fester Endpunkt statt Discovery:** `https://steamcommunity.com/openid/login` steht in der Konfiguration. So gibt es keine zusätzliche Abfrage bei Steam, und das Feld `op_endpoint` lässt sich genau vergleichen.
+- **Eigene Prüfungen zusätzlich zur Bibliothek** (`DeveloperAuth.VerifiedSteamId`):
+  - Die ID hat genau die Form `https://steamcommunity.com/openid/id/<17 Ziffern>`. Eine ID von einem anderen Server zählt nicht.
+  - `identity` und `claimed_id` sind gleich, `op_endpoint` ist Steam.
+  - Steam hat `op_endpoint`, `claimed_id`, `identity`, `return_to` und `response_nonce` signiert. Nur signierte Felder deckt die Nachfrage bei Steam ab.
+  - Der Zeitstempel in `response_nonce` ist höchstens 5 Minuten alt. Eine mitgeschnittene Antwort lässt sich so nicht später einlösen. Die Bibliothek prüft das nicht.
+- **Kein Steam-Web-API-Schlüssel, keine weiteren Angaben:** Ohne Schlüssel fragt die Bibliothek kein Profil ab. Nach E-Mail oder Namen fragen wir Steam gar nicht erst (Steam liefert sie ohnehin nicht).
+- **Ins Cookie kommen nur Steam-ID und Login-Zeit.** Eigenes Cookie `__Host-pubpot-dev` mit denselben Regeln wie beim Creator-Login: SameSite=Lax (Rücksprung von Steam), 8 Stunden ohne Aktivität, höchstens 24 Stunden.
+- **Schalter `SteamLogin:Enabled`, Standard aus:** Steam braucht kein Secret, also gibt es nur den Schalter. Ohne ihn gibt es weder Seite noch Rücksprung (404).
+- **AngleSharp auf 1.11.0 gehoben:** Das Steam-Paket bringt 1.3.0 mit, darin steckt eine Sicherheitslücke (GHSA-pgww-w46g-26qg, behoben ab 1.5.0). Wir nutzen den HTML-Parser zwar nicht (keine Discovery), heben die Version aber trotzdem.
+- **Eigener Zähler `pubpot.developer.logins`** nach Ergebnis, getrennt vom Twitch-Zähler. So ändert sich an bestehenden Reihen und Dashboards nichts.
+
+**Geprüft am 02.12.:** Das echte Steam antwortet auf `check_authentication` im erwarteten Format (`is_valid:false` bei einer ausgedachten Signatur). Den echten Login mit einem Steam-Konto macht der Nutzer in der Abnahme (13.5).
+
 ## E-085 · Phasen 13 bis 15: Entwickler-Konto, Teilnahme, Key-Vault
 **Wunsch des Nutzers (02.12.):** Entwickler sollen Steam-Keys hochladen, die PubPot an Creator vergibt (I-03). Dafür braucht es zuerst ein Entwickler-Konto und den echten Ablauf „Creator machen mit“. Alle drei Phasen kommen vor dem VPS (Phase 9).
 

@@ -160,6 +160,7 @@ Die Vorlage mit Kommentaren ist [`deploy/.env.example`](deploy/.env.example).
 | `Admin__Username`, `Admin__PasswordHash` | – | Admin-Bereich, ohne Hash aus |
 | `Notifications__Email`, `Notifications__DiscordWebhookUrl` | – | Hinweise auf neue Anmeldungen |
 | `TwitchLogin__ClientId`, `TwitchLogin__ClientSecret` | – | Login für Creator, eigene Twitch-App (geheim), ohne beide aus |
+| `SteamLogin__Enabled` | – | Login für Entwickler mit Steam (`true`), Standard aus. Kein Secret nötig |
 | `COMPOSE_PROFILES` | – | `worker` schaltet den Twitch-Worker dauerhaft ein |
 | `Twitch__ClientId`, `Twitch__ClientSecret` | mit Worker | Twitch-App (geheim) |
 | `Worker__Languages`, `Worker__IntervalMinutes`, `Worker__StopAfterHours`, `Worker__GameIds`, `Worker__UserLogins` | – | was der Worker sammelt |
@@ -338,6 +339,24 @@ dotnet user-secrets set "TwitchLogin:ClientSecret" "<CLIENT_SECRET>" --project s
 Was die App von Twitch bekommt: Twitch-ID, Login-Name, Anzeigename und E-Mail-Adresse (mit dem Hinweis, ob Twitch sie
 bestätigt hat). Das steht nur im Login-Cookie `__Host-pubpot-creator`. Gespeichert wird erst mit der Anmeldung als
 Creator (ab Schritt 8.2). Zugangs-Tokens von Twitch verwirft die App sofort.
+
+### Login für Entwickler mit Steam (optional)
+
+Entwickler melden sich unter `/de/dev` („Entwickler-Bereich“) mit ihrem Steam-Konto an (OpenID 2.0, E-086). Anders
+als bei Twitch braucht es **keine App, kein Secret und keinen Steam-Web-API-Schlüssel**, nur den Schalter
+`SteamLogin__Enabled=true` in `deploy/.env` (für `dotnet run`: `dotnet user-secrets set "SteamLogin:Enabled" "true"`).
+Steam schickt den Browser an die Adresse zurück, über die der Login gestartet wurde, lokal also am besten über Caddy
+(https://localhost/de/dev).
+
+| Einstellung | Umgebungsvariable | Bedeutung |
+|---|---|---|
+| `SteamLogin:Enabled` | `SteamLogin__Enabled` | `true` = Login und Seite an, sonst 404 |
+| `SteamLogin:IdleTimeout` / `SteamLogin:MaxSessionLifetime` | `SteamLogin__IdleTimeout` / `SteamLogin__MaxSessionLifetime` | Sitzungsdauer, Standard `08:00:00` und `1.00:00:00` |
+| `SteamLogin:MaxResponseAge` | `SteamLogin__MaxResponseAge` | So alt darf die Bestätigung von Steam höchstens sein, Standard `00:05:00` |
+| `SteamLogin:LoginsPerWindow` / `SteamLogin:LoginWindow` | `SteamLogin__LoginsPerWindow` / `SteamLogin__LoginWindow` | Rate-Limit für den Login-Start pro IP, Standard 20 in `00:10:00` |
+
+Was die App von Steam bekommt: nur die Steam-ID (SteamID64). Sie steht im Login-Cookie `__Host-pubpot-dev`, getrennt
+von den Cookies für Admin und Creator. Ein Passwort sieht PubPot nie.
 
 ### Spiele von Steam (Katalog-Entwurf, nur Admin)
 

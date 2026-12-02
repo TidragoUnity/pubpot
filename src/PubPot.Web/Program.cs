@@ -11,6 +11,7 @@ using PubPot.Web;
 using PubPot.Web.Admin;
 using PubPot.Web.Creators;
 using PubPot.Web.Data;
+using PubPot.Web.Developers;
 using PubPot.Web.Email;
 using PubPot.Web.Forms;
 using PubPot.Web.Games;
@@ -160,6 +161,9 @@ builder.Services.AddScoped<AdminSignups>();
 // --- Login für Creator mit Twitch (Schritt 8.1, E-062) ---
 // Eigene Twitch-App, eigenes Cookie. Ohne TwitchLogin__ClientId und TwitchLogin__ClientSecret ist der Login aus.
 builder.Services.AddCreatorAuthentication(builder.Configuration);
+// --- Login für Entwickler mit Steam (Schritt 13.1, E-086) ---
+// OpenID 2.0, kein Secret nötig. Eigenes Cookie, getrennt von Admin und Creatorn. Ohne SteamLogin__Enabled aus.
+builder.Services.AddDeveloperAuthentication(builder.Configuration);
 // „Mein Bereich“: eigene Anmeldung ansehen, herunterladen, löschen (Schritt 8.3, E-064).
 builder.Services.AddScoped<CreatorAccount>();
 // Zuschauerzahlen pro Spiel aus der Worker-Datenbank, nur lesend (Schritt 8.6, E-067). Ohne ConnectionStrings:Twitch aus.
@@ -227,7 +231,8 @@ builder.Services.AddSingleton<FormTiming>();
 builder.Services.AddFormRateLimiting(
     spamSection.Get<SpamOptions>() ?? new SpamOptions(),
     builder.Configuration.GetSection(AdminOptions.SectionName).Get<AdminOptions>() ?? new AdminOptions(),
-    builder.Configuration.GetSection(TwitchLoginOptions.SectionName).Get<TwitchLoginOptions>() ?? new TwitchLoginOptions());
+    builder.Configuration.GetSection(TwitchLoginOptions.SectionName).Get<TwitchLoginOptions>() ?? new TwitchLoginOptions(),
+    builder.Configuration.GetSection(SteamLoginOptions.SectionName).Get<SteamLoginOptions>() ?? new SteamLoginOptions());
 
 // HSTS: Browser merken sich ein Jahr lang, die Seite nur per HTTPS aufzurufen.
 builder.Services.AddHsts(o =>
@@ -266,6 +271,11 @@ if (!app.Services.GetRequiredService<IOptions<AdminOptions>>().Value.IsEnabled)
 if (!app.Services.GetRequiredService<IOptions<TwitchLoginOptions>>().Value.IsEnabled)
 {
     app.Logger.LogInformation("Twitch-Login ist aus, weil TwitchLogin:ClientId oder TwitchLogin:ClientSecret fehlt.");
+}
+
+if (!app.Services.GetRequiredService<IOptions<SteamLoginOptions>>().Value.Enabled)
+{
+    app.Logger.LogInformation("Steam-Login für Entwickler ist aus (SteamLogin:Enabled).");
 }
 
 if (!app.Services.GetRequiredService<IOptions<NotificationOptions>>().Value.EmailEnabled)
@@ -329,6 +339,7 @@ app.MapGet("/lang/{culture}", (string culture, string? returnPath, HttpContext c
 });
 
 app.MapCreatorLogin();
+app.MapDeveloperLogin();
 app.MapGameImages();
 
 app.MapRazorPages().WithStaticAssets();

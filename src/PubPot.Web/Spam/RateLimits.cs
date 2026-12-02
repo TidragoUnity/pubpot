@@ -1,6 +1,7 @@
 using System.Threading.RateLimiting;
 using PubPot.Web.Admin;
 using PubPot.Web.Creators;
+using PubPot.Web.Developers;
 
 namespace PubPot.Web.Spam;
 
@@ -21,7 +22,7 @@ public static class RateLimits
     public const string AdminLogin = "admin-login";
 
     public static IServiceCollection AddFormRateLimiting(
-        this IServiceCollection services, SpamOptions spam, AdminOptions admin, TwitchLoginOptions twitch) =>
+        this IServiceCollection services, SpamOptions spam, AdminOptions admin, TwitchLoginOptions twitch, SteamLoginOptions steam) =>
         services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -29,6 +30,7 @@ public static class RateLimits
             o.AddPolicy(AdminLogin, context => PostsPerIp(context, admin.LoginPostsPerWindow, admin.LoginWindow));
             // Start des Twitch-Logins ist ein GET (Link), deshalb hier jede Anfrage zählen.
             o.AddPolicy(CreatorAuth.RateLimitPolicy, context => RequestsPerIp(context, twitch.LoginsPerWindow, twitch.LoginWindow));
+            o.AddPolicy(DeveloperAuth.RateLimitPolicy, context => RequestsPerIp(context, steam.LoginsPerWindow, steam.LoginWindow));
         });
 
     private static RateLimitPartition<string> PostsPerIp(HttpContext context, int limit, TimeSpan window) =>

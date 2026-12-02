@@ -41,6 +41,9 @@ public sealed class DatabaseWebFactory : WebApplicationFactory<Program>, IAsyncL
     /// <summary>Nachgebauter Steam-Shop für den Import von Spielen (Schritt 8.4).</summary>
     public FakeSteam Steam { get; } = new();
 
+    /// <summary>Nachgebautes „Mit Steam anmelden“: Der Login für Entwickler ist in diesen Tests an (Schritt 13.1).</summary>
+    public FakeSteamLogin SteamLogin { get; } = new();
+
     /// <summary>Log-Einträge der App, nur zwischen <c>Logs.Start()</c> und <c>Logs.Stop()</c>.</summary>
     public LogCapture Logs { get; } = new();
 
@@ -62,6 +65,7 @@ public sealed class DatabaseWebFactory : WebApplicationFactory<Program>, IAsyncL
         TestSettings.Apply(builder);
         Twitch.UseIn(builder);
         Steam.UseIn(builder);
+        SteamLogin.UseIn(builder);
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEmailTransport>(Mail);
@@ -76,6 +80,7 @@ public sealed class DatabaseWebFactory : WebApplicationFactory<Program>, IAsyncL
         Mail.Reset();
         Twitch.Reset();
         Steam.Reset();
+        SteamLogin.Reset();
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await db.Database.ExecuteSqlRawAsync("TRUNCATE signups, signup_confirmations, outbox_emails, steam_games, steam_game_images CASCADE");

@@ -5,6 +5,12 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-12-02 · Schritt 13.1 – Steam-Login, die Technik
+- **„Mit Steam anmelden“** (E-086): `/de/login/steam`, Rücksprung `/signin-steam`, eigenes Cookie `__Host-pubpot-dev`, Seite `/de/dev` mit Steam-ID und Abmelden. Schalter `SteamLogin__Enabled`, Standard aus.
+- **Eigene Prüfungen** über die Bibliothek hinaus: ID nur von steamcommunity.com, alle wichtigen Felder signiert, Antwort höchstens 5 Minuten alt.
+- **Tests mit nachgebautem Steam:** normaler Ablauf, zehn manipulierte Antworten, untergeschobener Rücksprung, Abbrechen, Abmelden, Trennung von Admin und Creator, Zähler, Log ohne Steam-ID, Rate-Limit.
+- AngleSharp (kommt mit dem Steam-Paket) wegen einer Sicherheitslücke auf 1.11.0 gehoben.
+
 ## 2026-12-02 · Phasen 13 bis 15 geplant: Entwickler-Konto, Teilnahme, Key-Vault
 - **I-03 besprochen:** Steam-Keys sind kostenlos, bis 5.000 pro Spiel ohne Einzelprüfung. Externe Verkäufe begrenzt Valve, Bewertungen aus Keys zählen nicht.
 - **Entscheidungen F-042 bis F-045** (E-085): Login für Entwickler mit Steam, Nachweis des Spiels per Code an die Support-Adresse aus dem Steam-Shop oder von Hand, nur „vergeben“ statt „eingelöst“, beim Löschen eines Creators bleibt der Key vergeben.
