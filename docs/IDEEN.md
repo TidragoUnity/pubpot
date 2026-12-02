@@ -20,7 +20,7 @@ Wenn eine Idee dran ist, so vorgehen:
 |---|---|---|
 | I-01 | Creator sehen, wer ein Spiel noch bewirbt, und bilden Gruppen | 💡 (Daten dafür gibt es, siehe I-04) |
 | I-02 | Entwickler legen ihre Pools zu einem Bündel zusammen | 💡 |
-| I-03 | Steam-Keys direkt an Creator ausgeben | 💡 |
+| I-03 | Steam-Keys direkt an Creator ausgeben | 🗺️ Phasen 13 bis 15 (E-085) |
 | I-04 | Spielekatalog wie eine Steam-Seite, mit Teilnehmern und Pot-Größe | 📝 Entwurf im Admin-Bereich (Phase 8) |
 | I-05 | Entwickler finden Mitstreiter: „Open to Contribute“ und Gesuche | 💡 |
 | I-06 | Abnahmekurve: Viel Werbung von einer Person zählt weniger | 🗺️ Vergleich im Admin-Bereich (Phase 10) |
@@ -78,7 +78,9 @@ Wenn eine Idee dran ist, so vorgehen:
 
 ---
 
-## I-03 · Steam-Keys direkt an Creator 💡
+## I-03 · Steam-Keys direkt an Creator 🗺️
+
+**Geplant als Phasen 13 bis 15** (E-085): Entwickler-Konto mit Steam-Login, Teilnahme der Creator, Key-Vault. Die Fragen unten sind dort beantwortet (Variante A, Key-Vorrat).
 
 **Idee:** Ein Creator, der ein Spiel bewerben will, bekommt sofort einen Steam-Key, ohne beim Entwickler nachfragen zu müssen.
 

@@ -379,6 +379,26 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-085 · Phasen 13 bis 15: Entwickler-Konto, Teilnahme, Key-Vault
+**Wunsch des Nutzers (02.12.):** Entwickler sollen Steam-Keys hochladen, die PubPot an Creator vergibt (I-03). Dafür braucht es zuerst ein Entwickler-Konto und den echten Ablauf „Creator machen mit“. Alle drei Phasen kommen vor dem VPS (Phase 9).
+
+**Entscheidungen des Nutzers:**
+- Login für Entwickler mit Steam (F-042).
+- Nachweis des Spiels über einen Code an die Support-Adresse aus dem Steam-Shop, sonst Freigabe von Hand (F-043).
+- Der Vault verfolgt nur „vergeben“, nicht „eingelöst“ (F-044).
+- Löscht ein Creator sein Konto, bleibt der Key als vergeben stehen, ohne Verbindung zum Creator, und der Entwickler bekommt eine Mail (F-045).
+- Die Teilnahme der Creator ist eine eigene Phase (14).
+
+**Technische Entscheidungen:**
+- **OpenID 2.0 mit `AspNet.Security.OpenId.Steam`:** Steam bietet nur dieses Verfahren für „Mit Steam anmelden“. Das Paket prüft jede Bestätigung direkt bei Steam (`check_authentication`), eine gefälschte Rücksprung-URL reicht also nicht.
+- **Kein Steam-Web-API-Schlüssel:** Für die Anmeldung braucht man keinen, nur für Profilnamen und -bilder. Den Namen trägt der Entwickler selbst ein. So gibt es kein weiteres Secret.
+- **Der Steam-Login beweist nur, wer jemand ist, nicht welche Spiele er verwaltet.** Steam bietet dafür keine öffentliche Abfrage. Deshalb der eigene Nachweis pro Spiel.
+- **Weg A nutzt `support_info.email` aus `appdetails`:** öffentlich, ohne Schlüssel, vom Entwickler selbst in Steamworks gepflegt. Nicht jedes Spiel hat eine Adresse, dafür gibt es Weg C.
+- **Codes nur als Hash, mit Limits:** Weg A schickt Mails an fremde Postfächer. Ohne Limits könnte jemand PubPot benutzen, um Support-Adressen mit Mails zu überschwemmen.
+- **Getrennte Cookies für Admin, Creator und Entwickler:** Ein Fehler in einem Bereich öffnet keinen anderen.
+
+**Gelernt zu Steam-Keys (02.12., Steamworks-Dokumentation):** Keys sind kostenlos, bis 5.000 pro Spiel ohne Einzelprüfung, Keys vor dem Release (Presse, Influencer) bis etwa 2.500. Steam-Kunden dürfen kein schlechteres Angebot bekommen als Käufer von Keys. Bewertungen aus Key-Aktivierungen zählen seit 2016 nicht in die Wertung.
+
 ## E-084 · Abnahme Phase 12: Lasttest (12.4)
 **Ergebnis mit Grenzen wie auf dem VPS** (Website 0,85, Datenbank 0,3, Caddy 0,35 CPU, E-082):
 
