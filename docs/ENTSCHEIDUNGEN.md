@@ -379,6 +379,32 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-084 · Abnahme Phase 12: Lasttest (12.4)
+**Ergebnis mit Grenzen wie auf dem VPS** (Website 0,85, Datenbank 0,3, Caddy 0,35 CPU, E-082):
+
+| Szenario | Last | 95 % unter | Fehler |
+|---|---|---|---|
+| `spitze --nutzer 250` (öffentlich) | bis 1.000 gleichzeitige Nutzer, rund 230 Anfragen/s | 118 ms | 0 |
+| `admin` (5 Nutzer, 2 Minuten) | rund 1 Anfrage/s | 120 ms | 0 von 167 |
+
+**Admin-Bereich im Einzelnen:**
+
+| Seite | Median | 95 % unter |
+|---|---|---|
+| Anmeldungen | 3 ms | 7 ms |
+| Katalog | 3 ms | 6 ms |
+| Spieleseite mit Kurve, 30 Tagen und Rechner | 74 ms | 154 ms |
+| Spieleseite in der Grundeinstellung | 73 ms | 122 ms |
+
+**Gelesen:**
+- Die Spieleseite kostet schon ohne Last rund 75 ms, die Grundeinstellung kaum weniger als die teuerste Variante. Die Zeit steckt also in dem, was beide laden (am ehesten die Twitch-Zuschauer pro Stunde), nicht in Kurve, Zeitraum oder Rechner.
+- Der Höchstwert von 662 ms war die Anmeldung in `setup()`: Das Prüfen des Passworts ist absichtlich teuer. Keine Admin-Seite brauchte mehr als 223 ms.
+- Der erste Engpass bei vielen öffentlichen Nutzern war Caddy (TLS), behoben durch die Aufteilung in E-082.
+
+**Entscheidung: nichts optimieren.** Die App bleibt mit VPS-Grenzen überall unter 300 ms. Im Admin-Bereich arbeiten nur wenige Personen gleichzeitig. Wo genau die Grenze des Admin-Bereichs liegt, ist bewusst nicht ausgemessen. Wird die Spieleseite später zu langsam, wäre der erste Ansatz, die Twitch-Stundenwerte vorzuberechnen statt bei jedem Aufruf zu summieren.
+
+**Später:** Auf dem VPS (Phase 9) läuft dasselbe Skript gegen Staging. Dann zeigt sich, ob die festen Anteile pro Container hier strenger waren als die geteilte CPU dort.
+
 ## E-083 · Szenario `admin` im Lasttest (12.3)
 **Entscheidungen:**
 - **Ein Login für alle virtuellen Nutzer:** `setup()` meldet sich einmal an, alle teilen sich danach das Sitzungs-Cookie. So bleibt es bei einem einzigen Login. Die Sperre nach Fehlversuchen und das Limit pro IP (E-026) werden nicht berührt.

@@ -26,7 +26,7 @@ Am Ende jeder Sitzung die Abschnitte **Stand** und **Nächste Aufgabe** aktualis
 - **CSP:** kein `style="…"` und kein Inline-`<script>`. Styles kommen nach `wwwroot/css/site.css`, Skripte als Datei nach `wwwroot/js`.
 - **Texte** stehen immer in `.resx`, Deutsch und Englisch (`*.en.resx`). Der Paritätstest meldet fehlende Übersetzungen.
 
-## Stand (2026-11-29)
+## Stand (2026-12-02)
 - **Phasen 0–7 fertig:** Website DE/EN mit Anmeldung, Double-Opt-in, Spam-Schutz, Admin-Bereich, Aufbewahrungsfrist. Docker-Stack hinter Caddy (`https://localhost`).
 - **Phase 6 (CI):** Jeder PR durchläuft „Build und Tests“ (`check.sh`), „Images und Smoke-Test“ (`smoke-test.sh`, Trivy) und CodeQL. Merges auf `main` legen die Images öffentlich in GHCR ab (`ghcr.io/tidragounity/pubpot-{web,migrate,worker}:<sha>`). Dependabot läuft wöchentlich. `main` ist geschützt: nur PRs, nur Squash, nur mit grüner CI (E-040 bis E-048).
 - **Phase 7 (Monitoring, lokal):**
@@ -37,11 +37,11 @@ Am Ende jeder Sitzung die Abschnitte **Stand** und **Nächste Aufgabe** aktualis
   - Abnahme: jeder Alarm ausgelöst, Mails in Mailpit (E-058). Die README hat den Abschnitt „Monitoring, Alarme und Backups“.
   - 7.10: Eigene Zähler starten mit 0, damit `increase()` das erste Ereignis sieht. „Anmeldungen pro Tag“ als Tagesbalken (E-059).
 - 643 Tests, 17 Regel-Tests, Smoke-Test mit 28 Prüfungen, 9 Migrationen (Web) und 2 (Worker).
-- **Phase 8 fertig** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061, Abnahme E-068): Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063), „Mein Bereich“ (E-064), Spiele von Steam (E-065), Katalog-Vorschau (E-066), „Deine Spiele“ mit Zuschauerzahlen aus dem Worker (E-067). **Phase 10 fertig** (Test-Creator im Katalog, Abnahmekurve, E-069 bis E-074): Test-Creator zuschalten, Beitrag und Beispiel-Einnahmen auf den Cent genau, Abnahmekurven A und B im Vergleich, seit 10.5 in Stufen nach Zuschauerstunden (100 pro Stufe). **Phase 11 fertig** (E-075 bis E-079): Steam-Zahlen sammeln, Erfolgsmessung auf der Spieleseite, Reichweiten-Rechner. **Phase 12 läuft** (Lasttest zum Auslösen, E-080), 12.1 bis 12.3 fertig: `./scripts/loadtest.sh smoke|last|spitze|admin`, standardmäßig mit Grenzen wie auf dem VPS (E-081 bis E-083). **VPS und CD sind Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
+- **Phase 8 fertig** (Twitch-Login, Spiele von Steam, Creator-Übersicht, E-061, Abnahme E-068): Login mit Twitch für Creator (E-062), Anmeldung mit nachgewiesenem Kanal (E-063), „Mein Bereich“ (E-064), Spiele von Steam (E-065), Katalog-Vorschau (E-066), „Deine Spiele“ mit Zuschauerzahlen aus dem Worker (E-067). **Phase 10 fertig** (Test-Creator im Katalog, Abnahmekurve, E-069 bis E-074): Test-Creator zuschalten, Beitrag und Beispiel-Einnahmen auf den Cent genau, Abnahmekurven A und B im Vergleich, seit 10.5 in Stufen nach Zuschauerstunden (100 pro Stufe). **Phase 11 fertig** (E-075 bis E-079): Steam-Zahlen sammeln, Erfolgsmessung auf der Spieleseite, Reichweiten-Rechner. **Phase 12 fertig** (Lasttest zum Auslösen, E-080 bis E-084): `./scripts/loadtest.sh smoke|last|spitze|admin`, standardmäßig mit Grenzen wie auf dem VPS. Abnahme: überall unter 300 ms, nichts zu optimieren. **VPS und CD sind Phase 9**, fein geplant, aber blockiert, bis der Nutzer den Umzug startet (E-060).
 - **Offene Rückfragen:** nur zurückgestellte für Phase 9 (F-022 bis F-025, F-027). Ideen für nach V1 stehen in `docs/IDEEN.md` (I-01 bis I-11).
 
 ## Nächste Aufgabe
-1. **Schritt 12.4 – Abnahme Phase 12** (Plan in `docs/ROADMAP.md`): Der Nutzer startet die Szenarien, vor allem `./scripts/loadtest.sh admin` (Passwort wird verdeckt abgefragt, Claude kennt es nicht). Gemeinsam auswerten: Bis zu wie vielen Nutzern bleibt die App mit Grenzen unter 300 ms, welcher Container stößt zuerst an? Ergebnis in `JOURNAL.md` und einer Entscheidung, Engpässe als eigene Schritte.
+1. **Keine Phase offen.** Der Nutzer entscheidet, wie es weitergeht: Phase 9 (VPS) oder eine Idee aus `docs/IDEEN.md` als neue Phase (erst planen, dann OK abwarten).
 2. Phase 9 (VPS) erst, wenn der Nutzer den Umzug startet, spätestens Anfang Januar 2027.
 3. Der Worker von PubPot darf lokal nur mit der Login-App laufen (Compose-Datei im Scratchpad wie in 8.6), **nie mit den Zugangsdaten der Studie** (F-001). Aus `deploy/.env` **nur die Namen der Schlüssel lesen, nie die Werte.**
 
