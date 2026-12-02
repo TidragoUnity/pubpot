@@ -185,8 +185,8 @@ public sealed class GameClaims(
         db.OutboxEmails.Add(CodeEmail(email, claim.GameName, appId, code, now));
         await db.SaveChangesAsync(ct);
 
-        // Ohne Adresse und ohne Code im Log.
-        log.LogInformation("Code für Spiel {AppId} an die Support-Adresse eingereiht (Konto {AccountId}).", appId, accountId);
+        // Ohne Adresse, Code und Konto im Log (CodeQL stuft die Konto-ID als vertraulich ein).
+        log.LogInformation("Code für Spiel {AppId} an die Support-Adresse eingereiht.", appId);
         return (ClaimStartResult.Sent, claim.GameName);
     }
 
@@ -262,7 +262,7 @@ public sealed class GameClaims(
         }
 
         await transaction.CommitAsync(ct);
-        log.LogInformation("Spiel {AppId} über die Support-Adresse nachgewiesen (Konto {AccountId}).", claim.AppId, accountId);
+        log.LogInformation("Spiel {AppId} über die Support-Adresse nachgewiesen.", claim.AppId);
         return ClaimVerifyResult.Verified;
     }
 
