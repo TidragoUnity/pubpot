@@ -238,7 +238,7 @@ public sealed class DeveloperAccounts(
     /// Alles, was PubPot zu diesem Entwickler speichert, als JSON (Auskunft, Art. 15 DSGVO, und Mitnahme, Art. 20).
     /// TODO: anwaltlich prüfen lassen.
     /// </summary>
-    public byte[] Export(DeveloperIdentity developer, DeveloperAccount? account, string? pendingEmail) =>
+    public byte[] Export(DeveloperIdentity developer, DeveloperAccount? account, string? pendingEmail, IReadOnlyList<OwnedGame> games) =>
         JsonSerializer.SerializeToUtf8Bytes(new
         {
             exportedAt = time.GetUtcNow(),
@@ -260,6 +260,7 @@ public sealed class DeveloperAccounts(
                 updatedAt = account.UpdatedAt,
                 lastActivityAt = account.LastActivityAt,
                 retentionWarningSentAt = account.RetentionWarningSentAt,
+                games = games.Select(g => new { appId = g.AppId, name = g.Name, method = g.Method.ToString(), verifiedAt = g.VerifiedAt }),
             },
         }, Json);
 

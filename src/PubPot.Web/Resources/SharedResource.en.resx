@@ -303,6 +303,18 @@
   <data name="Mail.Dev.NotYou" xml:space="preserve">
     <value>You did not create a developer account at PubPot? Then simply ignore this email. Without confirmation, we delete the address after 30 days.</value>
   </data>
+  <data name="Mail.Claim.Subject" xml:space="preserve">
+    <value>verification code for {0}</value>
+  </data>
+  <data name="Mail.Claim.Hello" xml:space="preserve">
+    <value>Hello,</value>
+  </data>
+  <data name="Mail.Claim.Intro" xml:space="preserve">
+    <value>someone would like to link the game “{0}” (Steam app {1}) to a developer account at PubPot. This address is listed in the Steam store as the game's support address. With this code, the person confirms that they can read this mailbox:</value>
+  </data>
+  <data name="Mail.Claim.Note" xml:space="preserve">
+    <value>The code is valid for {0} minutes. You did not request this and don't know anyone on your team who did? Then simply ignore this email. Nothing happens without the code.</value>
+  </data>
   <data name="Mail.Dev.Retention.Subject" xml:space="preserve">
     <value>Your developer account at PubPot will be deleted in 30 days</value>
   </data>

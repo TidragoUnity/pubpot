@@ -364,6 +364,17 @@ lädt sie als Datei herunter und löscht das Konto selbst. Im Admin-Bereich steh
 Aufbewahrung: Ohne bestätigte Adresse wird ein Konto 30 Tage nach dem letzten Besuch gelöscht. Nach 12 Monaten ohne
 Besuch kommt eine Warnmail, 30 Tage später wird gelöscht, außer der Entwickler meldet sich vorher an.
 
+Unter `/de/dev/games` („Meine Spiele“) weist der Entwickler nach, dass ihm ein Spiel gehört (E-088): PubPot schickt
+einen 8-stelligen Code an die Support-Adresse aus dem Steam-Shop (`support_info.email` in `appdetails`), der Entwickler
+gibt ihn ein. Erst dann wird das Spiel in den Katalog geladen. Lokal landet die Mail in Mailpit, nie beim echten
+Support-Postfach.
+
+| Einstellung | Umgebungsvariable | Bedeutung |
+|---|---|---|
+| `GameClaims:CodeLifetime` | `GameClaims__CodeLifetime` | Gültigkeit eines Codes, Standard `00:30:00` |
+| `GameClaims:MaxAttempts` | `GameClaims__MaxAttempts` | Eingaben pro Code, Standard 5 |
+| `GameClaims:MaxCodesPerGamePerDay` / `GameClaims:MaxCodesPerAccountPerDay` | `GameClaims__MaxCodesPerGamePerDay` / `GameClaims__MaxCodesPerAccountPerDay` | Codes in 24 Stunden pro Spiel (über alle Konten) und pro Konto, Standard 3 und 10 |
+
 ### Spiele von Steam (Katalog-Entwurf, nur Admin)
 
 Unter `/admin/games` lädt der Admin Spiele aus dem Steam-Shop: App-ID oder Steam-Link eingeben, höchstens 10 auf

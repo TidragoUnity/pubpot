@@ -20,6 +20,7 @@ namespace PubPot.Web.Pages.Dev;
 public sealed class IndexModel(
     IOptions<SteamLoginOptions> steam,
     DeveloperAccounts accounts,
+    GameClaims claims,
     CurrentLanguage language,
     TimeProvider time) : PageModel
 {
@@ -55,6 +56,9 @@ public sealed class IndexModel(
 
     /// <summary>Neue Adresse, die noch auf den Klick in der Mail wartet.</summary>
     public string? PendingEmail { get; private set; }
+
+    /// <summary>Nachgewiesene Spiele (Schritt 13.3), verwaltet unter „Meine Spiele“.</summary>
+    public IReadOnlyList<OwnedGame> Games { get; private set; } = [];
 
     public bool DeleteNotConfirmed { get; private set; }
 
@@ -134,7 +138,7 @@ public sealed class IndexModel(
         }
 
         var date = time.GetUtcNow().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-        return File(accounts.Export(Developer, Account, PendingEmail), "application/json; charset=utf-8", $"pubpot-dev-{date}.json");
+        return File(accounts.Export(Developer, Account, PendingEmail, Games), "application/json; charset=utf-8", $"pubpot-dev-{date}.json");
     }
 
     public async Task<IActionResult> OnPostDeleteAsync(CancellationToken ct)
@@ -189,6 +193,7 @@ public sealed class IndexModel(
         {
             Account = await accounts.FindAsync(Developer, ct);
             PendingEmail = Account is null ? null : await accounts.PendingEmailAsync(Account.Id, ct);
+            Games = Account is null ? [] : await claims.OwnedAsync(Account.Id, ct);
         }
     }
 

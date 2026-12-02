@@ -37,6 +37,9 @@ public sealed class DeveloperRetention(
         var o = options.Value;
 
         var expiredLinks = await db.DeveloperEmailConfirmations.Where(c => c.ExpiresAt < now).ExecuteDeleteAsync(ct);
+        // Verschickte Codes für Spiele (13.3) zählen einen Tag lang für die Limits, danach braucht sie niemand mehr.
+        var claimsBefore = now.AddDays(-2);
+        await db.DeveloperGameClaims.Where(c => c.CreatedAt < claimsBefore).ExecuteDeleteAsync(ct);
 
         var unconfirmedBefore = now - o.UnconfirmedRetention;
         var unconfirmed = await DeleteAllAsync(

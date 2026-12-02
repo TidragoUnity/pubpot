@@ -5,6 +5,13 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-12-02 · Schritt 13.3 – Spiel nachweisen, Weg A
+- **„Meine Spiele“ unter `/de/dev/games`** (E-088): App-ID oder Steam-Link eingeben, Code an die Support-Adresse aus dem Steam-Shop, Code eingeben, das Spiel gehört zum Konto. Entfernen geht auch.
+- **Schutz:** 8 Ziffern, 30 Minuten, 5 Eingaben, nur als Hash gespeichert, Versuch wird vor dem Vergleich verbraucht. Höchstens 3 Codes pro Spiel und 10 pro Konto am Tag.
+- **Erst mit dem richtigen Code** lädt PubPot das Spiel in den Katalog. Migration Nr. 11 (`developer_games`, `developer_game_claims`).
+- Gefunden beim Testen: EF kann nicht nach einer Eigenschaft eines Records sortieren, in das schon projiziert wurde. Erst sortieren, dann projizieren.
+- 29 neue Tests, insgesamt 744.
+
 ## 2026-12-02 · Schritt 13.2 – Entwickler-Konto und Entwickler-Bereich
 - **Konto anlegen unter `/de/dev`** (E-087): Name und E-Mail-Adresse, Bestätigung per Link (`/de/dev/confirm`, erst der Button bestätigt). Migration Nr. 10 mit `developer_accounts` und `developer_email_confirmations`.
 - **Selbst verwalten:** Name sofort ändern, neue Adresse erst nach Bestätigung (die alte bleibt bis dahin), Daten als JSON herunterladen, Konto löschen (samt Mails im Mail-Ausgang).

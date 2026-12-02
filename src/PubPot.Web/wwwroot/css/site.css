@@ -870,6 +870,28 @@ main {
   overflow-wrap: anywhere;
 }
 
+/* Entwickler-Bereich: nachgewiesene Spiele mit Knopf „Entfernen“ in derselben Zeile (Schritt 13.3) */
+.owned-games {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 1.5rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.owned-games li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.inline-form {
+  display: inline;
+  margin: 0;
+}
+
 /* „Mein Bereich“: eigene Angaben als Liste (Schritt 8.3) */
 .my-data {
   display: grid;

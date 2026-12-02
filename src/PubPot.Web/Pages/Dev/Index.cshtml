@@ -72,6 +72,27 @@
             </section>
         }
 
+        @if (Model.Account is not null)
+        {
+            <section aria-labelledby="games-heading">
+                <h2 id="games-heading">@L["Games.Heading"]</h2>
+                @if (Model.Games.Count == 0)
+                {
+                    <p>@L["Games.None"]</p>
+                }
+                else
+                {
+                    <ul>
+                        @foreach (var game in Model.Games)
+                        {
+                            <li><a href="@game.StoreUrl" rel="noopener noreferrer">@game.Name</a></li>
+                        }
+                    </ul>
+                }
+                <a class="btn btn-primary" asp-page="/Dev/Games" asp-route-culture="@Lang.Code">@L["Games.Manage"]</a>
+            </section>
+        }
+
         <section aria-labelledby="edit-heading">
             <h2 id="edit-heading">@(Model.Account is null ? L["Create.Heading"] : L["Edit.Heading"])</h2>
             <p>@(Model.Account is null ? L["Create.Intro"] : L["Edit.Intro"])</p>
