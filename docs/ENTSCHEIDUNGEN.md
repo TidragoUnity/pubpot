@@ -379,6 +379,22 @@ Zwei Funde aus der Abnahme 5.8.
 - **Blackbox-Exporter statt Uptime Kuma** („oder vergleichbar“ laut Auftrag): Erreichbarkeit der Website über Caddy, Worker über seine Metriken. Alles als Datei im Repo, getestet, ein Alarmweg über Alertmanager. Die Push-URL des Workers kommt trotzdem, für einen externen Dienst in Phase 8.
 **Warum:** Konfiguration als Code lässt sich prüfen, versionieren und auf dem VPS identisch wiederherstellen. Klick-Konfiguration geht mit einem Volume verloren.
 
+## E-087 · Entwickler-Konto und Entwickler-Bereich (13.2)
+**Entscheidungen:**
+- **Eigene Tabelle `developer_accounts`, nicht die Anmeldungen (`signups`):** Anmeldungen sind Akquise-Kontakte mit Einwilligungstext und Status im Admin-Bereich. Ein Konto gehört zu einem Steam-Login und wird nur über die Steam-ID gefunden. Ein Steam-Konto hat höchstens ein Entwickler-Konto (eindeutiger Index).
+- **Name sofort, E-Mail-Adresse erst nach Bestätigung:** Der Entwickler ist über Steam angemeldet, den Namen darf er also direkt ändern. Eine Adresse steht aber erst nach dem Klick auf den Link im Konto. Bis dahin wartet sie in `developer_email_confirmations`, und eine bisher bestätigte Adresse bleibt gültig. So landet nie eine fremde, unbestätigte Adresse als Ziel für Nachrichten im Konto.
+- **Bestätigen ohne Login:** Der Link beweist, dass die Person das Postfach liest, und gehört zu genau einem Konto. Wie bei Anmeldungen bestätigt erst der Klick auf den Button (POST), nicht schon das Öffnen des Links.
+- **Gleiche Schutzregeln wie bei Anmeldungen:** Token nur als SHA-256-Hash, 30 Tage gültig, nur der neueste Link gilt, Sperrfrist gegen Mail-Fluten, Mails nur als Text.
+- **Aufbewahrung mit denselben Fristen wie E-023, aber ohne eigenen Link:**
+  - Ohne bestätigte Adresse: gelöscht 30 Tage nach dem letzten Besuch.
+  - 12 Monate ohne Besuch: Warnmail mit dem Link zum Entwickler-Bereich. Einmal mit Steam anmelden reicht, ein Token wie bei „Ich möchte dabei bleiben“ braucht es nicht.
+  - 30 Tage nach der Warnmail ohne Besuch: gelöscht.
+  - Ein Besuch wird höchstens einmal pro Stunde gespeichert, damit nicht jeder Seitenaufruf in die Datenbank schreibt.
+- **Löschen nimmt die Mails mit:** Mails im Mail-Ausgang an die Adressen des Kontos werden mit gelöscht, außer eine Anmeldung oder ein anderes Konto nutzt dieselbe Adresse.
+- **Keine Einwilligungs-Checkbox:** Das Konto ist eine Funktion, die der Entwickler selbst nutzt, keine Werbe-Einwilligung. Die Datenschutzerklärung beschreibt es (Platzhalter). TODO: Rechtsgrundlage anwaltlich prüfen lassen.
+- **Admin-Liste nur zum Ansehen:** Ändern und Löschen macht der Entwickler selbst. Spiele zuordnen und entziehen kommt in 13.4.
+- **Zwei neue Werte für `pubpot.cleanup.deleted`:** `unconfirmed_developers` und `inactive_developers`.
+
 ## E-086 · Steam-Login für Entwickler, die Technik (13.1)
 **Entscheidungen:**
 - **`AspNet.Security.OpenId.Steam` 10.0.0** (aspnet-contrib, Apache-2.0). Die Bibliothek prüft State und Korrelations-Cookie, fragt bei Steam nach, ob die Bestätigung echt ist (`check_authentication`), und vergleicht die Rücksprungadresse.

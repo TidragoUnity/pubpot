@@ -291,4 +291,28 @@
   <data name="Mail.Kept.Note" xml:space="preserve">
     <value>Falls wieder 12 Monate lang nichts passiert, fragen wir dich noch einmal.</value>
   </data>
+  <data name="Mail.Dev.Confirm.Subject" xml:space="preserve">
+    <value>Bitte bestätige deine E-Mail-Adresse bei PubPot</value>
+  </data>
+  <data name="Mail.Dev.Confirm.Intro" xml:space="preserve">
+    <value>du hast diese E-Mail-Adresse für dein Entwickler-Konto bei PubPot angegeben. Bitte bestätige sie über diesen Link:</value>
+  </data>
+  <data name="Mail.Dev.Confirm.Note" xml:space="preserve">
+    <value>Erst danach schicken wir Nachrichten zu deinem Konto an diese Adresse. Der Link ist 30 Tage gültig.</value>
+  </data>
+  <data name="Mail.Dev.NotYou" xml:space="preserve">
+    <value>Du hast kein Entwickler-Konto bei PubPot angelegt? Dann ignoriere diese E-Mail einfach. Ohne Bestätigung löschen wir die Adresse nach 30 Tagen.</value>
+  </data>
+  <data name="Mail.Dev.Retention.Subject" xml:space="preserve">
+    <value>Dein Entwickler-Konto bei PubPot wird in 30 Tagen gelöscht</value>
+  </data>
+  <data name="Mail.Dev.Retention.Intro" xml:space="preserve">
+    <value>du hast dich seit 12 Monaten nicht mehr in deinem Entwickler-Konto bei PubPot angemeldet. Damit wir Daten nicht länger als nötig speichern, löschen wir dein Konto am {0}.</value>
+  </data>
+  <data name="Mail.Dev.Retention.Action" xml:space="preserve">
+    <value>Möchtest du es behalten? Dann melde dich vorher einmal mit Steam an:</value>
+  </data>
+  <data name="Mail.Dev.Retention.Note" xml:space="preserve">
+    <value>Wenn du nichts tust, löschen wir dein Konto automatisch. Du musst dafür nichts weiter tun.</value>
+  </data>
 </root>

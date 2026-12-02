@@ -72,6 +72,116 @@ namespace PubPot.Web.Data.Migrations
                     b.ToTable("catalog_test_creators", (string)null);
                 });
 
+            modelBuilder.Entity("PubPot.Web.Data.DeveloperAccount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
+                    b.Property<DateTimeOffset?>("EmailConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("email_confirmed_at");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("language");
+
+                    b.Property<DateTimeOffset>("LastActivityAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_activity_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset?>("RetentionWarningSentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("retention_warning_sent_at");
+
+                    b.Property<string>("SteamId")
+                        .IsRequired()
+                        .HasMaxLength(17)
+                        .HasColumnType("character varying(17)")
+                        .HasColumnName("steam_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_developer_accounts");
+
+                    b.HasIndex("LastActivityAt")
+                        .HasDatabaseName("ix_developer_accounts_last_activity_at");
+
+                    b.HasIndex("RetentionWarningSentAt")
+                        .HasDatabaseName("ix_developer_accounts_retention_warning_sent_at");
+
+                    b.HasIndex("SteamId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_developer_accounts_steam_id");
+
+                    b.ToTable("developer_accounts", (string)null);
+                });
+
+            modelBuilder.Entity("PubPot.Web.Data.DeveloperEmailConfirmation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<byte[]>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("bytea")
+                        .HasColumnName("token_hash");
+
+                    b.HasKey("Id")
+                        .HasName("pk_developer_email_confirmations");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_developer_email_confirmations_account_id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_developer_email_confirmations_token_hash");
+
+                    b.ToTable("developer_email_confirmations", (string)null);
+                });
+
             modelBuilder.Entity("PubPot.Web.Data.OutboxEmail", b =>
                 {
                     b.Property<Guid>("Id")
@@ -574,6 +684,18 @@ namespace PubPot.Web.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_catalog_test_creators_steam_games_app_id");
+                });
+
+            modelBuilder.Entity("PubPot.Web.Data.DeveloperEmailConfirmation", b =>
+                {
+                    b.HasOne("PubPot.Web.Data.DeveloperAccount", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_developer_email_confirmations_developer_accounts_account_id");
+
+                    b.Navigation("Account");
                 });
 
             modelBuilder.Entity("PubPot.Web.Data.SignupConfirmation", b =>

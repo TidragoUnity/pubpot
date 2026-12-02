@@ -1,0 +1,31 @@
+@page
+@model PubPot.Web.Pages.Dev.ConfirmModel
+@using static PubPot.Web.Pages.Dev.ConfirmModel
+@{
+    var key = Model.Result switch
+    {
+        View.Prompt => "Prompt",
+        View.Confirmed => "Confirmed",
+        View.Expired => "Expired",
+        _ => "Invalid",
+    };
+    ViewData["Title"] = L[$"{key}.Title"];
+    ViewData["NoIndex"] = true;
+}
+
+<div class="container page-header">
+    <h1>@L[$"{key}.Heading"]</h1>
+    <p class="lead">@L[$"{key}.Text"]</p>
+
+    @if (Model.Result == View.Prompt)
+    {
+        <form method="post">
+            <input type="hidden" asp-for="Token" />
+            <button type="submit" class="btn btn-primary">@L["Prompt.Button"]</button>
+        </form>
+    }
+    else
+    {
+        <a class="btn btn-primary" asp-page="/Dev/Index" asp-route-culture="@Lang.Code">@L["ToDevArea"]</a>
+    }
+</div>

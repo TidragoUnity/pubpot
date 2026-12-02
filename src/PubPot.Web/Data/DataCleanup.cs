@@ -102,6 +102,7 @@ public sealed class DataCleanupService(
                 using var scope = scopes.CreateScope();
                 await scope.ServiceProvider.GetRequiredService<DataCleanup>().RunAsync(stoppingToken);
                 await scope.ServiceProvider.GetRequiredService<Signups.SignupRetention>().RunAsync(stoppingToken);
+                await scope.ServiceProvider.GetRequiredService<Developers.DeveloperRetention>().RunAsync(stoppingToken);
             }
             catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {

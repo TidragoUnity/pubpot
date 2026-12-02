@@ -62,6 +62,22 @@ public sealed class FakeSteamLogin : HttpMessageHandler
             services.Configure<SteamAuthenticationOptions>(DeveloperAuth.SteamScheme, o => o.BackchannelHttpHandler = this));
     }
 
+    /// <summary>Als anderes Steam-Konto auftreten (17 Ziffern).</summary>
+    public void UseAccount(string steamId) => ClaimedId = "https://steamcommunity.com/openid/id/" + steamId;
+
+    /// <summary>Kompletter Login wie im Browser. Gibt die Cookies zurück, mit dem Login-Cookie des Entwicklers darin.</summary>
+    public async Task<CookieJar> LoginAsync(HttpClient client, string start = "/de/login/steam")
+    {
+        var jar = new CookieJar();
+        using var challenge = await TestSupport.GetAsync(client, start);
+        jar.Update(challenge);
+        using var callback = await TestSupport.GetAsync(client, Callback(challenge.Headers.Location!), cookie: jar.Header);
+        jar.Update(callback);
+        return jar.Get(DeveloperAuth.CookieName) is null
+            ? throw new InvalidOperationException("Login beim nachgebauten Steam fehlgeschlagen.")
+            : jar;
+    }
+
     /// <summary>
     /// Die Adresse, mit der Steam den Browser nach der Anmeldung zurückschickt: <c>return_to</c> aus der Anfrage
     /// (mit dem State darin) plus die signierten <c>openid.*</c>-Felder.

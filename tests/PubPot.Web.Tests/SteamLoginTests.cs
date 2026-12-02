@@ -366,6 +366,7 @@ public sealed class SteamLoginDisabledTests(PubPotWebFactory factory) : IClassFi
     [Theory]
     [InlineData("/de/login/steam")]
     [InlineData("/en/dev")]
+    [InlineData("/de/dev/confirm?token=x")]
     [InlineData("/signin-steam?state=x")]
     public async Task Without_the_switch_login_pages_do_not_exist(string path)
     {

@@ -42,6 +42,9 @@
   <data name="Facts.Twitch" xml:space="preserve">
     <value>Sign-in with Twitch (optional, creators only): Twitch sends us your Twitch ID, your channel name and your email address. Until you sign up as a creator, these details are only kept in the login cookie in your browser (until you sign out, at most 24 hours). When you sign up, we store your Twitch ID and channel name as proof that the channel belongs to you. We do not store access keys from Twitch. In “My area” you can see your details, download them as a file and delete them yourself. TODO: have this reviewed by a lawyer.</value>
   </data>
+  <data name="Facts.Steam" xml:space="preserve">
+    <value>Sign-in with Steam (optional, developers only): Steam only sends us the number of your Steam account (Steam ID), no password and no other details. Until you create an account, it is only kept in the login cookie in your browser (until you sign out, at most 24 hours). If you create an account, we store your Steam ID, name and email address. The email address only counts once confirmed via a link (double opt-in). Without confirmation, we delete the account 30 days after your last visit. If you have not visited for 12 months, we remind you by email and delete the account 30 days later unless you sign in. In the developer area you can see your details, download them as a file and delete them yourself. TODO: have this reviewed by a lawyer.</value>
+  </data>
   <data name="Facts.Worker" xml:space="preserve">
     <value>Twitch statistics: a program (Twitch worker) uses the official Twitch interface every few minutes to check which channels in certain languages are live, with game and viewer count. This is public information. We use it for market analysis and, if you sign in with Twitch, for the “Your games” overview in “My area”. TODO: have legal basis, retention period and objection reviewed by a lawyer.</value>
   </data>

@@ -4,13 +4,20 @@
 @{
     ViewData["Title"] = L["Page.Title"];
     ViewData["NoIndex"] = true;
-    var notice = Model.Message switch
+    // LocalizedHtmlString statt string: Die Adresse im Text wird HTML-kodiert, der Text selbst bleibt lesbar (Umlaute).
+    Microsoft.AspNetCore.Mvc.Localization.LocalizedHtmlString? notice = Model.Message switch
     {
-        Notice.LoginFailed => L["Notice.Failed"].Value,
-        Notice.LoginCancelled => L["Notice.Cancelled"].Value,
-        Notice.LoggedOut => L["Notice.LoggedOut"].Value,
+        Notice.LoginFailed => L["Notice.Failed"],
+        Notice.LoginCancelled => L["Notice.Cancelled"],
+        Notice.LoggedOut => L["Notice.LoggedOut"],
+        Notice.Saved => L["Notice.Saved"],
+        Notice.ConfirmationSent => L["Notice.MailSent", Model.PendingEmail ?? ""],
+        Notice.ConfirmationCooldown => L["Notice.Cooldown"],
+        Notice.Deleted => L["Notice.Deleted"],
         _ => null,
     };
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+    string Date(DateTimeOffset value) => PubPot.Web.Admin.AdminText.InBerlin(value).ToString("d", culture);
 }
 
 <div class="container page-header">
@@ -23,7 +30,7 @@
 
     @if (Model.Developer is { } developer)
     {
-        <p class="lead">@L["SignedIn", developer.SteamId]</p>
+        <p class="lead">@(Model.Account is { } signedIn ? L["SignedInAs", signedIn.Name] : L["SignedIn", developer.SteamId])</p>
     }
     else
     {
@@ -35,20 +42,93 @@
 <div class="container prose">
     @if (Model.Developer is { } me)
     {
+        @if (Model.Account is { } account)
+        {
+            <section aria-labelledby="account-heading">
+                <h2 id="account-heading">@L["Account.Heading"]</h2>
+                <dl class="my-data">
+                    <dt>@L["Field.Name"]</dt>
+                    <dd>@account.Name</dd>
+                    <dt>@L["Field.Email"]</dt>
+                    <dd>
+                        @if (account.Email is { } email && account.EmailConfirmedAt is { } confirmed)
+                        {
+                            @email
+                            @(" ")
+                            @L["Email.Confirmed", Date(confirmed)]
+                        }
+                        else
+                        {
+                            @L["Email.None"]
+                        }
+                    </dd>
+                    <dt>@L["Account.Id"]</dt>
+                    <dd><a href="@me.ProfileUrl" rel="noopener noreferrer">@me.SteamId</a></dd>
+                </dl>
+                @if (Model.PendingEmail is { } pending)
+                {
+                    <p role="status">@L["Email.Pending", pending]</p>
+                }
+            </section>
+        }
+
+        <section aria-labelledby="edit-heading">
+            <h2 id="edit-heading">@(Model.Account is null ? L["Create.Heading"] : L["Edit.Heading"])</h2>
+            <p>@(Model.Account is null ? L["Create.Intro"] : L["Edit.Intro"])</p>
+            <form method="post" asp-page-handler="Save" class="form">
+                <div class="field">
+                    <label asp-for="Input.Name"></label>
+                    <input asp-for="Input.Name" autocomplete="name" maxlength="100" required />
+                    <field-error for="Input.Name" />
+                </div>
+                <div class="field">
+                    <label asp-for="Input.Email"></label>
+                    <input asp-for="Input.Email" type="email" autocomplete="email" maxlength="254" required aria-describedby="email-hint" />
+                    <p id="email-hint" class="field-hint">@L["Email.Hint"]</p>
+                    <field-error for="Input.Email" />
+                </div>
+                <button type="submit" class="btn btn-primary">@(Model.Account is null ? L["Create.Button"] : L["Edit.Button"])</button>
+            </form>
+        </section>
+
         <section aria-labelledby="steam-heading">
-            <h2 id="steam-heading">@L["Account.Heading"]</h2>
-            <dl class="my-data">
-                <dt>@L["Account.Id"]</dt>
-                <dd>@me.SteamId</dd>
-                <dt>@L["Account.Profile"]</dt>
-                <dd><a href="@me.ProfileUrl" rel="noopener noreferrer">@L["Account.ProfileLink"]</a></dd>
-            </dl>
-            <p>@L["Data.SignedIn"]</p>
-            <p>@L["ComingSoon"]</p>
+            <h2 id="steam-heading">@L["Steam.Heading"]</h2>
+            @if (Model.Account is null)
+            {
+                <dl class="my-data">
+                    <dt>@L["Account.Id"]</dt>
+                    <dd><a href="@me.ProfileUrl" rel="noopener noreferrer">@me.SteamId</a></dd>
+                </dl>
+            }
+            <p>@(Model.Account is null ? L["Data.SignedIn"] : L["Data.Stored"])</p>
             <form method="post" asp-page-handler="Logout">
                 <button type="submit" class="btn btn-secondary">@L["Logout.Button"]</button>
             </form>
         </section>
+
+        @if (Model.Account is not null)
+        {
+            <section aria-labelledby="data-heading">
+                <h2 id="data-heading">@L["Data.Heading"]</h2>
+                <p><a class="btn btn-secondary" asp-page="/Dev/Index" asp-page-handler="Download" asp-route-culture="@Lang.Code">@L["Download.Button"]</a></p>
+                <p>@L["Delete.Text"]</p>
+                <form method="post" asp-page-handler="Delete">
+                    <div class="field consent">
+                        <label class="choice">
+                            <input type="checkbox" name="ConfirmDelete" value="true" required
+                                   aria-invalid="@(Model.DeleteNotConfirmed ? "true" : null)"
+                                   aria-describedby="@(Model.DeleteNotConfirmed ? "delete-error" : null)" />
+                            <span>@L["Delete.Confirm"]</span>
+                        </label>
+                        @if (Model.DeleteNotConfirmed)
+                        {
+                            <p id="delete-error" class="field-error" role="alert">@L["Delete.NotConfirmed"]</p>
+                        }
+                    </div>
+                    <button type="submit" class="btn btn-secondary">@L["Delete.Button"]</button>
+                </form>
+            </section>
+        }
     }
     else
     {

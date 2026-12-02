@@ -83,7 +83,7 @@ public sealed class DatabaseWebFactory : WebApplicationFactory<Program>, IAsyncL
         SteamLogin.Reset();
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        await db.Database.ExecuteSqlRawAsync("TRUNCATE signups, signup_confirmations, outbox_emails, steam_games, steam_game_images CASCADE");
+        await db.Database.ExecuteSqlRawAsync("TRUNCATE signups, signup_confirmations, outbox_emails, steam_games, steam_game_images, developer_accounts CASCADE");
         await using var twitch = new NpgsqlConnection(TwitchAdminConnectionString);
         await twitch.OpenAsync();
         await ExecAsync(twitch, "TRUNCATE stream_samples, snapshots");

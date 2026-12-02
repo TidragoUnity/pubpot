@@ -5,6 +5,13 @@ Damit kann jede neue Arbeitssitzung nahtlos weitermachen.
 
 ---
 
+## 2026-12-02 · Schritt 13.2 – Entwickler-Konto und Entwickler-Bereich
+- **Konto anlegen unter `/de/dev`** (E-087): Name und E-Mail-Adresse, Bestätigung per Link (`/de/dev/confirm`, erst der Button bestätigt). Migration Nr. 10 mit `developer_accounts` und `developer_email_confirmations`.
+- **Selbst verwalten:** Name sofort ändern, neue Adresse erst nach Bestätigung (die alte bleibt bis dahin), Daten als JSON herunterladen, Konto löschen (samt Mails im Mail-Ausgang).
+- **Aufbewahrung** im Aufräum-Dienst: ohne bestätigte Adresse nach 30 Tagen weg, nach 12 Monaten ohne Besuch Warnmail, 30 Tage später gelöscht. Jeder Besuch zählt.
+- **Admin-Liste `/admin/developers`** und Datenschutzerklärung ergänzt (Platzhalter, anwaltlich prüfen lassen).
+- 23 neue Tests, insgesamt 715.
+
 ## 2026-12-02 · Schritt 13.1 – Steam-Login, die Technik
 - **„Mit Steam anmelden“** (E-086): `/de/login/steam`, Rücksprung `/signin-steam`, eigenes Cookie `__Host-pubpot-dev`, Seite `/de/dev` mit Steam-ID und Abmelden. Schalter `SteamLogin__Enabled`, Standard aus.
 - **Eigene Prüfungen** über die Bibliothek hinaus: ID nur von steamcommunity.com, alle wichtigen Felder signiert, Antwort höchstens 5 Minuten alt.
