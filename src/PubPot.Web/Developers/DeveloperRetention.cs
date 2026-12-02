@@ -63,11 +63,13 @@ public sealed class DeveloperRetention(
         metrics.Deleted(CleanupType.UnconfirmedDevelopers, unconfirmed);
         metrics.Deleted(CleanupType.InactiveDevelopers, deleted);
 
-        if (unconfirmed + inactive.Count + deleted + expiredLinks > 0)
+        // Abgelaufene Links stehen nur im Zähler, nicht im Log: CodeQL stuft jede Zahl aus einer Tabelle mit
+        // E-Mail-Spalte als privat ein (cs/exposure-of-sensitive-information), auch wenn es nur eine Anzahl ist.
+        if (unconfirmed + inactive.Count + deleted > 0)
         {
             log.LogInformation(
-                "Entwickler-Konten: {Unconfirmed} unbestätigte gelöscht, {Warned} Warnmails eingereiht, {Deleted} inaktive gelöscht, {Links} abgelaufene Links entfernt.",
-                unconfirmed, inactive.Count, deleted, expiredLinks);
+                "Entwickler-Konten: {Unconfirmed} unbestätigte gelöscht, {Warned} Warnmails eingereiht, {Deleted} inaktive gelöscht.",
+                unconfirmed, inactive.Count, deleted);
         }
 
         return new DeveloperRetentionResult(unconfirmed, inactive.Count, deleted, expiredLinks);
