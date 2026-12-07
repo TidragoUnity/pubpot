@@ -31,7 +31,7 @@
   <ItemGroup>
     <PackageVersion Include="AspNet.Security.OpenId.Steam" Version="10.0.0" />
     <!-- Kommt mit dem Steam-Paket (dort 1.3.0, Sicherheitslücke GHSA-pgww-w46g-26qg, behoben ab 1.5.0). -->
-    <PackageVersion Include="AngleSharp" Version="1.11.0" />
+    <PackageVersion Include="AngleSharp" Version="1.11.1" />
   </ItemGroup>
 
   <!-- E-Mail (SMTP) -->
