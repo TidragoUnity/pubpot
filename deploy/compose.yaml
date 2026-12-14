@@ -262,7 +262,7 @@ services:
   # Dashboards. Datenquelle und Start-Dashboard kommen als Dateien aus monitoring/grafana (kein Klicken nötig).
   grafana:
     logging: *logging
-    image: grafana/grafana:13.3.2
+    image: grafana/grafana:13.4.0
     profiles: [monitoring]
     <<: *hardening
     restart: unless-stopped
