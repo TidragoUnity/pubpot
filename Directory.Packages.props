@@ -36,7 +36,7 @@
 
   <!-- E-Mail (SMTP) -->
   <ItemGroup>
-    <PackageVersion Include="MailKit" Version="5.0.0" />
+    <PackageVersion Include="MailKit" Version="5.1.0" />
   </ItemGroup>
 
   <!-- Metriken (E-049): Prometheus-Exporter ist noch Vorschau, die übrigen Pakete stabil -->
