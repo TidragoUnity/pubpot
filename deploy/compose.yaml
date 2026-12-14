@@ -331,7 +331,7 @@ services:
   # Hängt dafür im eigenen Netz "probe", das es nur mit Caddy teilt. Das Netz "edge" bleibt Caddy und web vorbehalten.
   blackbox:
     logging: *logging
-    image: prom/blackbox-exporter:v0.29.1
+    image: prom/blackbox-exporter:v0.30.0
     profiles: [monitoring]
     <<: *hardening
     restart: unless-stopped
