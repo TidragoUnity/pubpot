@@ -236,7 +236,7 @@ services:
   # Sammelt alle 15 Sekunden die Messwerte und speichert sie 30 Tage (höchstens 2 GB).
   prometheus:
     logging: *logging
-    image: prom/prometheus:v3.16.0
+    image: prom/prometheus:v3.17.0
     profiles: [monitoring]
     <<: *hardening
     restart: unless-stopped
