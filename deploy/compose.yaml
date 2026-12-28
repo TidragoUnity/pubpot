@@ -364,7 +364,7 @@ services:
   # Braucht Lesezugriff auf Docker und den Kernel. Kein Port nach außen, nur Prometheus fragt ihn ab (E-053).
   cadvisor:
     logging: *logging
-    image: ghcr.io/google/cadvisor:v0.61.1
+    image: ghcr.io/google/cadvisor:v0.62.0
     profiles: [monitoring]
     restart: unless-stopped
     privileged: true
